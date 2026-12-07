@@ -1,4 +1,22 @@
+@theme {
+  --color-specimen-ink: oklch(0.191251 0 0);
+  --color-specimen-paper: oklch(1 0 0);
+}
+
 @layer components {
+  [data-lab-ring-stage] {
+    --lab-ring-bg-light: oklch(0.956802 0.014873 277.8507);
+    --lab-ring-bg-dark: oklch(0.212015 0.03778 275.869);
+    --lab-ring-blue: oklch(0.44025 0.24824 267.0936);
+    --lab-ring-photo-1: oklch(0.331755 0.135717 270.4276);
+    --lab-ring-photo-2: oklch(0.474342 0.130912 288.5995);
+    --lab-ring-photo-3: oklch(0.765334 0.104696 63.3089);
+    --lab-ring-photo-4: oklch(0.945891 0.027366 83.5369);
+    --lab-ring-ink: var(--color-specimen-ink);
+    --lab-ring-white: var(--color-specimen-paper);
+    --lab-ring-pastel: oklch(0.774572 0.11476 274.136);
+  }
+
   [data-lab-ring-stage][data-bg='light'] {
     background: var(--lab-ring-bg-light);
   }
@@ -6,7 +24,7 @@
     background: var(--lab-ring-bg-dark);
   }
   [data-lab-ring-stage][data-bg='brand'] {
-    background: var(--lab-ring-bg-brand);
+    background: var(--lab-ring-blue);
   }
   [data-lab-ring-stage][data-bg='photo'] {
     background: linear-gradient(
@@ -351,6 +369,22 @@
 }
 
 @layer utilities {
+  [data-lab-ring-specimen] {
+    @apply bg-specimen-paper text-specimen-ink;
+  }
+
+  [data-lab-ring-specimen]:hover {
+    @apply bg-specimen-paper;
+  }
+
+  [data-lab-ring-stage][data-bg='light'] [data-lab-ring-specimen] {
+    @apply bg-specimen-ink text-specimen-paper;
+  }
+
+  [data-lab-ring-stage][data-bg='light'] [data-lab-ring-specimen]:hover {
+    @apply bg-specimen-ink;
+  }
+
   [data-faq] [data-slot='accordion-content'][data-open],
   [data-faq] [data-slot='accordion-content'][data-closed] {
     animation: none;

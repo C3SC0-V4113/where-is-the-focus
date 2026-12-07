@@ -1,21 +1,44 @@
-import { contrastRatio } from './contrast';
+import { contrastRatio, type OklchColor } from './contrast';
 
 export type RingStyle = 'solid' | 'dashed' | 'dotted' | 'double';
 export type RingBackground = 'light' | 'dark' | 'brand' | 'photo';
 export type RingColor = 'blue' | 'ink' | 'white' | 'pastel';
 
-export const ringColors: Record<RingColor, string> = {
-  blue: '#1d2fd8',
-  ink: '#141414',
-  white: '#ffffff',
-  pastel: '#9fb0ff',
+export const ringPalette = {
+  specimen: {
+    ink: [0.191251, 0, 0],
+    paper: [1, 0, 0],
+  },
+  backgrounds: {
+    light: [0.956802, 0.014873, 277.8507],
+    dark: [0.212015, 0.03778, 275.869],
+    brand: [0.44025, 0.24824, 267.0936],
+    photo: [
+      [0.331755, 0.135717, 270.4276],
+      [0.474342, 0.130912, 288.5995],
+      [0.765334, 0.104696, 63.3089],
+      [0.945891, 0.027366, 83.5369],
+    ],
+  },
+  ring: {
+    blue: [0.44025, 0.24824, 267.0936],
+    ink: [0.191251, 0, 0],
+    white: [1, 0, 0],
+    pastel: [0.774572, 0.11476, 274.136],
+  },
+} as const satisfies {
+  specimen: Record<'ink' | 'paper', OklchColor>;
+  backgrounds: Record<'light' | 'dark' | 'brand', OklchColor> & {
+    photo: readonly OklchColor[];
+  };
+  ring: Record<RingColor, OklchColor>;
 };
 
-const backgrounds: Record<RingBackground, readonly string[]> = {
-  light: ['#eef0fb'],
-  dark: ['#14172a'],
-  brand: ['#1d2fd8'],
-  photo: ['#1e2a7a', '#5b4ca0', '#e2a46a', '#f6ecd9'],
+export const ringColors: Record<RingColor, OklchColor> = {
+  blue: ringPalette.ring.blue,
+  ink: ringPalette.ring.ink,
+  white: ringPalette.ring.white,
+  pastel: ringPalette.ring.pastel,
 };
 
 export type RingVerdictRow =
@@ -31,9 +54,16 @@ export interface RingVerdictInput {
 }
 
 export function getRingVerdict(input: RingVerdictInput): RingVerdictRow[] {
-  const ringHex = input.style === 'double' ? ['#ffffff', '#141414'] : [ringColors[input.color]];
-  const ratios = backgrounds[input.background].map((background) =>
-    Math.max(...ringHex.map((color) => contrastRatio(color, background)))
+  const ringColorsToCheck =
+    input.style === 'double'
+      ? [ringPalette.specimen.paper, ringPalette.specimen.ink]
+      : [ringColors[input.color]];
+  const backgrounds =
+    input.background === 'photo'
+      ? ringPalette.backgrounds.photo
+      : [ringPalette.backgrounds[input.background]];
+  const ratios = backgrounds.map((background) =>
+    Math.max(...ringColorsToCheck.map((color) => contrastRatio(color, background)))
   );
   const minimum = Math.min(...ratios);
   const maximum = Math.max(...ratios);
