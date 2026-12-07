@@ -1,15 +1,18 @@
 'use client';
 
-import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useId, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { CodeExample } from '@/components/common/code-example';
 import { ComplianceBadge } from '@/components/common/compliance-badge';
 import { RichText } from '@/components/common/rich-text';
+import { RangeField } from '@/components/focus/range-field';
+import { useRingLab } from '@/components/focus/use-ring-lab';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Slider } from '@/components/ui/slider';
 import { en, es, type Locale } from '@/i18n/messages';
+import { RING_RANGES } from '@/lib/focus/ring-lab-state';
+import { formatRingRowText } from '@/lib/focus/ring-row-text';
 import { getRingSnippet } from '@/lib/focus/ring-snippet';
 import {
   getRingVerdict,
@@ -19,13 +22,15 @@ import {
 } from '@/lib/focus/ring-verdict';
 import { getSnippetCode } from '@/lib/focus/snippets';
 
-type RingLabCopy = typeof es.sections.ring.lab2 | typeof en.sections.ring.lab2;
-
 const styleValues: RingStyle[] = ['solid', 'dashed', 'dotted', 'double'];
 const colorValues: RingColor[] = ['blue', 'ink', 'white', 'pastel'];
 const backgroundValues: RingBackground[] = ['light', 'dark', 'brand', 'photo'];
 
-function ChoiceGroup({
+function isChoice<T extends string>(values: readonly T[], value: string): value is T {
+  return values.some((option) => option === value);
+}
+
+function ChoiceGroup<T extends string>({
   title,
   values,
   labels,
@@ -34,11 +39,11 @@ function ChoiceGroup({
   onChange,
 }: {
   title: string;
-  values: readonly string[];
+  values: readonly T[];
   labels: readonly string[];
-  value: string;
+  value: T;
   disabled?: boolean;
-  onChange: (value: string) => void;
+  onChange: (value: T) => void;
 }) {
   const id = useId();
   return (
@@ -55,7 +60,7 @@ function ChoiceGroup({
         defaultValue={value}
         disabled={disabled}
         onValueChange={(next) => {
-          if (next) onChange(next);
+          if (next && isChoice(values, next)) onChange(next);
         }}
       >
         {values.map((option, index) => {
@@ -121,29 +126,6 @@ const RingStage = memo(function RingStage({
   );
 });
 
-function rowText(row: ReturnType<typeof getRingVerdict>[number], text: RingLabCopy) {
-  if (row.kind === 'contrast') {
-    const value =
-      row.state === 'warn'
-        ? `${text.contrast}: ${text.between} ${row.minimum.toFixed(1)}:1 ${text.and} ${row.maximum.toFixed(1)}:1`
-        : `${text.contrast}: ${row.minimum.toFixed(1)}:1`;
-    const description =
-      row.state === 'ok'
-        ? text.contrastOk
-        : row.state === 'warn'
-          ? text.contrastWarn
-          : text.contrastBad;
-    return `${value}. ${description[0]!.toUpperCase()}${description.slice(1)}.`;
-  }
-  if (row.kind === 'width') {
-    const description = row.state === 'ok' ? text.widthOk : text.widthWarn;
-    return `${text.width}: ${row.value}px. ${description[0]!.toUpperCase()}${description.slice(1)}.`;
-  }
-  const name = row.style === 'dashed' ? text.dashed : text.dotted;
-  const description = row.state === 'warn' ? text.photoStyle : text.flatStyle;
-  return `${name}. ${description[0]!.toUpperCase()}${description.slice(1)}.`;
-}
-
 const RingVerdict = memo(function RingVerdict({
   rows,
   locale,
@@ -164,7 +146,7 @@ const RingVerdict = memo(function RingVerdict({
           <ComplianceBadge state={row.state}>
             {text.state[states.indexOf(row.state)]}
           </ComplianceBadge>
-          <span>{rowText(row, text)}</span>
+          <span>{formatRingRowText(row, text)}</span>
         </div>
       ))}
     </div>
@@ -173,11 +155,9 @@ const RingVerdict = memo(function RingVerdict({
 
 export function LabRing({ locale }: { locale: Locale }) {
   const text = (locale === 'en' ? en : es).sections.ring.lab2;
-  const [style, setStyle] = useState<RingStyle>('solid');
-  const [color, setColor] = useState<RingColor>('blue');
-  const [background, setBackground] = useState<RingBackground>('light');
-  const [width, setWidth] = useState(3);
-  const [offset, setOffset] = useState(3);
+  const { state, colorsDisabled, setStyle, setColor, setBackground, setWidth, setOffset } =
+    useRingLab();
+  const { style, color, background, width, offset } = state;
   const rows = useMemo(
     () => getRingVerdict({ style, color, background, width }),
     [background, color, style, width]
@@ -203,54 +183,44 @@ export function LabRing({ locale }: { locale: Locale }) {
         <div className="grid content-start gap-4 p-5">
           <ChoiceGroup
             labels={text.styles}
-            onChange={(value) => setStyle(value as RingStyle)}
+            onChange={setStyle}
             title={text.style}
-            value="solid"
+            value={style}
             values={styleValues}
           />
           <ChoiceGroup
-            disabled={style === 'double'}
+            disabled={colorsDisabled}
             labels={text.colors}
-            onChange={(value) => setColor(value as RingColor)}
+            onChange={setColor}
             title={text.color}
-            value="blue"
+            value={color}
             values={colorValues}
           />
           <ChoiceGroup
             labels={text.backgrounds}
-            onChange={(value) => setBackground(value as RingBackground)}
+            onChange={setBackground}
             title={text.background}
-            value="light"
+            value={background}
             values={backgroundValues}
           />
-          <div className="grid items-center gap-3 text-sm" data-lab-ring-range>
-            <Label id="lab-ring-width-label">{text.width}</Label>
-            <Slider
-              aria-labelledby="lab-ring-width-label"
-              defaultValue={[3]}
-              max={6}
-              min={1}
-              onValueChange={(value) =>
-                setWidth(typeof value === 'number' ? value : (value[0] ?? 3))
-              }
-              step={1}
-            />
-            <output className="text-right font-mono text-xs">{width}px</output>
-          </div>
-          <div className="grid items-center gap-3 text-sm" data-lab-ring-range>
-            <Label id="lab-ring-offset-label">{text.offset}</Label>
-            <Slider
-              aria-labelledby="lab-ring-offset-label"
-              defaultValue={[3]}
-              max={8}
-              min={0}
-              onValueChange={(value) =>
-                setOffset(typeof value === 'number' ? value : (value[0] ?? 3))
-              }
-              step={1}
-            />
-            <output className="text-right font-mono text-xs">{offset}px</output>
-          </div>
+          <RangeField
+            id="lab-ring-width-label"
+            label={text.width}
+            max={RING_RANGES.width.max}
+            min={RING_RANGES.width.min}
+            onChange={setWidth}
+            step={RING_RANGES.width.step}
+            value={width}
+          />
+          <RangeField
+            id="lab-ring-offset-label"
+            label={text.offset}
+            max={RING_RANGES.offset.max}
+            min={RING_RANGES.offset.min}
+            onChange={setOffset}
+            step={RING_RANGES.offset.step}
+            value={offset}
+          />
           <RingVerdict locale={locale} rows={rows} />
         </div>
       </div>
