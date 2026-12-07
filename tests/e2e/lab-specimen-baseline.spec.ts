@@ -74,6 +74,10 @@ async function appearance(element: Locator) {
   });
 }
 
+async function waitForLabHydration(lab: Locator, component: string) {
+  await expect(lab.locator(`astro-island[component-export="${component}"][ssr]`)).toHaveCount(0);
+}
+
 for (const theme of themes) {
   test(`six specimen appearance baselines and Lab 2 backgrounds in ${theme} theme`, async ({
     page,
@@ -88,6 +92,7 @@ for (const theme of themes) {
     const samples: Record<string, Awaited<ReturnType<typeof appearance>>> = {};
     const focusLab = page.locator('#focus-visible');
     await focusLab.scrollIntoViewIfNeeded();
+    await waitForLabHydration(focusLab, 'LabFocusVisible');
     const focusButtons = focusLab.locator('#lab-fv').getByRole('button', {
       name: 'Guardar cambios',
     });
@@ -97,12 +102,14 @@ for (const theme of themes) {
 
     const ringLab = page.locator('#lab-anillo');
     await ringLab.scrollIntoViewIfNeeded();
+    await waitForLabHydration(ringLab, 'LabRing');
     const ringButton = ringLab.locator('[data-lab-ring-specimen]');
     await expect(ringButton).toBeVisible();
     samples.lab2 = await appearance(ringButton);
 
     const dialogLab = page.locator('#movimiento #lab-modal');
     await dialogLab.scrollIntoViewIfNeeded();
+    await waitForLabHydration(dialogLab, 'LabDialog');
     const dialogButtons = dialogLab.getByRole('button', { name: /Eliminar proyecto/ });
     await expect(dialogButtons).toHaveCount(2);
     samples.lab5Focus = await appearance(dialogButtons.nth(0));
