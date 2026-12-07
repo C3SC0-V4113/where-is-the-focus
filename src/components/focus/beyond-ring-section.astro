@@ -1,9 +1,9 @@
 ---
+import { SpecimenButton } from './specimen-button';
 import ValleNevadoArtwork from '../../assets/focus/valle-nevado.svg';
 import { en, es, type Locale } from '../../i18n/messages';
 import { ComplianceBadge } from '../common/compliance-badge';
 import { RichText } from '../common/rich-text';
-import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { PatternCode } from './patterns/pattern-code';
@@ -126,12 +126,13 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
     </article>
     <article class="pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card">
       <div class="pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5">
-        <Button
-          className="gallery-invert h-auto min-h-0 cursor-pointer rounded-full border-2 border-foreground bg-transparent px-5.5 py-3 font-sans text-base font-semibold text-foreground hover:bg-foreground/10 focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background transition-none motion-safe:transition-surface motion-safe:duration-150"
+        <SpecimenButton
+          className="gallery-invert focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
           type="button"
+          variant="gallery"
         >
           {gallery.button.label}
-        </Button>
+        </SpecimenButton>
       </div>
       <div class="pat-info grid min-w-0 content-start gap-2 px-4.5 pt-4 pb-1.5 font-sans">
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">

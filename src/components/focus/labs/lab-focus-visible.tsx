@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { ComplianceBadge } from '@/components/common/compliance-badge';
-import { Button } from '@/components/ui/button';
+import { SpecimenButton } from '@/components/focus/specimen-button';
 import { en, es, type Locale } from '@/i18n/messages';
 
 type FocusResult = { selector: string; pointer: boolean; ring: boolean; good: boolean };
@@ -32,21 +32,23 @@ export function LabFocusVisible({ locale }: { locale: Locale }) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="grid justify-items-start gap-3 rounded-md border border-border bg-background p-5">
         <span className="font-mono text-xs text-muted-foreground">{text.tags[0]}</span>
-        <Button
-          className="h-auto rounded-md border-0 bg-foreground px-5 py-3 text-base font-semibold text-background transition-none focus:shadow-none focus:outline-3 focus:outline-offset-3 focus:outline-destructive-text focus-visible:border-transparent"
+        <SpecimenButton
+          className="focus:shadow-none focus:outline-3 focus:outline-offset-3 focus:outline-destructive-text focus-visible:border-transparent"
           onFocus={() => reportFocus(':focus')}
+          variant="inverse"
         >
           {text.save}
-        </Button>
+        </SpecimenButton>
       </div>
       <div className="grid justify-items-start gap-3 rounded-md border border-border bg-background p-5">
         <span className="font-mono text-xs text-muted-foreground">{text.tags[1]}</span>
-        <Button
-          className="h-auto rounded-md border-0 bg-foreground px-5 py-3 text-base font-semibold text-background transition-none focus:shadow-none focus:outline-none focus-visible:border-transparent focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid"
+        <SpecimenButton
+          className="focus:shadow-none focus:outline-none focus-visible:border-transparent focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid"
           onFocus={() => reportFocus(':focus-visible')}
+          variant="inverse"
         >
           {text.save}
-        </Button>
+        </SpecimenButton>
       </div>
       <p aria-live="polite" className="col-span-full min-h-lh text-sm text-muted-foreground">
         {result ? (

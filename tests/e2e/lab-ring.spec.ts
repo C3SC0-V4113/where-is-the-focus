@@ -88,8 +88,8 @@ for (const copy of locales) {
           return color;
         };
         return {
-          light: resolve('--lab-specimen-light'),
-          dark: resolve('--lab-specimen-dark'),
+          light: resolve('--color-specimen-paper'),
+          dark: resolve('--color-specimen-ink'),
         };
       });
       const readAppearance = () =>

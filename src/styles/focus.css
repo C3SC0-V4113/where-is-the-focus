@@ -69,11 +69,11 @@
   }
   [data-lab-ring-note] {
     background: rgb(0 0 0 / 45%);
-    color: var(--lab-specimen-light);
+    color: var(--color-specimen-paper);
   }
   [data-lab-ring-stage][data-bg='light'] [data-lab-ring-note] {
     background: rgb(255 255 255 / 70%);
-    color: var(--lab-specimen-dark);
+    color: var(--color-specimen-ink);
   }
   [data-lab-ring-range] {
     grid-template-columns: 7ch minmax(0, 1fr) 4ch;
@@ -369,19 +369,19 @@
 }
 
 @layer utilities {
-  [data-lab-ring-specimen] {
+  [data-lab-ring-specimen][data-specimen-surface='auto'] {
     @apply bg-specimen-paper text-specimen-ink;
   }
 
-  [data-lab-ring-specimen]:hover {
+  [data-lab-ring-specimen][data-specimen-surface='auto']:hover {
     @apply bg-specimen-paper;
   }
 
-  [data-lab-ring-stage][data-bg='light'] [data-lab-ring-specimen] {
+  [data-lab-ring-specimen][data-specimen-surface='light'] {
     @apply bg-specimen-ink text-specimen-paper;
   }
 
-  [data-lab-ring-stage][data-bg='light'] [data-lab-ring-specimen]:hover {
+  [data-lab-ring-specimen][data-specimen-surface='light']:hover {
     @apply bg-specimen-ink;
   }
 

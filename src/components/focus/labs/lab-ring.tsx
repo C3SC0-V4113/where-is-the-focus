@@ -6,8 +6,8 @@ import { CodeExample } from '@/components/common/code-example';
 import { ComplianceBadge } from '@/components/common/compliance-badge';
 import { RichText } from '@/components/common/rich-text';
 import { RangeField } from '@/components/focus/range-field';
+import { SpecimenButton } from '@/components/focus/specimen-button';
 import { useRingLab } from '@/components/focus/use-ring-lab';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { en, es, type Locale } from '@/i18n/messages';
@@ -109,16 +109,17 @@ const RingStage = memo(function RingStage({
       data-bg={background}
       data-lab-ring-stage
     >
-      <Button
-        className="h-auto rounded-lg border-0 px-6 py-3.5 text-base font-semibold"
+      <SpecimenButton
         data-lab-ring-specimen
         data-ring-style={ringStyle}
         data-ring-color={color}
         ref={stageRef}
+        surface={background === 'light' ? 'light' : 'auto'}
         type="button"
+        variant="ring"
       >
         {save}
-      </Button>
+      </SpecimenButton>
       <span className="rounded-sm px-2 py-1 font-mono text-xs" data-lab-ring-note>
         {preview}
       </span>

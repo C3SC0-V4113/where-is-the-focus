@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { SpecimenButton } from '@/components/focus/specimen-button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,14 +12,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
 import { en, es, type Locale } from '@/i18n/messages';
-import { cn } from '@/lib/utils';
 
 type TriggerId = 'focus' | 'focusVisible';
-
-const triggerBase =
-  'h-auto rounded-md border-0 bg-foreground px-5 py-3 text-base font-semibold text-background transition-none focus:shadow-none focus-visible:border-transparent';
 
 type Status =
   | { kind: 'initial' }
@@ -54,11 +50,9 @@ export function LabDialog({ locale }: { locale: Locale }) {
         <div className="flex flex-wrap gap-3">
           <AlertDialogTrigger
             render={
-              <Button
-                className={cn(
-                  triggerBase,
-                  'focus:outline-3 focus:outline-offset-3 focus:outline-destructive-text'
-                )}
+              <SpecimenButton
+                className="focus:shadow-none focus:outline-3 focus:outline-offset-3 focus:outline-destructive-text focus-visible:border-transparent"
+                variant="inverse"
                 onClick={() => {
                   openedBy.current = 'focus';
                 }}
@@ -69,11 +63,9 @@ export function LabDialog({ locale }: { locale: Locale }) {
           </AlertDialogTrigger>
           <AlertDialogTrigger
             render={
-              <Button
-                className={cn(
-                  triggerBase,
-                  'focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid'
-                )}
+              <SpecimenButton
+                className="focus:shadow-none focus:outline-none focus-visible:border-transparent focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid"
+                variant="inverse"
                 onClick={() => {
                   openedBy.current = 'focusVisible';
                 }}
