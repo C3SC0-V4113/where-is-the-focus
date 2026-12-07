@@ -11,7 +11,17 @@ afterEach(() => {
 
 describe.each([
   { variant: 'inverse', classes: ['rounded-md', 'bg-foreground', 'text-background'] },
-  { variant: 'ring', classes: ['rounded-lg', 'px-6', 'py-3.5'] },
+  {
+    variant: 'ring',
+    classes: [
+      'rounded-lg',
+      'px-6',
+      'py-3.5',
+      'bg-specimen-paper',
+      'text-specimen-ink',
+      'hover:bg-specimen-paper',
+    ],
+  },
   {
     variant: 'gallery',
     classes: ['rounded-full', 'border-2', 'bg-transparent', 'text-foreground'],
@@ -29,7 +39,6 @@ describe.each([
     unmounts.push(view.unmount);
     const button = screen.getByRole('button', { name: 'Save' });
 
-    expect(button.getAttribute('data-specimen-variant')).toBe(variant);
     expect(button.className.split(/\s+/)).toEqual(
       expect.arrayContaining([
         'h-auto',
@@ -45,18 +54,34 @@ describe.each([
   });
 });
 
-it.each(['auto', 'light'] as const)(
-  'exposes the %s ring surface choice for its scoped colors',
-  (surface) => {
+it.each([
+  {
+    surface: 'auto',
+    classes: ['bg-specimen-paper', 'text-specimen-ink', 'hover:bg-specimen-paper'],
+  },
+  {
+    surface: 'light',
+    classes: ['bg-specimen-ink', 'text-specimen-paper', 'hover:bg-specimen-ink'],
+  },
+] as const)(
+  'applies fixed specimen colors for the $surface ring surface',
+  ({ surface, classes }) => {
     const view = render(
       <SpecimenButton surface={surface} variant="ring">
         Save
       </SpecimenButton>
     );
     unmounts.push(view.unmount);
+    const button = screen.getByRole('button', { name: 'Save' });
+    const buttonClasses = button.className.split(/\s+/);
 
-    expect(screen.getByRole('button', { name: 'Save' }).getAttribute('data-specimen-surface')).toBe(
-      surface
-    );
+    expect(buttonClasses).toEqual(expect.arrayContaining([...classes]));
+    expect(buttonClasses).not.toContain('bg-primary');
+    expect(buttonClasses).not.toContain('text-primary-foreground');
+    expect(buttonClasses).not.toContain('hover:bg-primary/80');
+    expect(buttonClasses).not.toContain('bg-background');
+    expect(buttonClasses).not.toContain('bg-foreground');
+    expect(buttonClasses).not.toContain('text-foreground');
+    expect(buttonClasses).not.toContain('text-background');
   }
 );

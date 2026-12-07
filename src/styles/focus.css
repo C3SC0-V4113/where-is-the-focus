@@ -369,22 +369,6 @@
 }
 
 @layer utilities {
-  [data-lab-ring-specimen][data-specimen-surface='auto'] {
-    @apply bg-specimen-paper text-specimen-ink;
-  }
-
-  [data-lab-ring-specimen][data-specimen-surface='auto']:hover {
-    @apply bg-specimen-paper;
-  }
-
-  [data-lab-ring-specimen][data-specimen-surface='light'] {
-    @apply bg-specimen-ink text-specimen-paper;
-  }
-
-  [data-lab-ring-specimen][data-specimen-surface='light']:hover {
-    @apply bg-specimen-ink;
-  }
-
   [data-faq] [data-slot='accordion-content'][data-open],
   [data-faq] [data-slot='accordion-content'][data-closed] {
     animation: none;
