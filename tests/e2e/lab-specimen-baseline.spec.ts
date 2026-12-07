@@ -27,13 +27,7 @@ const expectedSamples = {
     lab2: lab2DarkOnLight,
     lab5Focus: expectedAppearance([10, 10, 10, 255], paper),
     lab5FocusVisible: expectedAppearance([10, 10, 10, 255], paper),
-    gallery: expectedAppearance(
-      transparent,
-      [10, 10, 10, 255],
-      [10, 10, 10, 255],
-      '2px',
-      '3.35544e+07px'
-    ),
+    gallery: expectedAppearance(transparent, [10, 10, 10, 255], [10, 10, 10, 255], '2px', 'full'),
   },
   dark: {
     lab1Focus: expectedAppearance([250, 250, 250, 255], [10, 10, 10, 255]),
@@ -46,7 +40,7 @@ const expectedSamples = {
       [250, 250, 250, 255],
       [250, 250, 250, 255],
       '2px',
-      '3.35544e+07px'
+      'full'
     ),
   },
 };
@@ -74,7 +68,8 @@ async function appearance(element: Locator) {
       color: rgba(style.color),
       borderTopColor: rgba(style.borderTopColor),
       borderTopWidth: style.borderTopWidth,
-      borderTopLeftRadius: style.borderTopLeftRadius,
+      borderTopLeftRadius:
+        parseFloat(style.borderTopLeftRadius) >= 1e6 ? 'full' : style.borderTopLeftRadius,
     };
   });
 }
