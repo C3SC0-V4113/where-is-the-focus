@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import './focus.css';
 
 @font-face {
   font-family: 'Archivo Variable';
@@ -167,9 +168,9 @@
   --destructive-text: oklch(0.46 0.17 27);
   --destructive-muted: oklch(0.95 0.03 25);
   --code-bg: oklch(0.18 0.01 270);
-  --code-fg: #e6e8ef;
-  --code-dim: #8b90a0;
-  --code-hi: #9fb0ff;
+  --code-fg: oklch(0.931487 0.009671 273.3513);
+  --code-dim: oklch(0.654531 0.024435 271.8936);
+  --code-hi: oklch(0.774572 0.11476 274.136);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
