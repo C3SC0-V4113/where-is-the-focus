@@ -165,6 +165,41 @@ test('Lab 2 slider hover, press and click do not simulate the focus ring', async
   await expect(thumb).toHaveCSS('box-shadow', 'none');
 });
 
+test('Lab 2 slider focus ring appears without a box-shadow or outline transition', async ({
+  page,
+}) => {
+  const lab = await loadLab(page);
+  const thumb = lab.locator('[data-lab-ring-range]').first().locator('[data-slot="slider-thumb"]');
+  const rangeInput = thumb.locator('input[type="range"]');
+  await focusWithTab(page, thumb);
+
+  const result = await thumb.evaluate((element) => ({
+    runningRingTransitions: element
+      .getAnimations()
+      .filter(
+        (animation): animation is CSSTransition =>
+          animation instanceof CSSTransition &&
+          animation.playState === 'running' &&
+          /^(box-shadow|outline(?:-|$))/.test(animation.transitionProperty)
+      )
+      .map((animation) => animation.transitionProperty),
+    transitionProperties: getComputedStyle(element)
+      .transitionProperty.split(',')
+      .map((property) => property.trim()),
+  }));
+
+  await expect(rangeInput).toBeFocused();
+  await expect
+    .poll(() => rangeInput.evaluate((element) => element.matches(':focus-visible')))
+    .toBe(true);
+  expect(result.runningRingTransitions).toEqual([]);
+  expect(result.transitionProperties).not.toContain('all');
+  expect(result.transitionProperties).not.toContain('box-shadow');
+  expect(result.transitionProperties.some((property) => property.startsWith('outline'))).toBe(
+    false
+  );
+});
+
 test('Lab 2 radio click does not simulate the focus ring', async ({ page }) => {
   const lab = await loadLab(page);
   const radio = lab.getByRole('radio', { name: 'Sólido', exact: true });
@@ -182,6 +217,56 @@ test('Lab 2 radio preserves the system outline in forced colors', async ({ page 
   await focusWithTab(page, radio);
   await expect(radio).toBeFocused();
   await expectForcedColorsRing(radio);
+});
+
+async function markInvalidRadioState(lab: Locator) {
+  const selectedRadio = lab.getByRole('radio', { name: 'Sólido', exact: true });
+  const uncheckedRadio = lab.getByRole('radio', { name: 'Discontinuo', exact: true });
+
+  // The product page has no invalid radio state; expose it on real Lab 2 radios for this check.
+  await Promise.all(
+    [selectedRadio, uncheckedRadio].map((radio) =>
+      radio.evaluate((element) => element.setAttribute('aria-invalid', 'true'))
+    )
+  );
+  return { selectedRadio, uncheckedRadio };
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`Lab 2 invalid radio keeps the keyboard focus ring in ${theme}`, async ({ page }) => {
+    const lab = await loadLab(page, { theme });
+    const { selectedRadio, uncheckedRadio } = await markInvalidRadioState(lab);
+    const errorBorder = await uncheckedRadio.evaluate((element) => {
+      element.removeAttribute('aria-invalid');
+      const normal = getComputedStyle(element).borderColor;
+      element.setAttribute('aria-invalid', 'true');
+      return { normal, invalid: getComputedStyle(element).borderColor };
+    });
+    expect(errorBorder.invalid).not.toBe(errorBorder.normal);
+
+    const selectedBorderBeforeFocus = await selectedRadio.evaluate(
+      (element) => getComputedStyle(element).borderColor
+    );
+    await focusWithTab(page, selectedRadio);
+    await expect(selectedRadio).toBeFocused();
+    await expect
+      .poll(() => selectedRadio.evaluate((node) => node.matches(':focus-visible')))
+      .toBe(true);
+    await expect(selectedRadio).toHaveCSS('border-color', selectedBorderBeforeFocus);
+    await expect(uncheckedRadio).toHaveCSS('border-color', errorBorder.invalid);
+    await expectGlobalFocusRing(selectedRadio);
+  });
+}
+
+test('Lab 2 invalid radio keeps the keyboard focus ring in forced colors', async ({ page }) => {
+  const lab = await loadLab(page, { forcedColors: 'active' });
+  const { selectedRadio } = await markInvalidRadioState(lab);
+  await focusWithTab(page, selectedRadio);
+  await expect(selectedRadio).toBeFocused();
+  await expect
+    .poll(() => selectedRadio.evaluate((node) => node.matches(':focus-visible')))
+    .toBe(true);
+  await expectForcedColorsRing(selectedRadio);
 });
 
 test('Lab 2 slider preserves the system outline in forced colors', async ({ page }) => {
