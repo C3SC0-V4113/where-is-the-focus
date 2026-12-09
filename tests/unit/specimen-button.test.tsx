@@ -85,3 +85,35 @@ it.each([
     expect(buttonClasses).not.toContain('text-background');
   }
 );
+
+describe.each([
+  {
+    variant: 'shadow-only',
+    hook: 'lab-hc-shadow-only',
+  },
+  {
+    variant: 'outline-shadow',
+    hook: 'lab-hc-outline-shadow',
+  },
+  {
+    variant: 'background-only',
+    hook: 'lab-hc-background-only',
+  },
+] as const)('SpecimenButton Lab 4 $variant variant', ({ variant, hook }) => {
+  it.each([
+    { simulation: 'off', required: [hook, 'bg-specimen-ink', 'text-specimen-paper'] },
+    { simulation: 'on', required: [hook, 'lab-hc-simulated'] },
+  ] as const)(
+    '$simulation mode composes the scoped specimen styles',
+    ({ simulation, required }) => {
+      const view = render(
+        <SpecimenButton simulation={simulation} variant={variant}>
+          Lab 4
+        </SpecimenButton>
+      );
+      unmounts.push(view.unmount);
+      const classes = screen.getByRole('button', { name: 'Lab 4' }).className.split(/\s+/);
+      expect(classes).toEqual(expect.arrayContaining([...required]));
+    }
+  );
+});
