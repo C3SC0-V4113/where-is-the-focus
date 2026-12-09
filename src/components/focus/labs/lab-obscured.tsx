@@ -1,23 +1,19 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useId, useState, type MouseEvent } from 'react';
 
 import { CodeExample } from '@/components/common/code-example';
 import { ComplianceBadge } from '@/components/common/compliance-badge';
 import { Switch } from '@/components/ui/switch';
 import { en, es, type Locale } from '@/i18n/messages';
-import { getCoverage, type CoverageStatus } from '@/lib/focus/coverage';
 import { getShopItems } from '@/lib/focus/shop-items';
 import { getSnippetCode, snippets } from '@/lib/focus/snippets';
 import { cn } from '@/lib/utils';
 
+import { useObscuredCoverage } from '../use-obscured-coverage';
+
 interface Props {
   locale: Locale;
-}
-
-interface Announcement {
-  name: string;
-  status: CoverageStatus;
 }
 
 const badgeState = {
@@ -26,38 +22,20 @@ const badgeState = {
   covered: 'bad',
 } as const;
 
+function cancelSampleNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault();
+}
+
 export function LabObscured({ locale }: Props) {
   const copy = (locale === 'en' ? en : es).sections.obscured.lab3;
   const items = getShopItems(locale);
   const [scrollPadding, setScrollPadding] = useState(false);
-  const [announcement, setAnnouncement] = useState<Announcement | null>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const bannerRef = useRef<HTMLDivElement>(null);
+  const switchLabelId = useId();
+  const { announcement, bannerRef, fallbackUsed, handleFocus, headerRef, shopRef } =
+    useObscuredCoverage({ scrollPadding });
   const snippet = snippets.scroll;
   const css = getSnippetCode(snippet, 'css', locale);
   const tailwind = getSnippetCode(snippet, 'tw', locale);
-
-  function announceCoverage(target: HTMLAnchorElement) {
-    window.requestAnimationFrame(() => {
-      if (document.activeElement !== target) return;
-      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      window.requestAnimationFrame(() => {
-        const header = headerRef.current;
-        const banner = bannerRef.current;
-        if (document.activeElement !== target || !header || !banner) return;
-
-        const targetRect = target.getBoundingClientRect();
-        const result = getCoverage({
-          targetTop: targetRect.top,
-          targetBottom: targetRect.bottom,
-          headerBottom: header.getBoundingClientRect().bottom,
-          bannerTop: banner.getBoundingClientRect().top,
-        });
-        const name = target.querySelector('[data-product-name]')?.textContent ?? target.textContent;
-        if (name) setAnnouncement({ name, status: result.status });
-      });
-    });
-  }
 
   const statusCopy = announcement
     ? {
@@ -79,8 +57,12 @@ export function LabObscured({ locale }: Props) {
   return (
     <div className="grid gap-4">
       <label className="inline-flex w-fit cursor-pointer items-center gap-3 text-sm">
-        <Switch checked={scrollPadding} onCheckedChange={setScrollPadding} />
-        <span>{copy.toggle}</span>
+        <Switch
+          aria-labelledby={switchLabelId}
+          checked={scrollPadding}
+          onCheckedChange={setScrollPadding}
+        />
+        <span id={switchLabelId}>{copy.toggle}</span>
       </label>
 
       <div
@@ -90,20 +72,21 @@ export function LabObscured({ locale }: Props) {
         )}
         data-scroll-padding={scrollPadding}
         data-shop
+        data-coverage-fallback={fallbackUsed ? 'true' : 'false'}
+        ref={shopRef}
       >
-        <header
+        <div
           className="sticky top-0 z-10 flex h-13 items-center justify-between bg-foreground px-4 font-semibold text-background"
+          data-shop-header
           ref={headerRef}
         >
           <span>{copy.shop}</span>
           <span>{copy.cart}</span>
-        </header>
+        </div>
         <ul
           className="m-0 grid list-none gap-2 px-4 pt-2.5 pb-17.5"
           id="shop-products"
-          onFocus={(event) => {
-            if (event.target instanceof HTMLAnchorElement) announceCoverage(event.target);
-          }}
+          onFocus={handleFocus}
         >
           {items.map((item) => (
             <li key={item.name}>
@@ -111,6 +94,7 @@ export function LabObscured({ locale }: Props) {
                 className="block rounded-md border border-border bg-card px-3 py-2.5 text-card-foreground no-underline"
                 data-shop-product
                 href="#shop-products"
+                onClick={cancelSampleNavigation}
               >
                 <span className="block" data-product-name>
                   {item.name}
