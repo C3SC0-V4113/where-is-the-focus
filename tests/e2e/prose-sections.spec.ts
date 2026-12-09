@@ -634,8 +634,8 @@ for (const copy of phase12) {
     await expect(section.locator('.num')).toHaveText(copy.obscured.number);
     await expect(section.locator('h2')).toHaveText(copy.obscured.title);
     await expect(section.locator('.intro p')).toHaveText(copy.obscured.paragraphs.map(plain));
-    await expect(section.locator('code')).toHaveText(['scroll-padding', 'box-shadow']);
-    await expect(section.locator('kbd')).toHaveText(['Tab']);
+    await expect(section.locator('.intro code')).toHaveText(['scroll-padding', 'box-shadow']);
+    await expect(section.locator('.intro kbd')).toHaveText(['Tab']);
     await expectMoreLine(section.locator('.more'), copy.obscured.more);
   });
 

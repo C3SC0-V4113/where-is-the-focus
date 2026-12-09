@@ -1,0 +1,157 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+const locales = [
+  {
+    route: '/',
+    title: 'Laboratorio 3',
+    switchLabel: 'Aplicar scroll-padding',
+    complete: 'se ve completo.',
+    partial: 'queda tapado en parte: cumple 2.4.11 (AA), pero no 2.4.12 (AAA).',
+    covered: 'queda tapado por completo. Falla 2.4.11.',
+    pass: 'Cumple',
+    warn: 'Parcial',
+    fail: 'No cumple',
+  },
+  {
+    route: '/en/',
+    title: 'Lab 3',
+    switchLabel: 'Apply scroll-padding',
+    complete: 'is fully visible.',
+    partial: 'is partly covered: meets 2.4.11 (AA), but not 2.4.12 (AAA).',
+    covered: 'is fully covered. Fails 2.4.11.',
+    pass: 'Pass',
+    warn: 'Partial',
+    fail: 'Fail',
+  },
+] as const;
+
+async function loadLab(page: Page, locale: (typeof locales)[number]) {
+  await page.goto(locale.route);
+  const lab = page.locator('#lab-scroll-padding');
+  await lab.scrollIntoViewIfNeeded();
+  await expect(lab).toBeVisible();
+  await expect(lab.locator('.lab-title')).toHaveText(locale.title);
+  await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
+
+  const shop = lab.locator('[data-shop]');
+  const links = shop.getByRole('link');
+  const control = lab.getByRole('switch', { name: locale.switchLabel });
+  const status = lab.locator('[aria-live="polite"]');
+  await expect(shop).toBeVisible();
+  await expect(control).toHaveAccessibleName(locale.switchLabel);
+  await expect(status).toBeVisible();
+  return { lab, shop, links, control, status };
+}
+
+async function readCoverage(link: Locator) {
+  return link.evaluate((element) => {
+    const shop = element.closest('[data-shop]');
+    const header = shop?.querySelector('header');
+    const banner = shop?.querySelector('[data-cookie-banner]');
+    if (!shop || !header || !banner) return null;
+
+    const targetRect = element.getBoundingClientRect();
+    const headerRect = header.getBoundingClientRect();
+    const bannerRect = banner.getBoundingClientRect();
+    const visibleTop = Math.max(targetRect.top, headerRect.bottom);
+    const visibleBottom = Math.min(targetRect.bottom, bannerRect.top);
+    const visibleRatio =
+      targetRect.height > 0 ? Math.max(0, visibleBottom - visibleTop) / targetRect.height : 0;
+
+    return {
+      visibleRatio,
+      insideSafeArea: targetRect.top >= headerRect.bottom && targetRect.bottom <= bannerRect.top,
+    };
+  });
+}
+
+async function expectAnnouncement(
+  shop: Locator,
+  status: Locator,
+  link: Locator,
+  locale: (typeof locales)[number]
+) {
+  const geometry = await readCoverage(link);
+  expect(geometry).not.toBeNull();
+  const result =
+    geometry!.visibleRatio >= 0.99
+      ? { label: locale.pass, message: locale.complete }
+      : geometry!.visibleRatio > 0
+        ? { label: locale.warn, message: locale.partial }
+        : { label: locale.fail, message: locale.covered };
+  await expect.poll(() => status.innerText()).toMatch(new RegExp(result.label, 'i'));
+  await expect(status).toContainText(result.message);
+  await expect(link).toBeFocused();
+  await expect(shop).toBeVisible();
+  return geometry!;
+}
+
+async function tabToLink(page: Page, shop: Locator, link: Locator) {
+  await page.keyboard.press('Tab');
+  const scrollportFocused = await shop.evaluate((element) => element === document.activeElement);
+  if (scrollportFocused) await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+}
+
+async function shiftTabToSwitch(page: Page, shop: Locator, control: Locator) {
+  await page.keyboard.press('Shift+Tab');
+  const scrollportFocused = await shop.evaluate((element) => element === document.activeElement);
+  if (scrollportFocused) await page.keyboard.press('Shift+Tab');
+  await expect(control).toBeFocused();
+}
+
+for (const locale of locales) {
+  test(`${locale.route} scroll-padding keeps focused products clear of sticky content`, async ({
+    page,
+  }) => {
+    const { shop, links, control, status } = await loadLab(page, locale);
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+
+    await control.focus();
+    await control.press('Space');
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    await expect(links).toHaveCount(10);
+
+    for (let index = 0; index < 10; index += 1) {
+      const link = links.nth(index);
+      await tabToLink(page, shop, link);
+      await expect
+        .poll(() => readCoverage(link))
+        .toMatchObject({
+          visibleRatio: expect.any(Number),
+          insideSafeArea: true,
+        });
+      const geometry = await expectAnnouncement(shop, status, link, locale);
+      expect(geometry.visibleRatio).toBeGreaterThanOrEqual(0.99);
+    }
+
+    for (let index = 8; index >= 0; index -= 1) {
+      const link = links.nth(index);
+      await page.keyboard.press('Shift+Tab');
+      await expect(link).toBeFocused();
+      await expect
+        .poll(() => readCoverage(link))
+        .toMatchObject({
+          visibleRatio: expect.any(Number),
+          insideSafeArea: true,
+        });
+      const geometry = await expectAnnouncement(shop, status, link, locale);
+      expect(geometry.visibleRatio).toBeGreaterThanOrEqual(0.99);
+    }
+
+    await shiftTabToSwitch(page, shop, control);
+    await control.press('Space');
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+
+    const disabledGeometry: Array<{ visibleRatio: number; insideSafeArea: boolean }> = [];
+    for (let index = 0; index < 10; index += 1) {
+      const link = links.nth(index);
+      await tabToLink(page, shop, link);
+      const geometry = await expectAnnouncement(shop, status, link, locale);
+      disabledGeometry.push(geometry);
+    }
+    const obscured = disabledGeometry.filter(({ visibleRatio }) => visibleRatio < 0.99);
+    expect(obscured.length).toBeGreaterThan(0);
+    expect(obscured.every(({ insideSafeArea }) => !insideSafeArea)).toBe(true);
+  });
+}
