@@ -112,26 +112,55 @@ async function expectGlobalRing(element: Locator) {
 async function readForcedColorsState(element: Locator) {
   return element.evaluate((node) => {
     const root = getComputedStyle(node);
+    const trackRect = node.getBoundingClientRect();
     const thumb = node.querySelector('[data-slot="switch-thumb"]');
     if (!thumb) throw new Error('Switch thumb is unavailable.');
     const thumbStyle = getComputedStyle(thumb);
+    const thumbRect = thumb.getBoundingClientRect();
     const probe = document.createElement('span');
-    probe.style.color = 'Highlight';
-    document.body.append(probe);
-    const highlight = getComputedStyle(probe).color;
-    probe.remove();
+    const systemColor = (value: string) => {
+      probe.style.color = value;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    };
     return {
       outlineStyle: root.outlineStyle,
       outlineWidth: root.outlineWidth,
       outlineColor: root.outlineColor,
       boxShadow: root.boxShadow,
-      highlight,
+      highlight: systemColor('Highlight'),
+      highlightText: systemColor('HighlightText'),
+      buttonFace: systemColor('ButtonFace'),
+      buttonText: systemColor('ButtonText'),
       trackBackground: root.backgroundColor,
       trackBorder: root.borderColor,
       thumbBackground: thumbStyle.backgroundColor,
-      thumbTransform: thumbStyle.transform,
+      thumbTranslate: thumbStyle.translate,
+      thumbCenterRatio: (thumbRect.left + thumbRect.width / 2 - trackRect.left) / trackRect.width,
+      thumbWidth: thumbRect.width,
+      thumbHeight: thumbRect.height,
     };
   });
+}
+
+async function expectThumbTransitionToFinish(element: Locator) {
+  const thumb = element.locator('[data-slot="switch-thumb"]');
+  await expect
+    .poll(() =>
+      thumb.evaluate((node) =>
+        node
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === 'translate' &&
+              animation.playState === 'running'
+          )
+      )
+    )
+    .toBe(false);
 }
 
 for (const theme of ['light', 'dark'] as const) {
@@ -155,37 +184,67 @@ test('Lab 3 switch click does not show the keyboard focus ring', async ({ page }
   await expect(control).toHaveCSS('box-shadow', 'none');
 });
 
-test('Lab 3 switch keeps a system outline and distinguishes states in forced colors', async ({
-  page,
-}) => {
+for (const theme of ['light', 'dark'] as const) {
+  test(`Lab 3 switch keeps a system outline and distinguishes states in forced colors with ${theme} theme`, async ({
+    page,
+  }) => {
+    const control = await loadSwitch(page, theme);
+    await page.emulateMedia({ forcedColors: 'active' });
+    expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+    await focusWithTab(page, control);
+    await expect(control).toBeFocused();
+
+    const unchecked = await readForcedColorsState(control);
+    expect(unchecked.outlineStyle).toBe('solid');
+    expect(unchecked.outlineWidth).toBe('3px');
+    expect(unchecked.outlineColor).toBe(unchecked.highlight);
+    expect(unchecked.boxShadow).toBe('none');
+    expect(unchecked.trackBackground).toBe(unchecked.buttonFace);
+    expect(unchecked.trackBorder).toBe(unchecked.buttonText);
+    expect(unchecked.thumbBackground).toBe(unchecked.buttonText);
+    expect(unchecked.thumbBackground).not.toBe(unchecked.trackBackground);
+    expect(unchecked.thumbCenterRatio).toBeLessThan(0.4);
+    expect(unchecked.thumbWidth).toBeGreaterThan(0);
+    expect(unchecked.thumbHeight).toBeGreaterThan(0);
+    expect(unchecked.thumbTranslate).not.toBe('none');
+
+    await control.press('Space');
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    await expect
+      .poll(() => readForcedColorsState(control).then(({ thumbCenterRatio }) => thumbCenterRatio))
+      .toBeGreaterThan(0.6);
+    await expectThumbTransitionToFinish(control);
+    const checked = await readForcedColorsState(control);
+    expect(checked.outlineStyle).toBe('solid');
+    expect(checked.outlineWidth).toBe('3px');
+    expect(checked.outlineColor).toBe(checked.highlight);
+    expect(checked.boxShadow).toBe('none');
+    expect(checked.trackBackground).toBe(checked.highlight);
+    expect(checked.trackBorder).toBe(checked.highlight);
+    expect(checked.thumbBackground).toBe(checked.highlightText);
+    expect(checked.thumbBackground).not.toBe(checked.trackBackground);
+    expect(checked.thumbCenterRatio).toBeGreaterThan(0.6);
+    expect(checked.thumbWidth).toBeGreaterThan(0);
+    expect(checked.thumbHeight).toBeGreaterThan(0);
+    expect(checked.thumbTranslate).not.toBe('none');
+
+    await control.press('Space');
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+    await expect
+      .poll(() => readForcedColorsState(control).then(({ thumbCenterRatio }) => thumbCenterRatio))
+      .toBeLessThan(0.4);
+    await expectThumbTransitionToFinish(control);
+    const returned = await readForcedColorsState(control);
+    expect(returned.thumbCenterRatio).toBeLessThan(0.4);
+    expect(returned.thumbWidth).toBeGreaterThan(0);
+    expect(returned.thumbHeight).toBeGreaterThan(0);
+  });
+}
+
+test('Lab 3 switch keeps its global ring inside a field-label group', async ({ page }) => {
   const control = await loadSwitch(page);
-  await page.emulateMedia({ forcedColors: 'active' });
-  expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+  await control.evaluate((root) => root.parentElement?.classList.add('group/field-label'));
   await focusWithTab(page, control);
   await expect(control).toBeFocused();
-
-  const unchecked = await readForcedColorsState(control);
-  expect(unchecked.outlineStyle).toBe('solid');
-  expect(unchecked.outlineWidth).toBe('3px');
-  expect(unchecked.outlineColor).toBe(unchecked.highlight);
-  expect(unchecked.boxShadow).toBe('none');
-
-  await control.press('Space');
-  await expect(control).toHaveAttribute('aria-checked', 'true');
-  const checked = await readForcedColorsState(control);
-  expect(checked.outlineStyle).toBe('solid');
-  expect(checked.outlineWidth).toBe('3px');
-  expect(checked.outlineColor).toBe(checked.highlight);
-  expect(checked.boxShadow).toBe('none');
-  expect({
-    trackBackground: checked.trackBackground,
-    trackBorder: checked.trackBorder,
-    thumbBackground: checked.thumbBackground,
-    thumbTransform: checked.thumbTransform,
-  }).not.toEqual({
-    trackBackground: unchecked.trackBackground,
-    trackBorder: unchecked.trackBorder,
-    thumbBackground: unchecked.thumbBackground,
-    thumbTransform: unchecked.thumbTransform,
-  });
+  await expectGlobalRing(control);
 });
