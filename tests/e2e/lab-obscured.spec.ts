@@ -46,7 +46,7 @@ async function loadLab(page: Page, locale: (typeof locales)[number]) {
 async function readCoverage(link: Locator) {
   return link.evaluate((element) => {
     const shop = element.closest('[data-shop]');
-    const header = shop?.querySelector('header');
+    const header = shop?.querySelector('[data-shop-header]');
     const banner = shop?.querySelector('[data-cookie-banner]');
     if (!shop || !header || !banner) return null;
 
@@ -71,19 +71,27 @@ async function expectAnnouncement(
   link: Locator,
   locale: (typeof locales)[number]
 ) {
-  const geometry = await readCoverage(link);
-  expect(geometry).not.toBeNull();
-  const result =
-    geometry!.visibleRatio >= 0.99
-      ? { label: locale.pass, message: locale.complete }
-      : geometry!.visibleRatio > 0
-        ? { label: locale.warn, message: locale.partial }
-        : { label: locale.fail, message: locale.covered };
-  await expect.poll(() => status.innerText()).toMatch(new RegExp(result.label, 'i'));
-  await expect(status).toContainText(result.message);
-  await expect(link).toBeFocused();
-  await expect(shop).toBeVisible();
-  return geometry!;
+  const name = await link.locator('[data-product-name]').innerText();
+  await expect(status).toContainText(name);
+
+  await expect(async () => {
+    const geometry = await readCoverage(link);
+    expect(geometry).not.toBeNull();
+    const result =
+      geometry!.visibleRatio >= 0.99
+        ? { label: locale.pass, message: locale.complete }
+        : geometry!.visibleRatio > 0
+          ? { label: locale.warn, message: locale.partial }
+          : { label: locale.fail, message: locale.covered };
+    const announcement = await status.innerText();
+    expect(announcement).toContain(name);
+    expect(announcement.toLowerCase()).toContain(result.label.toLowerCase());
+    expect(announcement).toContain(result.message);
+    await expect(link).toBeFocused();
+    await expect(shop).toBeVisible();
+  }).toPass();
+
+  return (await readCoverage(link))!;
 }
 
 async function tabToLink(page: Page, shop: Locator, link: Locator) {
@@ -101,6 +109,45 @@ async function shiftTabToSwitch(page: Page, shop: Locator, control: Locator) {
 }
 
 for (const locale of locales) {
+  test(`${locale.route} Lab 3 switch has a name before hydration`, async ({ page }) => {
+    await page.goto(locale.route);
+    const lab = page.locator('#lab-scroll-padding');
+    await expect(lab.locator('astro-island[ssr]')).toHaveCount(1);
+    await expect(lab.locator('[role="switch"]')).toHaveAccessibleName(locale.switchLabel);
+  });
+
+  test(`${locale.route} Lab 3 shop does not add an extra header`, async ({ page }) => {
+    await page.goto(locale.route);
+    await expect(page.locator('header')).toHaveCount(1);
+  });
+
+  test(`${locale.route} sample product links do not navigate or reset scroll`, async ({ page }) => {
+    const { shop, links } = await loadLab(page, locale);
+    const link = links.first();
+    await shop.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    await link.focus();
+
+    const snapshot = () =>
+      shop.evaluate((element) => ({
+        hash: window.location.hash,
+        pageScroll: window.scrollY,
+        shopScroll: element.scrollTop,
+      }));
+
+    const beforeEnter = await snapshot();
+    await page.keyboard.press('Enter');
+    await expect.poll(snapshot).toEqual(beforeEnter);
+
+    await link.focus();
+    const beforeClick = await snapshot();
+    await link.click();
+    await expect.poll(snapshot).toEqual(beforeClick);
+  });
+}
+
+for (const locale of locales) {
   test(`${locale.route} scroll-padding keeps focused products clear of sticky content`, async ({
     page,
   }) => {
@@ -112,6 +159,7 @@ for (const locale of locales) {
     await expect(control).toHaveAttribute('aria-checked', 'true');
     await expect(links).toHaveCount(10);
 
+    const paddedFallbacks: boolean[] = [];
     for (let index = 0; index < 10; index += 1) {
       const link = links.nth(index);
       await tabToLink(page, shop, link);
@@ -123,6 +171,7 @@ for (const locale of locales) {
         });
       const geometry = await expectAnnouncement(shop, status, link, locale);
       expect(geometry.visibleRatio).toBeGreaterThanOrEqual(0.99);
+      paddedFallbacks.push((await shop.getAttribute('data-coverage-fallback')) === 'true');
     }
 
     for (let index = 8; index >= 0; index -= 1) {
@@ -139,6 +188,8 @@ for (const locale of locales) {
       expect(geometry.visibleRatio).toBeGreaterThanOrEqual(0.99);
     }
 
+    expect(paddedFallbacks.some(Boolean)).toBe(test.info().project.name === 'firefox');
+
     await shiftTabToSwitch(page, shop, control);
     await control.press('Space');
     await expect(control).toHaveAttribute('aria-checked', 'false');
@@ -149,6 +200,7 @@ for (const locale of locales) {
       await tabToLink(page, shop, link);
       const geometry = await expectAnnouncement(shop, status, link, locale);
       disabledGeometry.push(geometry);
+      await expect(shop).toHaveAttribute('data-coverage-fallback', 'false');
     }
     const obscured = disabledGeometry.filter(({ visibleRatio }) => visibleRatio < 0.99);
     expect(obscured.length).toBeGreaterThan(0);

@@ -9,6 +9,12 @@ describe('Lab 3 focus coverage', () => {
     ).toEqual({ visibleRatio: 0.99, status: 'complete' });
   });
 
+  it('marks full visibility as complete', () => {
+    expect(
+      getCoverage({ targetTop: 0, targetBottom: 100, headerBottom: 0, bannerTop: 100 })
+    ).toEqual({ visibleRatio: 1, status: 'complete' });
+  });
+
   it('marks positive visibility below 99% as partial', () => {
     expect(
       getCoverage({ targetTop: 100, targetBottom: 200, headerBottom: 150, bannerTop: 180 })
@@ -21,6 +27,12 @@ describe('Lab 3 focus coverage', () => {
     ).toEqual({ visibleRatio: 0, status: 'covered' });
   });
 
+  it('marks disjoint target and safe-area rectangles as covered', () => {
+    expect(
+      getCoverage({ targetTop: 200, targetBottom: 300, headerBottom: 0, bannerTop: 100 })
+    ).toEqual({ visibleRatio: 0, status: 'covered' });
+  });
+
   it('treats a zero-height target as covered without dividing by zero', () => {
     expect(
       getCoverage({ targetTop: 100, targetBottom: 100, headerBottom: 0, bannerTop: 200 })
@@ -30,6 +42,12 @@ describe('Lab 3 focus coverage', () => {
   it('treats a negative-height target as covered', () => {
     expect(
       getCoverage({ targetTop: 200, targetBottom: 100, headerBottom: 0, bannerTop: 300 })
+    ).toEqual({ visibleRatio: 0, status: 'covered' });
+  });
+
+  it('treats non-finite coordinates as covered', () => {
+    expect(
+      getCoverage({ targetTop: Number.NaN, targetBottom: 100, headerBottom: 0, bannerTop: 200 })
     ).toEqual({ visibleRatio: 0, status: 'covered' });
   });
 });
