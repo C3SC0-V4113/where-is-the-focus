@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { tabToButton } from './lab-tab-to-button';
+
 const locales = [
   {
     route: '/',
@@ -31,25 +33,6 @@ async function loadLab(page: Page, route: string, simulated: boolean) {
   return { lab, buttons };
 }
 
-async function tabToButton(page: Page, button: Locator) {
-  const maxTabs = await page
-    .locator(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]'
-    )
-    .count();
-  for (let index = 0; index <= maxTabs; index += 1) {
-    await page.keyboard.press('Tab');
-    if (await button.evaluate((element) => element === document.activeElement)) {
-      await expect(button).toBeFocused();
-      await expect
-        .poll(() => button.evaluate((element) => element.matches(':focus-visible')))
-        .toBe(true);
-      return;
-    }
-  }
-  throw new Error('Tab did not reach a Lab 4 button in forced colors.');
-}
-
 async function readFocusIndicator(button: Locator) {
   return button.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -76,7 +59,7 @@ for (const locale of locales) {
       page,
     }) => {
       const { buttons } = await loadLab(page, locale.route, simulated);
-      await tabToButton(page, buttons[0]!);
+      await tabToButton(page, buttons[0]!, 'Tab did not reach a Lab 4 button in forced colors.');
       const shadowOnly = await readFocusIndicator(buttons[0]!);
       expect(shadowOnly.outlineStyle === 'none' || shadowOnly.outlineWidth === '0px').toBe(true);
       expect(shadowOnly.boxShadow).toBe('none');
@@ -90,11 +73,11 @@ for (const locale of locales) {
       expect(outlineAndShadow.outlineColor).toBe(outlineAndShadow.highlight);
       expect(outlineAndShadow.boxShadow).toBe('none');
 
-      await page.keyboard.press('Tab');
-      await expect(buttons[2]!).toBeFocused();
       const backgroundBeforeFocus = await buttons[2]!.evaluate(
         (element) => getComputedStyle(element).backgroundColor
       );
+      await page.keyboard.press('Tab');
+      await expect(buttons[2]!).toBeFocused();
       const backgroundOnly = await readFocusIndicator(buttons[2]!);
       expect(backgroundOnly.outlineStyle === 'none' || backgroundOnly.outlineWidth === '0px').toBe(
         true

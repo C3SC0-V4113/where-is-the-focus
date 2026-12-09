@@ -3,6 +3,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { contrastRatio } from '@/lib/focus/contrast';
 
+import { splitShadowLayers, tabToButton } from './lab-tab-to-button';
+
 const locales = [
   {
     route: '/',
@@ -57,25 +59,6 @@ async function loadLab(page: Page, locale: (typeof locales)[number], theme: 'lig
   return { section, lab, control, buttons, status };
 }
 
-async function tabToButton(page: Page, button: Locator) {
-  const maxTabs = await page
-    .locator(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]'
-    )
-    .count();
-  for (let index = 0; index <= maxTabs; index += 1) {
-    await page.keyboard.press('Tab');
-    if (await button.evaluate((element) => element === document.activeElement)) {
-      await expect(button).toBeFocused();
-      await expect
-        .poll(() => button.evaluate((element) => element.matches(':focus-visible')))
-        .toBe(true);
-      return;
-    }
-  }
-  throw new Error('Tab did not reach a Lab 4 button.');
-}
-
 async function readSimulationColors(button: Locator) {
   return button.evaluate((buttonNode) => {
     const node = buttonNode.closest('[data-lab-hc-stage]');
@@ -90,6 +73,11 @@ async function readSimulationColors(button: Locator) {
       getComputedStyle(buttonNode).outlineColor,
       getComputedStyle(document.documentElement).getPropertyValue('--brand'),
     ];
+    const shadowProbe = document.createElement('span');
+    shadowProbe.style.boxShadow = '0 0 0 3px var(--background), 0 0 0 6px var(--ring)';
+    document.body.append(shadowProbe);
+    const expectedBoxShadow = getComputedStyle(shadowProbe).boxShadow;
+    shadowProbe.remove();
     const context = document.createElement('canvas').getContext('2d');
     if (!context) throw new Error('Canvas 2D context is unavailable.');
     const rgba = (color: string) => {
@@ -105,6 +93,7 @@ async function readSimulationColors(button: Locator) {
       buttonColor: rgba(colors[3]!),
       buttonBorder: rgba(colors[4]!),
       boxShadow: colors[5],
+      expectedBoxShadow,
       outlineColor: rgba(colors[6]!),
       outlineStyle: getComputedStyle(buttonNode).outlineStyle,
       outlineWidth: getComputedStyle(buttonNode).outlineWidth,
@@ -151,13 +140,14 @@ async function exerciseButtonResults(
 ) {
   for (const button of buttons) await expect(button).toHaveCount(1);
 
-  await tabToButton(page, buttons[0]!);
+  await tabToButton(page, buttons[0]!, 'Tab did not reach a Lab 4 button.');
   for (let index = 0; index < buttons.length; index += 1) {
     await expectAnnouncement(status, locale, index, false);
     const appearance = await readSimulationColors(buttons[index]!);
     if (index < 2) {
-      expect(appearance.boxShadow).toContain('3px');
-      expect(appearance.boxShadow).toContain('6px');
+      expect(splitShadowLayers(appearance.boxShadow)).toEqual(
+        splitShadowLayers(appearance.expectedBoxShadow)
+      );
     }
     if (index === 2) {
       expect(appearance.buttonBackground).toEqual(appearance.brandBackground);
@@ -175,7 +165,7 @@ async function exerciseButtonResults(
   await control.click();
   await expect(control).toHaveAttribute('aria-checked', 'true');
   await expect(lab.locator('[data-lab-hc-stage]')).toHaveAttribute('data-simulated', 'true');
-  await tabToButton(page, buttons[0]!);
+  await tabToButton(page, buttons[0]!, 'Tab did not reach a Lab 4 button.');
   for (let index = 0; index < buttons.length; index += 1) {
     const button = buttons[index]!;
     await expectAnnouncement(status, locale, index, true);
