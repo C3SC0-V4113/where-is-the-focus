@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { contrastRatio } from '@/lib/focus/contrast';
+
 const locales = [
   {
     route: '/',
@@ -15,7 +17,7 @@ const locales = [
     normal: ': fuera del modo de alto contraste se ve bien.',
     outline: ': el sistema pinta el contorno transparente.',
     missing: ': sin sombras ni fondos, el foco desaparece.',
-    note: 'Es una aproximación. Para probarlo de verdad:',
+    note: 'Es una aproximación. Para probarlo de verdad: DevTools de Chrome o Edge, panel Rendering, opción «Emulate CSS media feature forced-colors».',
   },
   {
     route: '/en/',
@@ -30,7 +32,7 @@ const locales = [
     normal: ': outside high contrast mode it looks fine.',
     outline: ': the system paints the transparent outline.',
     missing: ': without shadows or backgrounds, focus disappears.',
-    note: 'This is an approximation. To test it for real:',
+    note: 'This is an approximation. To test it for real: Chrome or Edge DevTools, Rendering panel, “Emulate CSS media feature forced-colors”.',
   },
 ] as const;
 
@@ -44,6 +46,7 @@ async function loadLab(page: Page, locale: (typeof locales)[number], theme: 'lig
   await expect(lab).toBeVisible();
   await expect(lab.locator('.lab-title')).toHaveText(locale.title);
   await expect(lab.locator('.lab-task')).toContainText(locale.task);
+  await expect(lab.getByText(locale.note, { exact: true })).toHaveCount(1);
   await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(0);
   const control = lab.getByRole('switch', { name: locale.switch, exact: true });
   await expect(control).toHaveAttribute('aria-checked', 'false');
@@ -85,6 +88,7 @@ async function readSimulationColors(button: Locator) {
       getComputedStyle(buttonNode).borderTopColor,
       getComputedStyle(buttonNode).boxShadow,
       getComputedStyle(buttonNode).outlineColor,
+      getComputedStyle(document.documentElement).getPropertyValue('--brand'),
     ];
     const context = document.createElement('canvas').getContext('2d');
     if (!context) throw new Error('Canvas 2D context is unavailable.');
@@ -102,8 +106,19 @@ async function readSimulationColors(button: Locator) {
       buttonBorder: rgba(colors[4]!),
       boxShadow: colors[5],
       outlineColor: rgba(colors[6]!),
+      outlineStyle: getComputedStyle(buttonNode).outlineStyle,
+      outlineWidth: getComputedStyle(buttonNode).outlineWidth,
+      outlineOffset: getComputedStyle(buttonNode).outlineOffset,
+      brandBackground: rgba(colors[7]!),
     };
   });
+}
+
+function hex(color: number[]) {
+  return `#${color
+    .slice(0, 3)
+    .map((channel) => channel.toString(16).padStart(2, '0'))
+    .join('')}`;
 }
 
 async function expectAnnouncement(
@@ -118,7 +133,9 @@ async function expectAnnouncement(
     : buttonIndex === 1
       ? locale.outline
       : locale.missing;
-  await expect(status).toContainText(expectedState);
+  await expect(status.locator('[data-slot="badge"]')).toHaveText(
+    `${expectedState === locale.pass ? '✓' : '✕'}${expectedState}`
+  );
   await expect(status).toContainText(`«${locale.buttons[buttonIndex]}»`);
   await expect(status).toContainText(expectedMessage);
 }
@@ -129,13 +146,26 @@ async function exerciseButtonResults(
   lab: Locator,
   control: Locator,
   buttons: Locator[],
-  status: Locator
+  status: Locator,
+  theme: 'light' | 'dark'
 ) {
   for (const button of buttons) await expect(button).toHaveCount(1);
 
   await tabToButton(page, buttons[0]!);
   for (let index = 0; index < buttons.length; index += 1) {
     await expectAnnouncement(status, locale, index, false);
+    const appearance = await readSimulationColors(buttons[index]!);
+    if (index < 2) {
+      expect(appearance.boxShadow).toContain('3px');
+      expect(appearance.boxShadow).toContain('6px');
+    }
+    if (index === 2) {
+      expect(appearance.buttonBackground).toEqual(appearance.brandBackground);
+      if (theme === 'dark')
+        expect(
+          contrastRatio(hex(appearance.buttonBackground), hex(appearance.buttonColor))
+        ).toBeGreaterThanOrEqual(4.5);
+    }
     if (index < buttons.length - 1) {
       await page.keyboard.press('Tab');
       await expect(buttons[index + 1]!).toBeFocused();
@@ -157,6 +187,13 @@ async function exerciseButtonResults(
     expect(appearance.buttonBorder).toEqual([255, 255, 255, 255]);
     expect(appearance.boxShadow).toBe('none');
     if (index === 1) expect(appearance.outlineColor).toEqual([51, 255, 255, 255]);
+    if (index === 1) {
+      expect(appearance.outlineStyle).toBe('solid');
+      expect(appearance.outlineWidth).toBe('2px');
+      expect(appearance.outlineOffset).toBe('2px');
+    } else {
+      expect(appearance.outlineStyle === 'none' || appearance.outlineWidth === '0px').toBe(true);
+    }
     if (index < buttons.length - 1) {
       await page.keyboard.press('Tab');
       await expect(buttons[index + 1]!).toBeFocused();
@@ -176,25 +213,26 @@ for (const locale of locales) {
     await expect(lab.getByRole('switch')).toHaveAccessibleName(locale.switch);
   });
 
-  test(`${locale.route} Lab 4 announces each button result with simulation on and off`, async ({
-    page,
-  }) => {
-    const { lab, control, buttons, status } = await loadLab(page, locale, 'light');
-    await expect(lab).toBeVisible();
-    await exerciseButtonResults(page, locale, lab, control, buttons, status);
-  });
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${locale.route} Lab 4 announces results and verifies appearance in ${theme}`, async ({
+      page,
+    }) => {
+      const { lab, control, buttons, status } = await loadLab(page, locale, theme);
+      await expect(lab).toBeVisible();
+      await exerciseButtonResults(page, locale, lab, control, buttons, status, theme);
+    });
+  }
 
   for (const theme of ['light', 'dark'] as const) {
     test(`${locale.route} Lab 4 has no tagged axe violations in ${theme} theme`, async ({
       page,
     }) => {
-      const { lab } = await loadLab(page, locale, theme);
+      await loadLab(page, locale, theme);
       const results = await new AxeBuilder({ page })
         .include('#lab-hc')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations).toEqual([]);
-      await expect(lab).toBeVisible();
     });
   }
 }

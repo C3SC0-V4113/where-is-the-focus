@@ -11,7 +11,7 @@ const locales = [
   },
 ] as const;
 
-async function loadLab(page: Page, route: string) {
+async function loadLab(page: Page, route: string, simulated: boolean) {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto(route);
   expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
@@ -19,9 +19,16 @@ async function loadLab(page: Page, route: string) {
   await lab.scrollIntoViewIfNeeded();
   await expect(lab).toBeVisible();
   await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(0);
-  return locales
+  const control = lab.getByRole('switch');
+  if (simulated) await control.click();
+  await expect(lab.locator('[data-lab-hc-stage]')).toHaveAttribute(
+    'data-simulated',
+    String(simulated)
+  );
+  const buttons = locales
     .find((locale) => locale.route === route)!
     .buttons.map((name) => lab.getByRole('button', { name, exact: true }));
+  return { lab, buttons };
 }
 
 async function tabToButton(page: Page, button: Locator) {
@@ -55,6 +62,8 @@ async function readFocusIndicator(button: Locator) {
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
       outlineColor: style.outlineColor,
+      outlineOffset: style.outlineOffset,
+      backgroundColor: style.backgroundColor,
       highlight,
       boxShadow: style.boxShadow,
     };
@@ -62,29 +71,36 @@ async function readFocusIndicator(button: Locator) {
 }
 
 for (const locale of locales) {
-  test(`${locale.route} Lab 4 keeps only the transparent-outline example visible in forced colors`, async ({
-    page,
-  }) => {
-    const buttons = await loadLab(page, locale.route);
-    await tabToButton(page, buttons[0]!);
-    const shadowOnly = await readFocusIndicator(buttons[0]!);
-    expect(shadowOnly.outlineStyle === 'none' || shadowOnly.outlineWidth === '0px').toBe(true);
-    expect(shadowOnly.boxShadow).toBe('none');
+  for (const simulated of [false, true]) {
+    test(`${locale.route} Lab 4 keeps only b2 visible in forced colors (simulation ${simulated})`, async ({
+      page,
+    }) => {
+      const { buttons } = await loadLab(page, locale.route, simulated);
+      await tabToButton(page, buttons[0]!);
+      const shadowOnly = await readFocusIndicator(buttons[0]!);
+      expect(shadowOnly.outlineStyle === 'none' || shadowOnly.outlineWidth === '0px').toBe(true);
+      expect(shadowOnly.boxShadow).toBe('none');
 
-    await page.keyboard.press('Tab');
-    await expect(buttons[1]!).toBeFocused();
-    const outlineAndShadow = await readFocusIndicator(buttons[1]!);
-    expect(outlineAndShadow.outlineStyle).toBe('solid');
-    expect(outlineAndShadow.outlineWidth).toBe('3px');
-    expect(outlineAndShadow.outlineColor).toBe(outlineAndShadow.highlight);
-    expect(outlineAndShadow.boxShadow).toBe('none');
+      await page.keyboard.press('Tab');
+      await expect(buttons[1]!).toBeFocused();
+      const outlineAndShadow = await readFocusIndicator(buttons[1]!);
+      expect(outlineAndShadow.outlineStyle).toBe('solid');
+      expect(outlineAndShadow.outlineWidth).toBe('3px');
+      expect(outlineAndShadow.outlineOffset).toBe('2px');
+      expect(outlineAndShadow.outlineColor).toBe(outlineAndShadow.highlight);
+      expect(outlineAndShadow.boxShadow).toBe('none');
 
-    await page.keyboard.press('Tab');
-    await expect(buttons[2]!).toBeFocused();
-    const backgroundOnly = await readFocusIndicator(buttons[2]!);
-    expect(backgroundOnly.outlineStyle === 'none' || backgroundOnly.outlineWidth === '0px').toBe(
-      true
-    );
-    expect(backgroundOnly.boxShadow).toBe('none');
-  });
+      await page.keyboard.press('Tab');
+      await expect(buttons[2]!).toBeFocused();
+      const backgroundBeforeFocus = await buttons[2]!.evaluate(
+        (element) => getComputedStyle(element).backgroundColor
+      );
+      const backgroundOnly = await readFocusIndicator(buttons[2]!);
+      expect(backgroundOnly.outlineStyle === 'none' || backgroundOnly.outlineWidth === '0px').toBe(
+        true
+      );
+      expect(backgroundOnly.boxShadow).toBe('none');
+      expect(backgroundOnly.backgroundColor).toBe(backgroundBeforeFocus);
+    });
+  }
 }

@@ -13,11 +13,11 @@ const buttonVariants = cva('h-auto text-base font-semibold transition-none', {
       gallery:
         'min-h-0 cursor-pointer rounded-full border-2 border-foreground bg-transparent px-5.5 py-3 font-sans text-foreground hover:bg-foreground/10 motion-safe:transition-surface motion-safe:duration-150',
       'shadow-only':
-        'lab-hc-shadow-only rounded-lg border-0 bg-specimen-ink px-4 py-3 text-sm text-specimen-paper hover:bg-specimen-ink',
+        'rounded-lg border-0 bg-specimen-ink px-4 py-3 text-sm text-specimen-paper hover:bg-specimen-ink focus-visible:outline-none not-forced-colors:focus-visible:lab-hc-double-shadow forced-colors:focus-visible:outline-none forced-colors:focus-visible:lab-hc-no-shadow',
       'outline-shadow':
-        'lab-hc-outline-shadow rounded-lg border-0 bg-specimen-ink px-4 py-3 text-sm text-specimen-paper hover:bg-specimen-ink',
+        'rounded-lg border-0 bg-specimen-ink px-4 py-3 text-sm text-specimen-paper hover:bg-specimen-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-transparent not-forced-colors:focus-visible:lab-hc-double-shadow forced-colors:focus-visible:outline-3 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:lab-hc-outline-highlight forced-colors:focus-visible:lab-hc-no-shadow',
       'background-only':
-        'lab-hc-background-only rounded-lg border-0 bg-specimen-ink px-4 py-3 text-sm text-specimen-paper hover:bg-specimen-ink',
+        'rounded-lg border-0 bg-specimen-ink px-4 py-3 text-sm text-specimen-paper hover:bg-specimen-ink focus-visible:outline-none focus-visible:lab-hc-no-shadow not-forced-colors:focus-visible:bg-brand forced-colors:focus-visible:outline-none forced-colors:focus-visible:lab-hc-no-shadow',
     },
     surface: {
       auto: '',
@@ -25,7 +25,7 @@ const buttonVariants = cva('h-auto text-base font-semibold transition-none', {
     },
     simulation: {
       off: '',
-      on: 'lab-hc-simulated',
+      on: '',
     },
   },
   compoundVariants: [
@@ -38,6 +38,28 @@ const buttonVariants = cva('h-auto text-base font-semibold transition-none', {
       variant: 'ring',
       surface: 'light',
       class: 'bg-specimen-ink text-specimen-paper hover:bg-specimen-ink',
+    },
+    {
+      variant: ['shadow-only', 'outline-shadow', 'background-only'],
+      simulation: 'on',
+      class:
+        'border bg-specimen-ink text-specimen-paper lab-hc-bg-black lab-hc-border-white focus-visible:lab-hc-border-white hover:lab-hc-bg-black',
+    },
+    {
+      variant: ['shadow-only', 'outline-shadow', 'background-only'],
+      simulation: 'on',
+      class: 'not-forced-colors:focus-visible:lab-hc-no-shadow',
+    },
+    {
+      variant: 'outline-shadow',
+      simulation: 'on',
+      class:
+        'not-forced-colors:focus-visible:lab-hc-outline-cyan forced-colors:focus-visible:outline-3 forced-colors:focus-visible:lab-hc-outline-highlight',
+    },
+    {
+      variant: 'background-only',
+      simulation: 'on',
+      class: 'not-forced-colors:focus-visible:lab-hc-bg-black',
     },
   ],
   defaultVariants: { surface: 'auto', simulation: 'off' },

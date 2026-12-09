@@ -267,7 +267,7 @@ export const es = {
         normal: ': fuera del modo de alto contraste se ve bien.',
         transparentOutline: ': el sistema pinta el contorno transparente.',
         indicatorMissing: ': sin sombras ni fondos, el foco desaparece.',
-        note: 'Es una aproximación. Para probarlo de verdad: Chrome o Edge, panel Rendering, opción «Emulate CSS media feature forced-colors».',
+        note: 'Es una aproximación. Para probarlo de verdad: DevTools de Chrome o Edge, panel Rendering, opción «Emulate CSS media feature forced-colors».',
       },
     },
     movement: {
