@@ -3,7 +3,29 @@
   --color-specimen-paper: oklch(1 0 0);
 }
 
+@utility lab-hc-shadow-only {
+  --lab-hc-example: shadow-only;
+}
+
+@utility lab-hc-outline-shadow {
+  --lab-hc-example: outline-shadow;
+}
+
+@utility lab-hc-background-only {
+  --lab-hc-example: background-only;
+}
+
+@utility lab-hc-simulated {
+  --lab-hc-simulated: 1;
+}
+
 @layer components {
+  [data-lab-hc-stage] {
+    --lab-hc-black: oklch(0 0 0);
+    --lab-hc-white: oklch(1 0 0);
+    --lab-hc-cyan: oklch(0.908918 0.147837 194.866);
+  }
+
   [data-lab-ring-stage] {
     --lab-ring-bg-light: oklch(0.956802 0.014873 277.8507);
     --lab-ring-bg-dark: oklch(0.212015 0.03778 275.869);
@@ -372,5 +394,62 @@
   [data-faq] [data-slot='accordion-content'][data-open],
   [data-faq] [data-slot='accordion-content'][data-closed] {
     animation: none;
+  }
+
+  [data-lab-hc-stage][data-simulated='true'] {
+    background-color: var(--lab-hc-black);
+    border-color: var(--lab-hc-white);
+  }
+  [data-lab-hc-stage] .lab-hc-simulated {
+    border: 1px solid var(--lab-hc-white);
+    background-color: var(--lab-hc-black);
+    color: var(--lab-hc-white);
+  }
+  [data-lab-hc-stage] .lab-hc-simulated:hover {
+    background-color: var(--lab-hc-black);
+  }
+  [data-lab-hc-stage][data-simulated='true'] .lab-hc-simulated:focus-visible {
+    border-color: var(--lab-hc-white);
+    box-shadow: none;
+  }
+  [data-lab-hc-stage] .lab-hc-shadow-only:focus-visible {
+    border-color: transparent;
+    outline: none;
+    box-shadow:
+      0 0 0 3px var(--background),
+      0 0 0 6px var(--ring);
+  }
+  [data-lab-hc-stage] .lab-hc-outline-shadow:focus-visible {
+    border-color: transparent;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 3px var(--background),
+      0 0 0 6px var(--ring);
+  }
+  [data-lab-hc-stage][data-simulated='true'] .lab-hc-outline-shadow:focus-visible {
+    outline-color: var(--lab-hc-cyan);
+    box-shadow: none;
+  }
+  [data-lab-hc-stage] .lab-hc-background-only:focus-visible {
+    border-color: transparent;
+    outline: none;
+    background-color: var(--brand-text);
+    box-shadow: none;
+  }
+  [data-lab-hc-stage][data-simulated='true'] .lab-hc-background-only:focus-visible {
+    background-color: var(--lab-hc-black);
+  }
+  @media (forced-colors: active) {
+    [data-lab-hc-stage] .lab-hc-shadow-only:focus-visible,
+    [data-lab-hc-stage] .lab-hc-background-only:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+    [data-lab-hc-stage] .lab-hc-outline-shadow:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+      box-shadow: none;
+    }
   }
 }
