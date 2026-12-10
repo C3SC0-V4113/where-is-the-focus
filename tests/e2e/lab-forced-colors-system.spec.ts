@@ -5,31 +5,28 @@ import { tabToButton } from './lab-tab-to-button';
 const locales = [
   {
     route: '/',
+    switch: 'Simular alto contraste',
     buttons: ['Solo sombra', 'Contorno transparente + sombra', 'Solo cambio de fondo'],
   },
   {
     route: '/en/',
+    switch: 'Simulate high contrast',
     buttons: ['Shadow only', 'Transparent outline + shadow', 'Background change only'],
   },
 ] as const;
 
-async function loadLab(page: Page, route: string, simulated: boolean) {
+async function loadLab(page: Page, locale: (typeof locales)[number], simulated: boolean) {
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto(route);
+  await page.goto(locale.route);
   expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
   const lab = page.locator('#lab-hc');
   await lab.scrollIntoViewIfNeeded();
   await expect(lab).toBeVisible();
   await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(0);
-  const control = lab.getByRole('switch');
+  const control = lab.getByRole('switch', { name: locale.switch, exact: true });
   if (simulated) await control.click();
-  await expect(lab.locator('[data-lab-hc-stage]')).toHaveAttribute(
-    'data-simulated',
-    String(simulated)
-  );
-  const buttons = locales
-    .find((locale) => locale.route === route)!
-    .buttons.map((name) => lab.getByRole('button', { name, exact: true }));
+  await expect(control).toHaveAttribute('aria-checked', String(simulated));
+  const buttons = locale.buttons.map((name) => lab.getByRole('button', { name, exact: true }));
   return { lab, buttons };
 }
 
@@ -58,7 +55,7 @@ for (const locale of locales) {
     test(`${locale.route} Lab 4 keeps only b2 visible in forced colors (simulation ${simulated})`, async ({
       page,
     }) => {
-      const { buttons } = await loadLab(page, locale.route, simulated);
+      const { buttons } = await loadLab(page, locale, simulated);
       await tabToButton(page, buttons[0]!, 'Tab did not reach a Lab 4 button in forced colors.');
       const shadowOnly = await readFocusIndicator(buttons[0]!);
       expect(shadowOnly.outlineStyle === 'none' || shadowOnly.outlineWidth === '0px').toBe(true);

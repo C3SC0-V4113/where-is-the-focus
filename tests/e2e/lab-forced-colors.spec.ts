@@ -50,18 +50,33 @@ async function loadLab(page: Page, locale: (typeof locales)[number], theme: 'lig
   await expect(lab.locator('.lab-task')).toContainText(locale.task);
   await expect(lab.getByText(locale.note, { exact: true })).toHaveCount(1);
   await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(0);
+  const legacyAttributes = await lab
+    .locator('*')
+    .evaluateAll((elements) =>
+      elements
+        .flatMap((element) => Array.from(element.attributes, ({ name }) => name))
+        .filter((name) =>
+          [
+            'data-lab-hc-stage',
+            'data-simulated',
+            'data-lab-hc-example',
+            'data-lab-hc-verdict',
+          ].includes(name)
+        )
+    );
+  expect(legacyAttributes).toEqual([]);
   const control = lab.getByRole('switch', { name: locale.switch, exact: true });
   await expect(control).toHaveAttribute('aria-checked', 'false');
   const buttons = locale.buttons.map((name) => lab.getByRole('button', { name, exact: true }));
   for (const button of buttons) await expect(button).toBeVisible();
-  const status = lab.locator('[data-lab-hc-verdict]');
+  const status = lab.getByRole('status').filter({ hasText: /\S/ });
   await expect(status).toHaveText(locale.initial);
   return { section, lab, control, buttons, status };
 }
 
 async function readSimulationColors(button: Locator) {
   return button.evaluate((buttonNode) => {
-    const node = buttonNode.closest('[data-lab-hc-stage]');
+    const node = buttonNode.parentElement;
     if (!node) throw new Error('Lab 4 stage is unavailable.');
     const colors = [
       getComputedStyle(node).backgroundColor,
@@ -122,9 +137,11 @@ async function expectAnnouncement(
     : buttonIndex === 1
       ? locale.outline
       : locale.missing;
-  await expect(status.locator('[data-slot="badge"]')).toHaveText(
-    `${expectedState === locale.pass ? '✓' : '✕'}${expectedState}`
-  );
+  await expect(
+    status.getByText(`${expectedState === locale.pass ? '✓' : '✕'}${expectedState}`, {
+      exact: true,
+    })
+  ).toHaveCount(1);
   await expect(status).toContainText(`«${locale.buttons[buttonIndex]}»`);
   await expect(status).toContainText(expectedMessage);
 }
@@ -132,7 +149,6 @@ async function expectAnnouncement(
 async function exerciseButtonResults(
   page: Page,
   locale: (typeof locales)[number],
-  lab: Locator,
   control: Locator,
   buttons: Locator[],
   status: Locator,
@@ -164,7 +180,6 @@ async function exerciseButtonResults(
 
   await control.click();
   await expect(control).toHaveAttribute('aria-checked', 'true');
-  await expect(lab.locator('[data-lab-hc-stage]')).toHaveAttribute('data-simulated', 'true');
   await tabToButton(page, buttons[0]!, 'Tab did not reach a Lab 4 button.');
   for (let index = 0; index < buttons.length; index += 1) {
     const button = buttons[index]!;
@@ -201,6 +216,16 @@ for (const locale of locales) {
       1
     );
     await expect(lab.getByRole('switch')).toHaveAccessibleName(locale.switch);
+    await lab.scrollIntoViewIfNeeded();
+    await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(
+      0
+    );
+    const control = lab.getByRole('switch', { name: locale.switch, exact: true });
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+    await lab.getByText(locale.switch, { exact: true }).click();
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    await lab.getByText(locale.switch, { exact: true }).click();
+    await expect(control).toHaveAttribute('aria-checked', 'false');
   });
 
   for (const theme of ['light', 'dark'] as const) {
@@ -209,7 +234,7 @@ for (const locale of locales) {
     }) => {
       const { lab, control, buttons, status } = await loadLab(page, locale, theme);
       await expect(lab).toBeVisible();
-      await exerciseButtonResults(page, locale, lab, control, buttons, status, theme);
+      await exerciseButtonResults(page, locale, control, buttons, status, theme);
     });
   }
 

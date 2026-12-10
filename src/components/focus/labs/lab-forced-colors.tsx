@@ -1,17 +1,18 @@
 'use client';
 
-import { useId, useState, type FocusEvent } from 'react';
+import { useId } from 'react';
 
 import { CodeExample } from '@/components/common/code-example';
 import { ComplianceBadge } from '@/components/common/compliance-badge';
 import { SpecimenButton } from '@/components/focus/specimen-button';
+import { useForcedColorsLab } from '@/components/focus/use-forced-colors-lab';
+import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { en, es, type Locale } from '@/i18n/messages';
-import {
-  getForcedColorsVerdict,
-  type ForcedColorsExample,
-} from '@/lib/focus/forced-colors-verdict';
 import { getSnippetCode, snippets } from '@/lib/focus/snippets';
+import { cn } from '@/lib/utils';
+
+import type { ForcedColorsExample } from '@/lib/focus/forced-colors-verdict';
 
 interface Props {
   locale: Locale;
@@ -21,46 +22,39 @@ const examples: ForcedColorsExample[] = ['shadow-only', 'outline-shadow', 'backg
 
 export function LabForcedColors({ locale }: Props) {
   const copy = (locale === 'en' ? en : es).sections.obscured.lab4;
+  const switchId = useId();
   const switchLabelId = useId();
-  const [simulated, setSimulated] = useState(false);
-  const [focusedExample, setFocusedExample] = useState<ForcedColorsExample | null>(null);
+  const { simulated, setSimulated, focusedExample, focus, verdict } = useForcedColorsLab();
   const snippet = snippets.hc;
   const css = getSnippetCode(snippet, 'css', locale);
   const tailwind = getSnippetCode(snippet, 'tw', locale);
-  const verdict = focusedExample ? getForcedColorsVerdict(focusedExample, simulated) : null;
   const message = verdict ? copy[verdict.messageKey] : null;
   const buttonIndex = focusedExample ? examples.indexOf(focusedExample) : -1;
 
-  function handleFocus(event: FocusEvent<HTMLDivElement>) {
-    const button = event.target.closest<HTMLButtonElement>('[data-lab-hc-example]');
-    if (!button) return;
-    const example = button.dataset.labHcExample;
-    if (example && examples.includes(example as ForcedColorsExample)) {
-      setFocusedExample(example as ForcedColorsExample);
-    }
-  }
-
   return (
     <div className="grid gap-4">
-      <label className="inline-flex w-fit cursor-pointer items-center gap-3 text-sm">
+      <div className="inline-flex w-fit items-center gap-3">
         <Switch
           aria-labelledby={switchLabelId}
           checked={simulated}
+          id={switchId}
           onCheckedChange={setSimulated}
         />
-        <span id={switchLabelId}>{copy.toggle}</span>
-      </label>
+        <Label className="cursor-pointer text-sm" htmlFor={switchId} id={switchLabelId}>
+          {copy.toggle}
+        </Label>
+      </div>
 
       <div
-        className="flex flex-wrap gap-3 rounded-md border border-border bg-background p-6"
-        data-lab-hc-stage
-        data-simulated={String(simulated)}
-        onFocus={handleFocus}
+        className={cn(
+          'flex flex-wrap gap-3 rounded-md border border-border bg-background p-6 lab-hc-stage',
+          simulated && 'lab-hc-border-white lab-hc-bg-black'
+        )}
       >
         {examples.map((example, index) => (
           <SpecimenButton
-            data-lab-hc-example={example}
             key={example}
+            onFocus={() => focus(example)}
             simulation={simulated ? 'on' : 'off'}
             variant={example}
           >
@@ -73,7 +67,7 @@ export function LabForcedColors({ locale }: Props) {
         aria-atomic="true"
         aria-live="polite"
         className="min-h-lh text-sm text-muted-foreground"
-        data-lab-hc-verdict
+        role="status"
       >
         {verdict && message ? (
           <>

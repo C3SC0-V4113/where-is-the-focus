@@ -3,6 +3,12 @@
   --color-specimen-paper: oklch(1 0 0);
 }
 
+@utility lab-hc-stage {
+  --lab-hc-black: oklch(0 0 0);
+  --lab-hc-white: oklch(1 0 0);
+  --lab-hc-cyan: oklch(0.908918 0.147837 194.866);
+}
+
 @utility lab-hc-double-shadow {
   box-shadow:
     0 0 0 3px var(--background),
@@ -30,12 +36,6 @@
 }
 
 @layer components {
-  [data-lab-hc-stage] {
-    --lab-hc-black: oklch(0 0 0);
-    --lab-hc-white: oklch(1 0 0);
-    --lab-hc-cyan: oklch(0.908918 0.147837 194.866);
-  }
-
   [data-lab-ring-stage] {
     --lab-ring-bg-light: oklch(0.956802 0.014873 277.8507);
     --lab-ring-bg-dark: oklch(0.212015 0.03778 275.869);
@@ -404,10 +404,5 @@
   [data-faq] [data-slot='accordion-content'][data-open],
   [data-faq] [data-slot='accordion-content'][data-closed] {
     animation: none;
-  }
-
-  [data-lab-hc-stage][data-simulated='true'] {
-    background-color: var(--lab-hc-black);
-    border-color: var(--lab-hc-white);
   }
 }
