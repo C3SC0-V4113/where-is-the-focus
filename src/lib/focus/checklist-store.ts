@@ -51,7 +51,8 @@ export function subscribeToChecklist(onChange: () => void) {
     const next = parseChecklist(event.newValue);
     if (sameList(getChecklist(), next)) return;
     current = next;
-    onChange();
+    // Every subscriber hears about it, not only the one whose listener ran first.
+    window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
   };
 
   window.addEventListener(CHANGE_EVENT, onChange);

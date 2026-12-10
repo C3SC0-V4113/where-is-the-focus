@@ -142,15 +142,36 @@ describe('checklist store', () => {
     unsubscribe();
   });
 
-  it('keeps the snapshot when a storage event carries the same list', async () => {
+  it('notifies every subscriber once for a single storage event', async () => {
+    const store = await loadStore();
+    const first = vi.fn();
+    const second = vi.fn();
+    const unsubscribeFirst = store.subscribeToChecklist(first);
+    const unsubscribeSecond = store.subscribeToChecklist(second);
+    const next = [false, false, true, false, false, false, false, false];
+
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: JSON.stringify(next) }));
+
+    expect(store.getChecklist()).toEqual(next);
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
+    unsubscribeFirst();
+    unsubscribeSecond();
+  });
+
+  it('keeps the snapshot and stays silent when a storage event carries the same list', async () => {
     const store = await loadStore();
     store.setChecklistItem(3, true);
     const snapshot = store.getChecklist();
+    const onChange = vi.fn();
+    const unsubscribe = store.subscribeToChecklist(onChange);
 
     window.dispatchEvent(
       new StorageEvent('storage', { key: KEY, newValue: localStorage.getItem(KEY) })
     );
 
     expect(store.getChecklist()).toBe(snapshot);
+    expect(onChange).not.toHaveBeenCalled();
+    unsubscribe();
   });
 });
