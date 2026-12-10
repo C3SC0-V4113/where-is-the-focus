@@ -113,15 +113,18 @@ for (const locale of locales) {
   test(`${locale.route} Lab 3 uses labeled design-system controls without selector data`, async ({
     page,
   }) => {
-    await page.goto(locale.route);
-    const lab = page.locator('#lab-scroll-padding');
-    const control = lab.getByRole('switch');
+    const { lab, control } = await loadLab(page, locale);
     const label = lab.locator('[data-slot="label"]');
     const labelId = await label.getAttribute('id');
     await expect(label).toHaveCount(1);
-    await expect(label).toHaveAttribute('for', /\S+/);
+    await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
     await expect(control).toHaveAttribute('aria-labelledby', labelId ?? '');
     await expect(control).toHaveAccessibleName(locale.switchLabel);
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+    await label.click();
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    await label.click();
+    await expect(control).toHaveAttribute('aria-checked', 'false');
     const accept = lab.getByRole('button', { name: locale.accept, exact: true });
     await expect(accept).toHaveAttribute('data-slot', 'button');
     await expect(accept).toHaveAttribute('tabindex', '-1');
