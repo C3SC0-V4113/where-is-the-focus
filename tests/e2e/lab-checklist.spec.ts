@@ -123,7 +123,8 @@ for (const locale of locales) {
     test('Tab reaches every checkbox and Space toggles it', async ({ page }) => {
       const { checkboxes } = await loadLab(page, locale);
 
-      await checkboxes.first().focus();
+      await page.locator('#objeciones [data-slot="accordion-trigger"]').last().focus();
+      await page.keyboard.press('Tab');
       for (const [index, { name }] of locale.items.entries()) {
         const checkbox = checkboxes.nth(index);
         await expect(checkbox).toBeFocused();
