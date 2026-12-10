@@ -85,3 +85,51 @@ it.each([
     expect(buttonClasses).not.toContain('text-background');
   }
 );
+
+const effectiveClasses = {
+  'shadow-only': {
+    off: `focus-visible:outline-none not-forced-colors:focus-visible:lab-hc-double-shadow
+      forced-colors:focus-visible:outline-none forced-colors:focus-visible:lab-hc-no-shadow`,
+    on: 'not-forced-colors:focus-visible:lab-hc-no-shadow forced-colors:focus-visible:outline-none',
+  },
+  'outline-shadow': {
+    off: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid
+      focus-visible:outline-transparent not-forced-colors:focus-visible:lab-hc-double-shadow
+      forced-colors:focus-visible:outline-3 forced-colors:focus-visible:outline-offset-2
+      forced-colors:focus-visible:lab-hc-outline-highlight forced-colors:focus-visible:lab-hc-no-shadow`,
+    on: `not-forced-colors:focus-visible:lab-hc-outline-cyan not-forced-colors:focus-visible:lab-hc-no-shadow
+      forced-colors:focus-visible:outline-3 forced-colors:focus-visible:lab-hc-outline-highlight`,
+  },
+  'background-only': {
+    off: `focus-visible:outline-none focus-visible:lab-hc-no-shadow not-forced-colors:focus-visible:bg-brand
+      forced-colors:focus-visible:outline-none forced-colors:focus-visible:lab-hc-no-shadow`,
+    on: `not-forced-colors:focus-visible:lab-hc-bg-black not-forced-colors:focus-visible:lab-hc-no-shadow
+      forced-colors:focus-visible:outline-none forced-colors:focus-visible:lab-hc-no-shadow`,
+  },
+} as const;
+
+const simulatedClasses = [
+  'lab-hc-bg-black',
+  'text-specimen-paper',
+  'lab-hc-border-white',
+  'focus-visible:lab-hc-border-white',
+  'hover:lab-hc-bg-black',
+];
+
+for (const variant of Object.keys(effectiveClasses) as (keyof typeof effectiveClasses)[]) {
+  for (const simulation of ['off', 'on'] as const) {
+    it(`SpecimenButton Lab 4 ${variant} composes ${simulation} styles`, () => {
+      const view = render(
+        <SpecimenButton simulation={simulation} variant={variant}>
+          Lab 4
+        </SpecimenButton>
+      );
+      unmounts.push(view.unmount);
+      const classes = screen.getByRole('button', { name: 'Lab 4' }).className.split(/\s+/);
+      const expected = effectiveClasses[variant][simulation].split(/\s+/);
+      if (simulation === 'on') expected.push(...simulatedClasses);
+      expect(classes).toEqual(expect.arrayContaining(expected));
+      expect(classes).not.toContain('forced-colors:focus-visible:lab-hc-outline-cyan');
+    });
+  }
+}

@@ -3,6 +3,38 @@
   --color-specimen-paper: oklch(1 0 0);
 }
 
+@utility lab-hc-stage {
+  --lab-hc-black: oklch(0 0 0);
+  --lab-hc-white: oklch(1 0 0);
+  --lab-hc-cyan: oklch(0.908918 0.147837 194.866);
+}
+
+@utility lab-hc-double-shadow {
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 6px var(--ring);
+}
+
+@utility lab-hc-no-shadow {
+  box-shadow: none;
+}
+
+@utility lab-hc-bg-black {
+  background-color: var(--lab-hc-black);
+}
+
+@utility lab-hc-border-white {
+  border-color: var(--lab-hc-white);
+}
+
+@utility lab-hc-outline-cyan {
+  outline-color: var(--lab-hc-cyan);
+}
+
+@utility lab-hc-outline-highlight {
+  outline-color: Highlight;
+}
+
 @layer components {
   [data-lab-ring-stage] {
     --lab-ring-bg-light: oklch(0.956802 0.014873 277.8507);

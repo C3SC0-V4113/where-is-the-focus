@@ -4,6 +4,43 @@ export interface CodeSnippet {
 }
 
 export const snippets = {
+  scroll: {
+    css: `/* Reserva arriba y abajo lo que ocupa lo fijo */
+html {
+  scroll-padding-top: var(--header-h, 72px);
+  scroll-padding-bottom: var(--banner-h, 0px);
+}
+/* Si el scroll es de un contenedor, va en él */
+.panel { scroll-padding-block: 60px 56px; }`,
+    tw: `<!-- En la raíz del documento -->
+<html class="scroll-pt-18 scroll-pb-14">
+
+<!-- O en el contenedor que hace scroll -->
+<div class="h-80 overflow-auto scroll-pt-15 scroll-pb-14">
+  …
+</div>`,
+  },
+  hc: {
+    css: `.btn:focus-visible {
+  /* no se ve, pero Windows lo pinta */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-gap),
+              0 0 0 6px var(--focus-color);
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; }
+}`,
+    tw: `<button class="focus-visible:outline-hidden
+               focus-visible:outline-offset-2
+               focus-visible:ring-3
+               focus-visible:ring-blue-700
+               focus-visible:ring-offset-3
+               forced-colors:focus-visible:outline-3
+               forced-colors:focus-visible:outline-[Highlight]">
+  Guardar
+</button>`,
+  },
   fv: {
     css: `/* 1. Nada para el ratón */
 :focus:not(:focus-visible) {
@@ -244,6 +281,16 @@ tablist.addEventListener('keydown', e => {
 } satisfies Record<string, CodeSnippet>;
 
 const translations: ReadonlyArray<readonly [string, string]> = [
+  [
+    '/* Reserva arriba y abajo lo que ocupa lo fijo */',
+    '/* Reserve the space taken by fixed content */',
+  ],
+  [
+    '/* Si el scroll es de un contenedor, va en él */',
+    '/* For a scroll container, set it there */',
+  ],
+  ['<!-- En la raíz del documento -->', '<!-- On the document root -->'],
+  ['<!-- O en el contenedor que hace scroll -->', '<!-- Or on the scrolling container -->'],
   ['Nada para el ratón', 'Nothing for the mouse'],
   ['Indicador claro para el teclado', 'Clear indicator for the keyboard'],
   ['Antes: también aparece tras cada clic', 'Before: also shows after every click'],
@@ -277,6 +324,8 @@ const translations: ReadonlyArray<readonly [string, string]> = [
   ['Eliminar proyecto', 'Delete project'],
   ['Cancelar', 'Cancel'],
   ['>Eliminar<', '>Delete<'],
+  ['no se ve, pero Windows lo pinta', 'invisible, but Windows paints it'],
+  ['Guardar', 'Save'],
   ['showModal() devuelve el foco al cerrar.', 'showModal() returns focus on close.'],
   ['Si tu modal no es <dialog>, hazlo tú:', 'If your modal isn’t a <dialog>, do it yourself:'],
   ['el único que entra con Tab', 'the only one reached with Tab'],

@@ -20,11 +20,16 @@ function expectedAppearance(
 
 const lab2DarkOnLight = expectedAppearance(ink, paper, transparent, '0px', '10px');
 const lab2LightOnDark = expectedAppearance(paper, ink, transparent, '0px', '10px');
+const lab4Light = expectedAppearance(ink, paper, transparent, '0px', '10px');
+const lab4Dark = lab4Light;
 const expectedSamples = {
   light: {
     lab1Focus: expectedAppearance([10, 10, 10, 255], paper),
     lab1FocusVisible: expectedAppearance([10, 10, 10, 255], paper),
     lab2: lab2DarkOnLight,
+    lab4ShadowOnly: lab4Light,
+    lab4OutlineShadow: lab4Light,
+    lab4BackgroundOnly: lab4Light,
     lab5Focus: expectedAppearance([10, 10, 10, 255], paper),
     lab5FocusVisible: expectedAppearance([10, 10, 10, 255], paper),
     gallery: expectedAppearance(transparent, [10, 10, 10, 255], [10, 10, 10, 255], '2px', 'full'),
@@ -33,6 +38,9 @@ const expectedSamples = {
     lab1Focus: expectedAppearance([250, 250, 250, 255], [10, 10, 10, 255]),
     lab1FocusVisible: expectedAppearance([250, 250, 250, 255], [10, 10, 10, 255]),
     lab2: lab2DarkOnLight,
+    lab4ShadowOnly: lab4Dark,
+    lab4OutlineShadow: lab4Dark,
+    lab4BackgroundOnly: lab4Dark,
     lab5Focus: expectedAppearance([250, 250, 250, 255], [10, 10, 10, 255]),
     lab5FocusVisible: expectedAppearance([250, 250, 250, 255], [10, 10, 10, 255]),
     gallery: expectedAppearance(
@@ -106,6 +114,22 @@ for (const theme of themes) {
     const ringButton = ringLab.locator('[data-lab-ring-specimen]');
     await expect(ringButton).toBeVisible();
     samples.lab2 = await appearance(ringButton);
+
+    const forcedColorsLab = page.locator('#tapado #lab-hc');
+    await forcedColorsLab.scrollIntoViewIfNeeded();
+    await waitForLabHydration(forcedColorsLab, 'LabForcedColors');
+    samples.lab4ShadowOnly = await appearance(
+      forcedColorsLab.getByRole('button', { name: 'Solo sombra', exact: true })
+    );
+    samples.lab4OutlineShadow = await appearance(
+      forcedColorsLab.getByRole('button', {
+        name: 'Contorno transparente + sombra',
+        exact: true,
+      })
+    );
+    samples.lab4BackgroundOnly = await appearance(
+      forcedColorsLab.getByRole('button', { name: 'Solo cambio de fondo', exact: true })
+    );
 
     const dialogLab = page.locator('#movimiento #lab-modal');
     await dialogLab.scrollIntoViewIfNeeded();
