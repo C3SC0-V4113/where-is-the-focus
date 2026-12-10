@@ -1,47 +1,36 @@
-import { useCallback, useRef, useState, type FocusEventHandler } from 'react';
+import { useCallback, useEffect, useReducer, useRef, type FocusEvent } from 'react';
 
-import { getCoverage, type CoverageStatus } from '@/lib/focus/coverage';
-
-interface Announcement {
-  name: string;
-  status: CoverageStatus;
-}
+import { nextFrame } from '@/lib/focus/next-frame';
+import { getObscuredCoverage, getSafeScrollTop } from '@/lib/focus/obscured-geometry';
+import { initialObscuredLabState, obscuredLabReducer } from '@/lib/focus/obscured-lab-state';
 
 interface Options {
   scrollPadding: boolean;
 }
 
-function readCoverage(target: HTMLAnchorElement, header: HTMLElement, banner: HTMLDivElement) {
-  const targetRect = target.getBoundingClientRect();
-  return getCoverage({
-    targetTop: targetRect.top,
-    targetBottom: targetRect.bottom,
-    headerBottom: header.getBoundingClientRect().bottom,
-    bannerTop: banner.getBoundingClientRect().top,
-  });
+function readCoverage(target: HTMLAnchorElement, header: HTMLElement, banner: HTMLElement) {
+  return getObscuredCoverage(
+    target.getBoundingClientRect(),
+    header.getBoundingClientRect(),
+    banner.getBoundingClientRect()
+  );
 }
 
 function scrollShopToRespectPadding(shop: HTMLDivElement, target: HTMLAnchorElement) {
   const style = getComputedStyle(shop);
-  const paddingTop = Number.parseFloat(style.scrollPaddingTop);
-  const paddingBottom = Number.parseFloat(style.scrollPaddingBottom);
-  if (!Number.isFinite(paddingTop) || !Number.isFinite(paddingBottom)) return false;
-
-  const shopRect = shop.getBoundingClientRect();
-  const scrollportTop = shopRect.top + shop.clientTop;
-  const safeTop = scrollportTop + paddingTop;
-  const safeBottom = scrollportTop + shop.clientHeight - paddingBottom;
-  const targetRect = target.getBoundingClientRect();
-  const delta =
-    targetRect.top < safeTop
-      ? targetRect.top - safeTop
-      : targetRect.bottom > safeBottom
-        ? targetRect.bottom - safeBottom
-        : 0;
-  const maxScroll = shop.scrollHeight - shop.clientHeight;
-  const nextScrollTop = Math.max(0, Math.min(maxScroll, shop.scrollTop + delta));
-  if (nextScrollTop === shop.scrollTop) return false;
-
+  const nextScrollTop = getSafeScrollTop(
+    {
+      top: shop.getBoundingClientRect().top,
+      clientTop: shop.clientTop,
+      clientHeight: shop.clientHeight,
+      scrollHeight: shop.scrollHeight,
+      scrollTop: shop.scrollTop,
+      paddingTop: Number.parseFloat(style.scrollPaddingTop),
+      paddingBottom: Number.parseFloat(style.scrollPaddingBottom),
+    },
+    target.getBoundingClientRect()
+  );
+  if (nextScrollTop === null) return false;
   shop.scrollTop = nextScrollTop;
   return true;
 }
@@ -50,46 +39,57 @@ export function useObscuredCoverage({ scrollPadding }: Options) {
   const headerRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const shopRef = useRef<HTMLDivElement>(null);
-  const [announcement, setAnnouncement] = useState<Announcement | null>(null);
-  const [fallbackUsed, setFallbackUsed] = useState(false);
+  const controllerRef = useRef<AbortController | null>(null);
+  const [state, dispatch] = useReducer(obscuredLabReducer, initialObscuredLabState);
 
-  const handleFocus = useCallback<FocusEventHandler<HTMLUListElement>>(
-    (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLAnchorElement)) return;
-      setFallbackUsed(false);
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          const header = headerRef.current;
-          const banner = bannerRef.current;
-          const shop = shopRef.current;
-          if (document.activeElement !== target || !header || !banner || !shop) return;
+  const handleFocus = useCallback(
+    async (event: FocusEvent<HTMLAnchorElement>, name: string) => {
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      const { signal } = controller;
+      const target = event.currentTarget;
+      dispatch({ type: 'focus' });
 
-          const initialCoverage = readCoverage(target, header, banner);
-          // Firefox bug 2097414: sequential focus can leave sticky content covering a target.
-          // https://bugzilla.mozilla.org/show_bug.cgi?id=2097414
-          const moved =
-            scrollPadding &&
-            initialCoverage.status !== 'complete' &&
-            scrollShopToRespectPadding(shop, target);
-          if (moved) setFallbackUsed(true);
+      await nextFrame(signal);
+      if (signal.aborted) return;
+      await nextFrame(signal);
+      if (signal.aborted || document.activeElement !== target) return;
 
-          const announce = () => {
-            if (document.activeElement !== target) return;
-            const result = readCoverage(target, header, banner);
-            const name =
-              target.querySelector('[data-product-name]')?.textContent ?? target.textContent;
-            if (name) setAnnouncement({ name, status: result.status });
-          };
+      const header = headerRef.current;
+      const banner = bannerRef.current;
+      const shop = shopRef.current;
+      if (!header || !banner || !shop) return;
 
-          if (moved) window.requestAnimationFrame(announce);
-          else announce();
-        });
+      const initialCoverage = readCoverage(target, header, banner);
+      // Firefox bug 2097414: sequential focus can leave sticky content covering a target.
+      // https://bugzilla.mozilla.org/show_bug.cgi?id=2097414
+      const moved =
+        scrollPadding &&
+        initialCoverage.status !== 'complete' &&
+        scrollShopToRespectPadding(shop, target);
+      if (moved) {
+        dispatch({ type: 'fallback-used' });
+        await nextFrame(signal);
+      }
+
+      if (signal.aborted || document.activeElement !== target) return;
+      dispatch({
+        type: 'announce',
+        announcement: { name, status: readCoverage(target, header, banner).status },
       });
     },
     [scrollPadding]
   );
 
-  return { announcement, bannerRef, fallbackUsed, handleFocus, headerRef, shopRef };
+  return {
+    announcement: state.announcement,
+    bannerRef,
+    fallbackUsed: state.fallbackUsed,
+    handleFocus,
+    headerRef,
+    shopRef,
+  };
 }

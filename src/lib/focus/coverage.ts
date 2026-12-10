@@ -12,6 +12,7 @@ export interface CoverageResult {
   status: CoverageStatus;
 }
 
+// WCAG 2.4.11/2.4.12: ≥0.99 is complete, >0 is partial, and 0 is covered.
 export function getCoverage({
   targetTop,
   targetBottom,

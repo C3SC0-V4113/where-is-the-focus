@@ -1,10 +1,15 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { getObscuredCoverage } from '@/lib/focus/obscured-geometry';
+
 const locales = [
   {
     route: '/',
     title: 'Laboratorio 3',
     switchLabel: 'Aplicar scroll-padding',
+    accept: 'Aceptar',
+    shop: 'Tienda',
+    cookie: 'Usamos cookies para recordar tu carrito.',
     complete: 'se ve completo.',
     partial: 'queda tapado en parte: cumple 2.4.11 (AA), pero no 2.4.12 (AAA).',
     covered: 'queda tapado por completo. Falla 2.4.11.',
@@ -16,6 +21,9 @@ const locales = [
     route: '/en/',
     title: 'Lab 3',
     switchLabel: 'Apply scroll-padding',
+    accept: 'Accept',
+    shop: 'Shop',
+    cookie: 'We use cookies to remember your cart.',
     complete: 'is fully visible.',
     partial: 'is partly covered: meets 2.4.11 (AA), but not 2.4.12 (AAA).',
     covered: 'is fully covered. Fails 2.4.11.',
@@ -33,49 +41,42 @@ async function loadLab(page: Page, locale: (typeof locales)[number]) {
   await expect(lab.locator('.lab-title')).toHaveText(locale.title);
   await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
 
-  const shop = lab.locator('[data-shop]');
+  const shop = lab.locator('#shop-products').locator('xpath=..');
+  const header = shop.getByText(locale.shop, { exact: true }).locator('xpath=..');
+  const banner = shop.getByText(locale.cookie, { exact: true }).locator('xpath=..');
   const links = shop.getByRole('link');
   const control = lab.getByRole('switch', { name: locale.switchLabel });
   const status = lab.locator('[aria-live="polite"]');
   await expect(shop).toBeVisible();
   await expect(control).toHaveAccessibleName(locale.switchLabel);
   await expect(status).toBeVisible();
-  return { lab, shop, links, control, status };
+  return { lab, shop, header, banner, links, control, status };
 }
 
-async function readCoverage(link: Locator) {
-  return link.evaluate((element) => {
-    const shop = element.closest('[data-shop]');
-    const header = shop?.querySelector('[data-shop-header]');
-    const banner = shop?.querySelector('[data-cookie-banner]');
-    if (!shop || !header || !banner) return null;
-
-    const targetRect = element.getBoundingClientRect();
-    const headerRect = header.getBoundingClientRect();
-    const bannerRect = banner.getBoundingClientRect();
-    const visibleTop = Math.max(targetRect.top, headerRect.bottom);
-    const visibleBottom = Math.min(targetRect.bottom, bannerRect.top);
-    const visibleRatio =
-      targetRect.height > 0 ? Math.max(0, visibleBottom - visibleTop) / targetRect.height : 0;
-
-    return {
-      visibleRatio,
-      insideSafeArea: targetRect.top >= headerRect.bottom && targetRect.bottom <= bannerRect.top,
-    };
-  });
+async function readCoverage(link: Locator, header: Locator, banner: Locator) {
+  const [target, top, bottom] = await Promise.all([
+    link.boundingBox(),
+    header.boundingBox(),
+    banner.boundingBox(),
+  ]);
+  if (!target || !top || !bottom) return null;
+  const rect = ({ y, height }: { y: number; height: number }) => ({ top: y, bottom: y + height });
+  return getObscuredCoverage(rect(target), rect(top), rect(bottom));
 }
 
 async function expectAnnouncement(
   shop: Locator,
+  header: Locator,
+  banner: Locator,
   status: Locator,
   link: Locator,
   locale: (typeof locales)[number]
 ) {
-  const name = await link.locator('[data-product-name]').innerText();
+  const name = await link.locator('span').first().innerText();
   await expect(status).toContainText(name);
 
   await expect(async () => {
-    const geometry = await readCoverage(link);
+    const geometry = await readCoverage(link, header, banner);
     expect(geometry).not.toBeNull();
     const result =
       geometry!.visibleRatio >= 0.99
@@ -91,7 +92,7 @@ async function expectAnnouncement(
     await expect(shop).toBeVisible();
   }).toPass();
 
-  return (await readCoverage(link))!;
+  return (await readCoverage(link, header, banner))!;
 }
 
 async function tabToLink(page: Page, shop: Locator, link: Locator) {
@@ -109,6 +110,29 @@ async function shiftTabToSwitch(page: Page, shop: Locator, control: Locator) {
 }
 
 for (const locale of locales) {
+  test(`${locale.route} Lab 3 uses labeled design-system controls without selector data`, async ({
+    page,
+  }) => {
+    await page.goto(locale.route);
+    const lab = page.locator('#lab-scroll-padding');
+    const control = lab.getByRole('switch');
+    const label = lab.locator('[data-slot="label"]');
+    const labelId = await label.getAttribute('id');
+    await expect(label).toHaveCount(1);
+    await expect(label).toHaveAttribute('for', /\S+/);
+    await expect(control).toHaveAttribute('aria-labelledby', labelId ?? '');
+    await expect(control).toHaveAccessibleName(locale.switchLabel);
+    const accept = lab.getByRole('button', { name: locale.accept, exact: true });
+    await expect(accept).toHaveAttribute('data-slot', 'button');
+    await expect(accept).toHaveAttribute('tabindex', '-1');
+    await expect(accept).toHaveAttribute('type', 'button');
+    await expect(
+      lab.locator(
+        '[data-shop], [data-shop-header], [data-shop-product], [data-product-name], [data-cookie-banner], [data-scroll-padding]'
+      )
+    ).toHaveCount(0);
+  });
+
   test(`${locale.route} Lab 3 switch has a name before hydration`, async ({ page }) => {
     await page.goto(locale.route);
     const lab = page.locator('#lab-scroll-padding');
@@ -151,7 +175,7 @@ for (const locale of locales) {
   test(`${locale.route} scroll-padding keeps focused products clear of sticky content`, async ({
     page,
   }) => {
-    const { shop, links, control, status } = await loadLab(page, locale);
+    const { shop, header, banner, links, control, status } = await loadLab(page, locale);
     await expect(control).toHaveAttribute('aria-checked', 'false');
 
     await control.focus();
@@ -164,12 +188,12 @@ for (const locale of locales) {
       const link = links.nth(index);
       await tabToLink(page, shop, link);
       await expect
-        .poll(() => readCoverage(link))
+        .poll(() => readCoverage(link, header, banner))
         .toMatchObject({
           visibleRatio: expect.any(Number),
           insideSafeArea: true,
         });
-      const geometry = await expectAnnouncement(shop, status, link, locale);
+      const geometry = await expectAnnouncement(shop, header, banner, status, link, locale);
       expect(geometry.visibleRatio).toBeGreaterThanOrEqual(0.99);
       paddedFallbacks.push((await shop.getAttribute('data-coverage-fallback')) === 'true');
     }
@@ -179,12 +203,12 @@ for (const locale of locales) {
       await page.keyboard.press('Shift+Tab');
       await expect(link).toBeFocused();
       await expect
-        .poll(() => readCoverage(link))
+        .poll(() => readCoverage(link, header, banner))
         .toMatchObject({
           visibleRatio: expect.any(Number),
           insideSafeArea: true,
         });
-      const geometry = await expectAnnouncement(shop, status, link, locale);
+      const geometry = await expectAnnouncement(shop, header, banner, status, link, locale);
       expect(geometry.visibleRatio).toBeGreaterThanOrEqual(0.99);
     }
 
@@ -198,7 +222,7 @@ for (const locale of locales) {
     for (let index = 0; index < 10; index += 1) {
       const link = links.nth(index);
       await tabToLink(page, shop, link);
-      const geometry = await expectAnnouncement(shop, status, link, locale);
+      const geometry = await expectAnnouncement(shop, header, banner, status, link, locale);
       disabledGeometry.push(geometry);
       await expect(shop).toHaveAttribute('data-coverage-fallback', 'false');
     }
