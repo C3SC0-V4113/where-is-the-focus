@@ -28,7 +28,7 @@ const locales = [
       link: 'Volver al contenido',
     },
     footer: {
-      role: 'FrontEnd Web',
+      role: 'Desarrollo web front-end',
       referencesTitle: 'Referencias',
       references: [
         'WCAG 2.4.7 Foco visible',
@@ -56,7 +56,7 @@ const locales = [
       link: 'Back to content',
     },
     footer: {
-      role: 'FrontEnd Web',
+      role: 'Front-end web developer',
       referencesTitle: 'References',
       references: [
         'WCAG 2.4.7 Focus visible',

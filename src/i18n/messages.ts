@@ -32,7 +32,7 @@ export const es = {
     language: 'Lenguaje del ejemplo',
   },
   footerName: 'Francisco Valle',
-  footerRole: 'FrontEnd Web',
+  footerRole: 'Desarrollo web front-end',
   footer: {
     social: ['cescovalle.com', 'GitHub'],
     referencesTitle: 'Referencias',
@@ -444,7 +444,7 @@ export const en = {
     language: 'Example language',
   },
   footerName: 'Francisco Valle',
-  footerRole: 'FrontEnd Web',
+  footerRole: 'Front-end web developer',
   footer: {
     social: ['cescovalle.com', 'GitHub'],
     referencesTitle: 'References',
