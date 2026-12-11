@@ -27,7 +27,11 @@ pnpm run check
 
 ## Routes and languages
 
-`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.mjs`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration.
+`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.mjs`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration. The static fallback is `404.html` in Spanish; `/en/404/` is an English page, but Astro's directory output does not create the `en/404.html` required for Cloudflare Pages to select an English fallback automatically. Astro preview serves the root fallback for unknown English paths.
+
+## Building sections and labs
+
+Compose the Astro section and lab parts described in [DESIGN.md](DESIGN.md#sections-and-labs); existing examples include `premise-section.astro` and `ring-section.astro`. Keep product compositions under `src/components/focus/`, and put React islands inside the lab body. The decision and alternatives are recorded in [ADR 0001](docs/adr/0001-section-and-lab-composition.md).
 
 ## Tooling
 
