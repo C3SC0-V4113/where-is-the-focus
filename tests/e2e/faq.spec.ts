@@ -338,10 +338,29 @@ for (const route of routes) {
         return await new Promise<{
           opened: boolean;
           openingTransitionIsRunning: boolean;
+          openingTransitionCancelled: boolean;
           closed: boolean;
           panelRemoved: boolean;
           runningAfterClose: boolean;
-        }>((resolve) => {
+        }>((resolve, reject) => {
+          let observer: MutationObserver | undefined;
+          let cancelled = false;
+          let closeState: { panelRemoved: boolean; runningAfterClose: boolean } | undefined;
+          let opened = false;
+          let openingTransitionIsRunning = false;
+          const dispose = () => {
+            clearTimeout(watchdog);
+            observer?.disconnect();
+            document.removeEventListener('transitionrun', recordTransition, true);
+          };
+          const fail = (message: string) => {
+            dispose();
+            reject(new Error(message));
+          };
+          const watchdog = window.setTimeout(
+            () => fail('FAQ opening transition or cancelled close state was not observed'),
+            5000
+          );
           const recordTransition = (event: TransitionEvent) => {
             const panel = event.target;
             if (
@@ -352,34 +371,57 @@ for (const route of routes) {
               return;
 
             document.removeEventListener('transitionrun', recordTransition, true);
-            const openingTransitionIsRunning = panel
+            const transition = panel
               .getAnimations()
-              .some(
+              .find(
                 (animation) =>
                   animation instanceof CSSTransition &&
                   animation.transitionProperty === 'opacity' &&
                   animation.playState === 'running'
               );
-            const opened = trigger.getAttribute('aria-expanded') === 'true';
+            openingTransitionIsRunning = transition !== undefined;
+            opened = trigger.getAttribute('aria-expanded') === 'true';
+            if (!transition) {
+              fail('FAQ opacity transition was not running at transitionrun');
+              return;
+            }
             const panelId = panel.id;
-            const observer = new MutationObserver(() => {
+            const finishIfReady = () => {
+              if (!cancelled || !closeState) return;
+              dispose();
+              resolve({
+                opened,
+                openingTransitionIsRunning,
+                openingTransitionCancelled: true,
+                closed: true,
+                ...closeState,
+              });
+            };
+            void transition.finished.then(
+              () =>
+                fail(
+                  'FAQ opening opacity transition finished naturally instead of being cancelled'
+                ),
+              () => {
+                cancelled = true;
+                finishIfReady();
+              }
+            );
+            observer = new MutationObserver(() => {
               const remainingPanel = document.getElementById(panelId);
               if (
                 trigger.getAttribute('aria-expanded') !== 'false' ||
                 (remainingPanel && !remainingPanel.hasAttribute('data-ending-style'))
               )
                 return;
-              observer.disconnect();
-              resolve({
-                opened,
-                openingTransitionIsRunning,
-                closed: true,
+              closeState = {
                 panelRemoved: remainingPanel === null,
                 runningAfterClose:
                   remainingPanel
                     ?.getAnimations()
                     .some((animation) => animation.playState === 'running') ?? false,
-              });
+              };
+              finishIfReady();
             });
             observer.observe(trigger.closest('[data-faq]')!, {
               attributes: true,
@@ -387,7 +429,6 @@ for (const route of routes) {
               childList: true,
               subtree: true,
             });
-            // Close in the transitionrun task, before another frame can finish the fade.
             trigger.click();
           };
           document.addEventListener('transitionrun', recordTransition, true);
@@ -397,6 +438,7 @@ for (const route of routes) {
 
       expect(result.opened).toBe(true);
       expect(result.openingTransitionIsRunning).toBe(true);
+      expect(result.openingTransitionCancelled).toBe(true);
       expect(result.closed).toBe(true);
       expect(result.panelRemoved || !result.runningAfterClose).toBe(true);
       await expect(page.locator('#questions [data-slot="accordion-content"]')).toHaveCount(0);
