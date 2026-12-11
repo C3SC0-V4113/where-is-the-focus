@@ -1,14 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'h2'>;
-const { class: className, ...props } = Astro.props;
+type Props = HTMLAttributes<'h2'> & { as?: 'h1' | 'h2' };
+const { as: Tag = 'h2', class: className, ...props } = Astro.props;
 ---
 
-<h2
+<Tag
   data-slot="section-title"
   class:list={['m-0 font-display text-section font-stretch-66% text-balance uppercase', className]}
   {...props}
 >
   <slot />
-</h2>
+</Tag>

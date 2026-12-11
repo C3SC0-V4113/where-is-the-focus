@@ -29,7 +29,7 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
     return match[1];
   });
   const stylesheetPath = new URL(stylesheetHref, wranglerOrigin).pathname;
-  const assets = ['/', '/en/', '/en/404/', '/sitemap.xml', stylesheetPath];
+  const assets = ['/', '/en/', '/sitemap.xml', stylesheetPath];
 
   for (const asset of assets) {
     const response = await request.get(asset);
@@ -37,6 +37,14 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
     const headers = response.headers();
     for (const [name, value] of Object.entries(expectedHeaders)) {
       expect(headers[name], `${name} on ${asset}`).toBe(value);
+    }
+  }
+
+  for (const path of ['/x', '/en/x']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(404);
+    for (const [name, value] of Object.entries(expectedHeaders)) {
+      expect(response.headers()[name], `${name} on ${path}`).toBe(value);
     }
   }
 

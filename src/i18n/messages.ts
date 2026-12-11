@@ -444,7 +444,7 @@ export const en = {
   themeDark: 'Dark',
   notFound: {
     title: 'Page not found',
-    description: 'The page you requested does not exist. Return to the homepage to continue.',
+    description: "This page doesn't exist. Go back to the homepage to keep reading.",
     home: 'Go to the homepage',
   },
   codeExample: {

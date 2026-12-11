@@ -21,6 +21,7 @@ const siteUrlIntegration = {
 };
 
 export default defineConfig({
+  build: { format: 'preserve' },
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',

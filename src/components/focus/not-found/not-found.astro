@@ -1,6 +1,6 @@
 ---
 import { en, es, type Locale } from '../../../i18n/messages';
-import { Section, SectionEyebrow, SectionIntro } from '../section';
+import { Section, SectionEyebrow, SectionHeader, SectionIntro, SectionTitle } from '../section';
 
 interface Props {
   locale: Locale;
@@ -10,18 +10,17 @@ const text = (locale === 'en' ? en : es).notFound;
 ---
 
 <Section aria-labelledby="not-found-title">
-  <SectionEyebrow>404</SectionEyebrow>
-  <h1
-    id="not-found-title"
-    class="m-0 font-display text-section font-stretch-66% text-balance uppercase"
-  >
-    {text.title}
-  </h1>
+  <SectionHeader>
+    <SectionEyebrow>404</SectionEyebrow>
+    <SectionTitle as="h1" id="not-found-title">
+      {text.title}
+    </SectionTitle>
+  </SectionHeader>
   <SectionIntro>
     <p>{text.description}</p>
   </SectionIntro>
   <a
-    class="w-fit text-brand-text font-medium underline underline-offset-4"
+    class="w-fit text-brand-text font-medium underline underline-offset-3"
     href={locale === 'en' ? '/en/' : '/'}
   >
     {text.home}

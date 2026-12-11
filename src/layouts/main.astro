@@ -102,7 +102,7 @@ const ogImage = site
         {messages.title}
       </a>
       <div class="flex shrink-0 items-center gap-1.5">
-        <LangSwitch locale={locale} />
+        <LangSwitch locale={locale} current={noindex ? null : locale} />
         <ThemeToggle
           client:load
           label={messages.themeLabel}

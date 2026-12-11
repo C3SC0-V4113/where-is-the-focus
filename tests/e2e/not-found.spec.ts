@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const cases = [
   {
-    path: '/missing-page/',
+    path: '/x',
     status: 404,
     locale: 'es',
     heading: 'Página no encontrada',
@@ -12,8 +12,8 @@ const cases = [
     skip: 'Saltar al contenido',
   },
   {
-    path: '/en/404/',
-    status: 200,
+    path: '/en/x',
+    status: 404,
     locale: 'en',
     heading: 'Page not found',
     home: 'Go to the homepage',
@@ -24,15 +24,19 @@ const cases = [
 
 for (const entry of cases) {
   test(`${entry.path} offers an accessible way home`, async ({ page }) => {
-    const response = await page.goto(entry.path);
+    const response = await page.goto(`http://127.0.0.1:8787${entry.path}`);
     expect(response?.status()).toBe(entry.status);
     await expect(page.locator('html')).toHaveAttribute('lang', entry.locale);
-    await expect(page.getByRole('heading', { level: 1, name: entry.heading })).toBeVisible();
+    const heading = page.getByRole('heading', { level: 1, name: entry.heading });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveAttribute('data-slot', 'section-title');
+    await expect(page.locator('[data-slot=section-header] h1')).toHaveCount(1);
     await expect(page).toHaveTitle(entry.heading);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: entry.home })).toHaveAttribute('href', entry.href);
+    await expect(page.locator('nav a[hreflang][aria-current]')).toHaveCount(0);
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: entry.skip })).toBeFocused();
     await page.keyboard.press('Enter');
@@ -43,11 +47,3 @@ for (const entry of cases) {
     expect(results.violations).toEqual([]);
   });
 }
-
-test('static preview returns 404 for unknown English paths', async ({ page }) => {
-  const response = await page.goto('/en/missing-page/');
-  expect(response?.status()).toBe(404);
-  // Astro preview serves the root fallback; a per-directory host fallback needs en/404.html.
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible();
-});
