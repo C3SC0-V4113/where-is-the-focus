@@ -28,7 +28,7 @@ describe('Lab 3 shop items', () => {
       'Headlamp',
       'Technical socks',
       'Sleeping bag −5 °C',
-      'Folding poles',
+      'Folding trekking poles',
       'Rain cover',
     ]);
   });

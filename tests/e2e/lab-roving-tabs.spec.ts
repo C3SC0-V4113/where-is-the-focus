@@ -17,7 +17,7 @@ const locales = [
     tablist: 'Product details',
     tabs: ['Description', 'Dimensions', 'Shipping', 'Reviews'],
     panels: [
-      '22-litre backpack in recycled fabric, with a ventilated back.',
+      '22-liter backpack in recycled fabric, with a ventilated back.',
       '48 × 30 × 18 cm · 680 g.',
       'Free from €40. Arrives in 48 hours.',
       '4.7 out of 5 from 312 reviews.',

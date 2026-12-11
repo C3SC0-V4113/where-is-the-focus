@@ -12,7 +12,7 @@ const routes = [
       '«Usamos una librería de componentes»',
     ],
     firstAnswer:
-      'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas del punto 05 ofrecen alternativas sin anillo.',
+      'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas de la sección 05 ofrecen alternativas sin anillo.',
   },
   {
     path: '/en/',
@@ -24,7 +24,7 @@ const routes = [
       '“We use a component library”',
     ],
     firstAnswer:
-      'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in just like hover. If that still doesn’t convince, the pieces in section 05 offer alternatives without a ring.',
+      'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in the way hover does. If you’re still not convinced, the pieces in section 05 offer alternatives without a ring.',
   },
 ] as const;
 
@@ -335,60 +335,110 @@ for (const route of routes) {
         ).find((button) => button.textContent?.trim() === question);
         if (!trigger) throw new Error('The FAQ trigger was not found.');
 
-        const openingTransition = new Promise<HTMLElement>((resolve) => {
+        return await new Promise<{
+          opened: boolean;
+          openingTransitionIsRunning: boolean;
+          openingTransitionCancelled: boolean;
+          closed: boolean;
+          panelRemoved: boolean;
+          runningAfterClose: boolean;
+        }>((resolve, reject) => {
+          let observer: MutationObserver | undefined;
+          let cancelled = false;
+          let closeState: { panelRemoved: boolean; runningAfterClose: boolean } | undefined;
+          let opened = false;
+          let openingTransitionIsRunning = false;
+          const dispose = () => {
+            clearTimeout(watchdog);
+            observer?.disconnect();
+            document.removeEventListener('transitionrun', recordTransition, true);
+          };
+          const fail = (message: string) => {
+            dispose();
+            reject(new Error(message));
+          };
+          const watchdog = window.setTimeout(
+            () => fail('FAQ opening transition or cancelled close state was not observed'),
+            5000
+          );
           const recordTransition = (event: TransitionEvent) => {
             const panel = event.target;
             if (
-              panel instanceof HTMLElement &&
-              panel.matches('[data-slot="accordion-content"]') &&
-              event.propertyName === 'opacity'
-            ) {
-              document.removeEventListener('transitionrun', recordTransition, true);
-              resolve(panel);
+              !(panel instanceof HTMLElement) ||
+              !panel.matches('[data-slot="accordion-content"]') ||
+              event.propertyName !== 'opacity'
+            )
+              return;
+
+            document.removeEventListener('transitionrun', recordTransition, true);
+            const transition = panel
+              .getAnimations()
+              .find(
+                (animation) =>
+                  animation instanceof CSSTransition &&
+                  animation.transitionProperty === 'opacity' &&
+                  animation.playState === 'running'
+              );
+            openingTransitionIsRunning = transition !== undefined;
+            opened = trigger.getAttribute('aria-expanded') === 'true';
+            if (!transition) {
+              fail('FAQ opacity transition was not running at transitionrun');
+              return;
             }
+            const panelId = panel.id;
+            const finishIfReady = () => {
+              if (!cancelled || !closeState) return;
+              dispose();
+              resolve({
+                opened,
+                openingTransitionIsRunning,
+                openingTransitionCancelled: true,
+                closed: true,
+                ...closeState,
+              });
+            };
+            void transition.finished.then(
+              () =>
+                fail(
+                  'FAQ opening opacity transition finished naturally instead of being cancelled'
+                ),
+              () => {
+                cancelled = true;
+                finishIfReady();
+              }
+            );
+            observer = new MutationObserver(() => {
+              const remainingPanel = document.getElementById(panelId);
+              if (
+                trigger.getAttribute('aria-expanded') !== 'false' ||
+                (remainingPanel && !remainingPanel.hasAttribute('data-ending-style'))
+              )
+                return;
+              closeState = {
+                panelRemoved: remainingPanel === null,
+                runningAfterClose:
+                  remainingPanel
+                    ?.getAnimations()
+                    .some((animation) => animation.playState === 'running') ?? false,
+              };
+              finishIfReady();
+            });
+            observer.observe(trigger.closest('[data-faq]')!, {
+              attributes: true,
+              attributeFilter: ['aria-expanded', 'data-ending-style'],
+              childList: true,
+              subtree: true,
+            });
+            trigger.click();
           };
           document.addEventListener('transitionrun', recordTransition, true);
+          trigger.click();
         });
-
-        trigger.click();
-        const panel = await openingTransition;
-        const openingTransitionIsRunning = panel
-          .getAnimations()
-          .some(
-            (animation) =>
-              animation instanceof CSSTransition &&
-              animation.transitionProperty === 'opacity' &&
-              animation.playState === 'running'
-          );
-        const opened = trigger.getAttribute('aria-expanded') === 'true';
-        const panelId = panel.id;
-
-        await new Promise<void>((resolve) => {
-          requestAnimationFrame(() => {
-            trigger.click();
-            resolve();
-          });
-        });
-
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-
-        const remainingPanel = document.getElementById(panelId);
-        const runningAfterClose =
-          remainingPanel?.getAnimations().some((animation) => animation.playState === 'running') ??
-          false;
-
-        return {
-          opened,
-          openingTransitionIsRunning,
-          closed: trigger.getAttribute('aria-expanded') === 'false',
-          panelRemoved: remainingPanel === null,
-          runningAfterClose,
-        };
       }, route.questions[0]);
 
       expect(result.opened).toBe(true);
       expect(result.openingTransitionIsRunning).toBe(true);
+      expect(result.openingTransitionCancelled).toBe(true);
       expect(result.closed).toBe(true);
       expect(result.panelRemoved || !result.runningAfterClose).toBe(true);
       await expect(page.locator('#questions [data-slot="accordion-content"]')).toHaveCount(0);

@@ -1,4 +1,4 @@
-import { render, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -31,6 +31,10 @@ describe('PatternCode', () => {
         .getAttribute('aria-expanded')
     ).toBe('false');
     expect(within(view.container).queryByRole('tabpanel', { name: 'CSS' })).toBeNull();
+  });
+
+  it('unmounts the previous pattern before the next test', () => {
+    expect(screen.queryByRole('button', { name: 'Ver código' })).toBeNull();
   });
 
   it.each(['{Enter}', ' '])(

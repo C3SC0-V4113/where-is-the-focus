@@ -132,7 +132,7 @@ describe('focus language preference', () => {
 
 describe('CodeExample', () => {
   it.each([
-    ['campo', 'css', 'high-contrast mode'],
+    ['campo', 'css', 'high contrast mode'],
     ['campo', 'tw', 'Email'],
     ['invertir', 'tw', 'Download report'],
     ['nav', 'tw', 'Products'],

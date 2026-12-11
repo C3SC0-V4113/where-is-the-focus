@@ -25,7 +25,7 @@ const copy = {
     save: 'Save changes',
     initial: 'You haven’t interacted with the buttons yet.',
     statuses: [
-      '◐Distracting Button :focus with the mouse: the ring is visible.',
+      '◐Annoying Button :focus with the mouse: the ring is visible.',
       '✓As expected Button :focus-visible with the mouse: the ring is hidden.',
       '✓As expected Button :focus with the keyboard: the ring is visible.',
       '✓As expected Button :focus-visible with the keyboard: the ring is visible.',

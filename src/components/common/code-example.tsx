@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { CodeHighlight } from '@/components/common/code-highlight';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ export function hasHorizontalOverflow(
   return Boolean(content && content.scrollWidth > content.clientWidth + 1);
 }
 
-function HighlightedContent({
+const HighlightedContent = memo(function HighlightedContent({
   code,
   contentRef,
   tabIndex,
@@ -45,11 +45,12 @@ function HighlightedContent({
   contentRef: React.RefObject<HTMLPreElement | null>;
   tabIndex: number;
 }) {
-  const lines = code.split('\n').reduce<Array<{ key: string; text: string }>>((entries, text) => {
-    const occurrence = entries.filter((entry) => entry.text === text).length;
-    entries.push({ key: `${text}:${occurrence}`, text });
-    return entries;
-  }, []);
+  const occurrences = new Map<string, number>();
+  const lines = code.split('\n').map((text) => {
+    const occurrence = occurrences.get(text) ?? 0;
+    occurrences.set(text, occurrence + 1);
+    return { key: `${text}:${occurrence}`, text };
+  });
   return (
     <CodeBlockContent ref={contentRef} tabIndex={tabIndex} data-testid="code-example-content">
       {lines.map(({ key, text }, lineNumber) => (
@@ -60,7 +61,7 @@ function HighlightedContent({
       ))}
     </CodeBlockContent>
   );
-}
+});
 
 export function CodeExample({ css, tailwind, labels }: Props) {
   const isHydrated = useHydrated();

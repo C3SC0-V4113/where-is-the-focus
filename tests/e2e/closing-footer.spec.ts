@@ -12,8 +12,11 @@ const referenceHrefs = [
   'https://www.w3.org/WAI/ARIA/apg/patterns/',
   'https://tailwindcss.com/docs/hover-focus-and-other-states',
   'https://ui.shadcn.com/docs/theming',
-  'https://developer.mozilla.org/es/docs/Web/CSS/:focus-visible',
 ] as const;
+const mdnHrefs = {
+  '/': 'https://developer.mozilla.org/es/docs/Web/CSS/:focus-visible',
+  '/en/': 'https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible',
+} as const;
 
 const locales = [
   {
@@ -170,7 +173,7 @@ for (const locale of locales) {
       await references
         .getByRole('link')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-    ).toEqual([...referenceHrefs]);
+    ).toEqual([...referenceHrefs, mdnHrefs[locale.route]]);
     expect(
       await footer
         .locator('a')

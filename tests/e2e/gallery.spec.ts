@@ -45,7 +45,7 @@ const cases = [
       'Cuatro escuadras, como el enfoque de una cámara, se cierran sobre la tarjeta. Marcan la posición con menos peso que un marco completo.',
     ],
     overlay: [
-      'Ver ruta Valle Nevado',
+      'Ver ruta: Valle Nevado',
       'Ver ruta →',
       'Capa sobre la imagen',
       'La imagen se cubre con un velo de color y la acción escrita. Con teclado suma un borde interior blanco para distinguirse del hover.',
@@ -88,7 +88,7 @@ const cases = [
     criterionStatus: 'meets the criterion',
     criterionPartialStatus: 'meets AA but not AAA, or only on part of the surface',
     highlight: [
-      'Check the ',
+      'Read the ',
       'shipping terms',
       ' or contact ',
       'support',
@@ -100,13 +100,13 @@ const cases = [
       'Team plan',
       'Up to 25 people · yearly',
       'Viewfinder corners',
-      'Four brackets, like a camera’s focus, close in on the card. They mark the position with less weight than a full frame.',
+      'Four brackets, like a camera’s autofocus frame, close in on the card. They mark the position with less weight than a full frame.',
     ],
     overlay: [
       'View route: Valle Nevado',
       'View route →',
       'Overlay on the image',
-      'The image is covered by a color veil with the action written on it. With the keyboard it adds a white inner border to stand apart from hover.',
+      'A color veil covers the image, with the action written on it. With the keyboard it adds a white inner border to tell it apart from hover.',
     ],
     chips: [
       ['2.4.7', '1.4.11', '2.4.13'],
