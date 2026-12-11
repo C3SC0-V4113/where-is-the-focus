@@ -216,7 +216,7 @@ for (const [route, messages, hrefs] of routes) {
 
   test(`${route} keeps code example height stable across tabs`, async ({ page }) => {
     await page.goto(route);
-    const sections = [page.locator('#focus-visible'), page.locator('#anillo')];
+    const sections = [page.locator('#focus-visible'), page.locator('#ring')];
     const codeBlocks = sections.map((section) => section.getByTestId('code-example-block').last());
 
     for (const [index, section] of sections.entries()) {
@@ -260,11 +260,16 @@ for (const [route, messages, hrefs] of routes) {
     await expect(section).toHaveAttribute('id', 'focus-visible');
     await expect(section).toHaveAttribute('aria-labelledby', 'h-fv');
     await expect(section.locator('h2')).toHaveAttribute('id', 'h-fv');
-    await expect(section.locator('.num')).toHaveText(copy.number);
+    await expect(section.locator('[data-slot=section-eyebrow]')).toHaveText(copy.number);
     await expect(section.locator('h2')).toHaveText(copy.title);
-    await expect(section.locator('.intro p')).toHaveText(copy.paragraphs.map(plain));
-    await expect(section.locator('.intro p code')).toHaveText([':focus', ':focus-visible']);
-    const flow = await section.locator('.intro p code').evaluateAll((nodes) =>
+    await expect(section.locator('[data-slot=section-intro] p')).toHaveText(
+      copy.paragraphs.map(plain)
+    );
+    await expect(section.locator('[data-slot=section-intro] p code')).toHaveText([
+      ':focus',
+      ':focus-visible',
+    ]);
+    const flow = await section.locator('[data-slot=section-intro] p code').evaluateAll((nodes) =>
       nodes.map((node) => {
         const box = node.getBoundingClientRect();
         const sharesLine = [node.previousSibling, node.nextSibling].some((sibling) => {
@@ -283,7 +288,7 @@ for (const [route, messages, hrefs] of routes) {
       ['inline', '0px', true],
     ]);
 
-    const line = section.locator('.more');
+    const line = section.locator('[data-slot=section-more]');
     await expect(line).toHaveText(
       copy.more.label + copy.more.links.map(({ text }) => text).join(copy.more.separator)
     );
@@ -315,7 +320,7 @@ for (const [route, messages, hrefs] of routes) {
     );
     expect(headingStyles.slice(2)).toEqual(Array(6).fill(headingStyles[0]));
 
-    await page.locator('#reglas .crit a').last().focus();
+    await page.locator('#rules [data-slot=criterion] a').last().focus();
     for (const [index] of copy.more.links.entries()) {
       await page.keyboard.press('Tab');
       await expect(links.nth(index)).toBeFocused();
@@ -348,32 +353,38 @@ for (const [route, messages, hrefs] of routes) {
     const sections = page.locator('main > section');
     await expect(sections).toHaveCount(8);
     const section = sections.nth(3);
-    await expect(section).toHaveAttribute('id', 'anillo');
-    await expect(section).toHaveAttribute('aria-labelledby', 'h-anillo');
-    await expect(section.locator('h2')).toHaveAttribute('id', 'h-anillo');
-    await expect(section.locator('.num')).toHaveText(ring.number);
+    await expect(section).toHaveAttribute('id', 'ring');
+    await expect(section).toHaveAttribute('aria-labelledby', 'h-ring');
+    await expect(section.locator('h2')).toHaveAttribute('id', 'h-ring');
+    await expect(section.locator('[data-slot=section-eyebrow]')).toHaveText(ring.number);
     await expect(section.locator('h2')).toHaveText(ring.title);
     const childKinds = await section
       .locator(':scope > *')
       .evaluateAll((nodes) =>
-        nodes.map((node) =>
-          ['head', 'intro', 'more', 'lab'].find((name) => node.classList.contains(name))
-        )
+        nodes.map((node) => node.getAttribute('data-slot') ?? node.tagName.toLowerCase())
       );
-    expect(childKinds).toEqual(['head', 'intro', 'more', 'lab', 'intro', 'more']);
-    const prose = section.locator(':scope > .intro');
+    expect(childKinds).toEqual([
+      'section-header',
+      'section-intro',
+      'section-more',
+      'lab',
+      'section-intro',
+      'section-more',
+      'astro-island',
+    ]);
+    const prose = section.locator(':scope > [data-slot=section-intro]');
     await expect(prose.nth(0).locator('p')).toHaveText(ring.paragraphs.map(plain));
     await expect(prose.nth(1).locator('p')).toHaveText([
       plain(ring.pull),
       plain(ring.pullParagraph),
     ]);
-    await expect(section.locator('.pull code')).toHaveText('--ring');
+    await expect(section.locator('[data-slot=pull-quote] code')).toHaveText('--ring');
     await expect(prose.nth(1).locator('p').nth(1).locator('code')).toHaveText([
       '--ring',
       'oklch(0.708 0 0)',
       'ring-ring/50',
     ]);
-    const codeFlow = await section.locator('.intro code').evaluateAll((nodes) =>
+    const codeFlow = await section.locator('[data-slot=section-intro] code').evaluateAll((nodes) =>
       nodes.map((node) => {
         const box = node.getBoundingClientRect();
         const sharesLine = [node.previousSibling, node.nextSibling].some((sibling) => {
@@ -389,7 +400,7 @@ for (const [route, messages, hrefs] of routes) {
     );
     expect(codeFlow).toEqual(Array(4).fill(['inline', '0px', true]));
 
-    const lines = section.locator(':scope > .more');
+    const lines = section.locator(':scope > [data-slot=section-more]');
     const more = [ring.more, ring.pullMore];
     await expect(lines).toHaveText(
       more.map((copy) => copy.label + copy.links[0]!.text + ('after' in copy ? copy.after : ''))
@@ -408,7 +419,7 @@ for (const [route, messages, hrefs] of routes) {
       expect(linkColor).not.toBe(lineColor);
     }
 
-    const pull = prose.nth(1).locator('.pull');
+    const pull = prose.nth(1).locator('[data-slot=pull-quote]');
     const pullStyle = await pull.evaluate((node) => {
       const style = getComputedStyle(node);
       const measure = document.createElement('span');
@@ -465,7 +476,7 @@ for (const [route, messages, hrefs] of routes) {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(route);
-    await expect(page.locator('#anillo .pull')).toHaveCSS('font-size', '32px');
+    await expect(page.locator('#ring [data-slot=pull-quote]')).toHaveCSS('font-size', '32px');
     const codeExample = page.locator('#focus-visible');
     await codeExample.getByRole('button', { name: copy.lab1.save, exact: true }).last().focus();
     const cssTab = codeExample.getByRole('tab', { name: 'CSS', exact: true });
@@ -518,13 +529,13 @@ for (const [route, messages, hrefs] of routes) {
     const sections = page.locator('main > section');
     await expect(sections).toHaveCount(8);
     const section = sections.nth(4);
-    await expect(section).toHaveAttribute('id', 'sin-anillo');
-    await expect(section).toHaveAttribute('aria-labelledby', 'h-sin');
-    await expect(section.locator('h2')).toHaveAttribute('id', 'h-sin');
-    await expect(page.locator('#anillo + #sin-anillo')).toHaveCount(1);
-    await expect(section.locator('.num')).toHaveText(beyondRing.number);
+    await expect(section).toHaveAttribute('id', 'beyond-ring');
+    await expect(section).toHaveAttribute('aria-labelledby', 'h-beyond-ring');
+    await expect(section.locator('h2')).toHaveAttribute('id', 'h-beyond-ring');
+    await expect(page.locator('#ring + #beyond-ring')).toHaveCount(1);
+    await expect(section.locator('[data-slot=section-eyebrow]')).toHaveText(beyondRing.number);
     await expect(section.locator('h2')).toHaveText(beyondRing.title);
-    const paragraphs = section.locator('.intro p');
+    const paragraphs = section.locator('[data-slot=section-intro] p');
     await expect(paragraphs).toHaveText(beyondRing.paragraphs.map(plain));
 
     const key = paragraphs.nth(1).locator('kbd');
@@ -560,7 +571,7 @@ for (const [route, messages, hrefs] of routes) {
     expect(keyFlow.sharesLine).toContain(true);
     expect(keyFlow.lineCount).toBeGreaterThan(1);
 
-    const more = section.locator('.more');
+    const more = section.locator('[data-slot=section-more]');
     await expect(more).toHaveText(
       beyondRing.more.label + beyondRing.more.links.map(({ text }) => text).join('')
     );
@@ -590,8 +601,8 @@ for (const [route, messages, hrefs] of routes) {
     );
     expect(headingStyles[4]).toBe(headingStyles[0]);
 
-    await page.locator('#anillo .more a').last().focus();
-    const codeExample = page.locator('#anillo').getByTestId('code-example-block').last();
+    await page.locator('#ring [data-slot=section-more] a').last().focus();
+    const codeExample = page.locator('#ring').getByTestId('code-example-block').last();
     const cssTab = codeExample.getByRole('tab', { name: 'CSS', exact: true });
     const copyButton = codeExample.getByRole('button', {
       name: route === '/en/' ? en.codeExample.copy : es.codeExample.copy,
@@ -605,7 +616,7 @@ for (const [route, messages, hrefs] of routes) {
     const codeContent = codeExample
       .getByRole('tabpanel', { name: 'CSS' })
       .locator('[data-slot="code-block-content"]');
-    await tabAcrossCodeContent(page, page.locator('#anillo'), codeContent, link);
+    await tabAcrossCodeContent(page, page.locator('#ring'), codeContent, link);
     const focusRing = await link.evaluate((node) => {
       const style = getComputedStyle(node);
       return [style.outlineStyle, style.outlineWidth, style.boxShadow];
@@ -628,15 +639,20 @@ for (const copy of phase12) {
   test(`${copy.route} renders section 06 with exact copy and links`, async ({ page }) => {
     await page.goto(copy.route);
     await expect(page.locator('main > section')).toHaveCount(8);
-    const section = page.locator('#tapado');
-    await expect(section).toHaveAttribute('aria-labelledby', 'h-tapado');
-    await expect(section.locator('h2')).toHaveAttribute('id', 'h-tapado');
-    await expect(section.locator('.num')).toHaveText(copy.obscured.number);
+    const section = page.locator('#obscured');
+    await expect(section).toHaveAttribute('aria-labelledby', 'h-obscured');
+    await expect(section.locator('h2')).toHaveAttribute('id', 'h-obscured');
+    await expect(section.locator('[data-slot=section-eyebrow]')).toHaveText(copy.obscured.number);
     await expect(section.locator('h2')).toHaveText(copy.obscured.title);
-    await expect(section.locator('.intro p')).toHaveText(copy.obscured.paragraphs.map(plain));
-    await expect(section.locator('.intro code')).toHaveText(['scroll-padding', 'box-shadow']);
-    await expect(section.locator('.intro kbd')).toHaveText(['Tab']);
-    await expectMoreLine(section.locator('.more'), copy.obscured.more);
+    await expect(section.locator('[data-slot=section-intro] p')).toHaveText(
+      copy.obscured.paragraphs.map(plain)
+    );
+    await expect(section.locator('[data-slot=section-intro] code')).toHaveText([
+      'scroll-padding',
+      'box-shadow',
+    ]);
+    await expect(section.locator('[data-slot=section-intro] kbd')).toHaveText(['Tab']);
+    await expectMoreLine(section.locator('[data-slot=section-more]'), copy.obscured.more);
   });
 
   test(`${copy.route} renders section 07 in source order with exact copy and links`, async ({
@@ -644,47 +660,52 @@ for (const copy of phase12) {
   }) => {
     await page.goto(copy.route);
     await expect(page.locator('main > section')).toHaveCount(8);
-    const section = page.locator('#movimiento');
-    await expect(section).toHaveAttribute('aria-labelledby', 'h-mov');
-    await expect(section.locator('h2')).toHaveAttribute('id', 'h-mov');
-    await expect(section.locator('.num')).toHaveText(copy.movement.number);
+    const section = page.locator('#focus-move');
+    await expect(section).toHaveAttribute('aria-labelledby', 'h-focus-move');
+    await expect(section.locator('h2')).toHaveAttribute('id', 'h-focus-move');
+    await expect(section.locator('[data-slot=section-eyebrow]')).toHaveText(copy.movement.number);
     await expect(section.locator('h2')).toHaveText(copy.movement.title);
-    await expect(section.locator('.intro p')).toHaveText([
+    await expect(section.locator('[data-slot=section-intro] p')).toHaveText([
       plain(copy.movement.paragraphs[0]),
       plain(copy.movement.pull),
       plain(copy.movement.paragraphs[1]),
     ]);
-    await expect(section.locator('.pull')).toHaveText(plain(copy.movement.pull));
-    await expect(section.locator('.intro code')).toHaveText([
+    await expect(section.locator('[data-slot=pull-quote]')).toHaveText(plain(copy.movement.pull));
+    await expect(section.locator('[data-slot=section-intro] code')).toHaveText([
       ':focus-visible',
       'tabindex="0"',
       '-1',
     ]);
-    await expect(section.locator('.intro kbd')).toHaveText(['Esc', 'Tab']);
+    await expect(section.locator('[data-slot=section-intro] kbd')).toHaveText(['Esc', 'Tab']);
     const childKinds = await section
       .locator(':scope > *')
       .evaluateAll((nodes) =>
-        nodes.map((node) =>
-          ['head', 'intro', 'lab', 'more'].find((name) => node.classList.contains(name))
-        )
+        nodes.map((node) => node.getAttribute('data-slot') ?? node.tagName.toLowerCase())
       );
-    expect(childKinds).toEqual(['head', 'intro', 'lab', 'intro', 'more', 'lab']);
-    await expectMoreLine(section.locator('.more'), copy.movement.more);
+    expect(childKinds).toEqual([
+      'section-header',
+      'section-intro',
+      'lab',
+      'section-intro',
+      'section-more',
+      'lab',
+    ]);
+    await expectMoreLine(section.locator('[data-slot=section-more]'), copy.movement.more);
   });
 
-  test(`${copy.route} renders only the section 08 heading`, async ({ page }) => {
+  test(`${copy.route} renders section 08 heading, FAQ and checklist in order`, async ({ page }) => {
     await page.goto(copy.route);
-    const section = page.locator('#objeciones');
-    await expect(section).toHaveAttribute('aria-labelledby', 'h-obj');
-    await expect(section.locator('h2')).toHaveAttribute('id', 'h-obj');
-    await expect(section.locator('.num')).toHaveText(copy.objections.number);
+    const section = page.locator('#questions');
+    await expect(section).toHaveAttribute('aria-labelledby', 'h-questions');
+    await expect(section.locator('h2')).toHaveAttribute('id', 'h-questions');
+    await expect(section.locator('[data-slot=section-eyebrow]')).toHaveText(copy.objections.number);
     await expect(section.locator('h2')).toHaveText(copy.objections.title);
     const childKinds = await section
       .locator(':scope > *')
       .evaluateAll((nodes) =>
-        nodes.map((node) => ['head'].find((name) => node.classList.contains(name)))
+        nodes.map((node) => node.getAttribute('data-slot') ?? node.tagName.toLowerCase())
       );
-    expect(childKinds).toEqual(['head']);
+    expect(childKinds).toEqual(['section-header', 'astro-island', 'lab']);
   });
 }
 
@@ -694,15 +715,17 @@ for (const [route] of routes)
       await page.emulateMedia({ colorScheme: theme });
       await page.addInitScript((value) => localStorage.setItem('foco-theme', value), theme);
       await page.goto(route);
-      const tapadoText = page.locator('#tapado p, #tapado p code, #tapado .more, #tapado .more a');
+      const tapadoText = page.locator(
+        '#obscured p, #obscured p code, #obscured [data-slot=section-more], #obscured [data-slot=section-more] a'
+      );
       const movementText = page.locator(
-        '#movimiento p, #movimiento p code, #movimiento .more, #movimiento .more a'
+        '#focus-move p, #focus-move p code, #focus-move [data-slot=section-more], #focus-move [data-slot=section-more] a'
       );
       await expect(tapadoText).not.toHaveCount(0);
       await expect(movementText).not.toHaveCount(0);
       const ratios = await page
         .locator(
-          '#focus-visible p, #focus-visible .more, #focus-visible .more a, #anillo p, #anillo p code, #anillo .more, #anillo .more a, #sin-anillo p, #sin-anillo .more, #sin-anillo .more a, #tapado p, #tapado p code, #tapado .more, #tapado .more a, #movimiento p, #movimiento p code, #movimiento .more, #movimiento .more a'
+          '#focus-visible p, #focus-visible [data-slot=section-more], #focus-visible [data-slot=section-more] a, #ring p, #ring p code, #ring [data-slot=section-more], #ring [data-slot=section-more] a, #beyond-ring p, #beyond-ring [data-slot=section-more], #beyond-ring [data-slot=section-more] a, #obscured p, #obscured p code, #obscured [data-slot=section-more], #obscured [data-slot=section-more] a, #focus-move p, #focus-move p code, #focus-move [data-slot=section-more], #focus-move [data-slot=section-more] a'
         )
         .evaluateAll((nodes) => {
           const luminance = (color: string) => {

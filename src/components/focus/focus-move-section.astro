@@ -34,16 +34,19 @@ const hrefs = [
 ];
 ---
 
-<Section aria-labelledby="h-mov" id="movimiento">
+<Section aria-labelledby="h-focus-move" id="focus-move">
   <SectionHeader>
     <SectionEyebrow>{text.number}</SectionEyebrow>
-    <SectionTitle id="h-mov">{text.title}</SectionTitle>
+    <SectionTitle id="h-focus-move">{text.title}</SectionTitle>
   </SectionHeader>
   <SectionIntro>
     <p>
       <RichText text={text.paragraphs[0]} />
     </p>
-    <p class="pull my-1.5 font-display text-pull text-pretty font-stretch-75% normal-case">
+    <p
+      data-slot="pull-quote"
+      class="my-1.5 font-display text-pull text-pretty font-stretch-75% normal-case"
+    >
       <RichText text={text.pull} />
     </p>
   </SectionIntro>

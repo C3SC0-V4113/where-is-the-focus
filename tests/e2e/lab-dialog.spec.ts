@@ -50,13 +50,13 @@ async function loadLab(page: Page, path: string, theme: Theme) {
     .poll(() => page.locator('html').evaluate((element) => element.classList.contains('dark')))
     .toBe(theme === 'dark');
 
-  const section = page.locator('#movimiento');
+  const section = page.locator('#focus-move');
   const lab = section.locator('#lab-modal');
   await lab.scrollIntoViewIfNeeded();
   const copy = locales.find((locale) => locale.path === path)!;
   await expect(lab).toBeVisible();
-  await expect(lab.locator('.lab-title')).toHaveText(copy.title);
-  const task = lab.locator('.lab-task');
+  await expect(lab.locator('[data-slot=lab-title]')).toHaveText(copy.title);
+  const task = lab.locator('[data-slot=lab-task]');
   await expect(task).toContainText(copy.task);
   await expect(task.locator('kbd')).toHaveText(['Enter', 'Esc']);
   const buttons = copy.triggers.map((name) => lab.getByRole('button', { name, exact: true }));
@@ -155,7 +155,7 @@ for (const locale of locales) {
       page,
     }) => {
       const { lab } = await loadLab(page, locale.path, theme);
-      await expect(lab.locator('.lab-body [data-slot="code-block"]')).toHaveCount(1);
+      await expect(lab.locator('[data-slot=lab-body] [data-slot="code-block"]')).toHaveCount(1);
     });
 
     test(`${locale.path} Lab 5 characterizes trigger focus styles in ${theme}`, async ({

@@ -237,7 +237,9 @@ test('button focus rings appear without a box-shadow or outline transition', asy
 test('gallery Button focus ring does not transition its outline color', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const button = page.locator('#sin-anillo .gallery-invert');
+  const button = page
+    .locator('#beyond-ring')
+    .getByRole('button', { name: 'Descargar informe', exact: true });
   await focusFirstButtonWithTab(page, button);
 
   const result = await button.evaluate((element) => {

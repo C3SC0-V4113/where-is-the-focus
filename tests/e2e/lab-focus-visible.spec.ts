@@ -48,8 +48,8 @@ async function loadLab(page: Page, path: string, theme: Theme) {
   const copy = locales.find((entry) => entry.path === path)!;
   const lab = section.locator('#lab-fv');
   await expect(lab).toBeVisible();
-  await expect(lab.locator('.lab-title')).toHaveText(copy.title);
-  const task = lab.locator('.lab-task');
+  await expect(lab.locator('[data-slot=lab-title]')).toHaveText(copy.title);
+  const task = lab.locator('[data-slot=lab-task]');
   await expect(task).toContainText(copy.task);
   await expect(task.locator('kbd')).toHaveText('Tab');
   const buttons = lab.getByRole('button', { name: copy.save, exact: true });

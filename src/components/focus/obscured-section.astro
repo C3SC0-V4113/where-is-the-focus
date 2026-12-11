@@ -28,10 +28,10 @@ const hrefs = [
 ];
 ---
 
-<Section aria-labelledby="h-tapado" id="tapado">
+<Section aria-labelledby="h-obscured" id="obscured">
   <SectionHeader>
     <SectionEyebrow>{text.number}</SectionEyebrow>
-    <SectionTitle id="h-tapado">{text.title}</SectionTitle>
+    <SectionTitle id="h-obscured">{text.title}</SectionTitle>
   </SectionHeader>
   <SectionIntro>
     {text.paragraphs.map((paragraph) => (
@@ -62,7 +62,7 @@ const hrefs = [
       <LabObscured client:visible locale={locale} />
     </LabBody>
   </Lab>
-  <Lab id="lab-hc">
+  <Lab id="lab-forced-colors">
     <LabHeader>
       <LabTitle>{text.lab4.title}</LabTitle>
       <LabTask>

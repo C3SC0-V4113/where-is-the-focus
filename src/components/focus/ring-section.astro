@@ -28,10 +28,10 @@ const hrefs = [
 ];
 ---
 
-<Section aria-labelledby="h-anillo" id="anillo">
+<Section aria-labelledby="h-ring" id="ring">
   <SectionHeader>
     <SectionEyebrow>{text.number}</SectionEyebrow>
-    <SectionTitle id="h-anillo">{text.title}</SectionTitle>
+    <SectionTitle id="h-ring">{text.title}</SectionTitle>
   </SectionHeader>
   <SectionIntro>
     {text.paragraphs.map((paragraph) => (
@@ -45,7 +45,7 @@ const hrefs = [
     </a>
     {text.more.after}
   </SectionMore>
-  <Lab id="lab-anillo">
+  <Lab id="lab-ring">
     <LabHeader>
       <LabTitle>{text.lab2.title}</LabTitle>
       <LabTask>
@@ -57,7 +57,10 @@ const hrefs = [
     </LabBody>
   </Lab>
   <SectionIntro>
-    <p class="pull my-1.5 font-display text-pull text-pretty font-stretch-75% normal-case">
+    <p
+      data-slot="pull-quote"
+      class="my-1.5 font-display text-pull text-pretty font-stretch-75% normal-case"
+    >
       <RichText text={text.pull} />
     </p>
     <p>

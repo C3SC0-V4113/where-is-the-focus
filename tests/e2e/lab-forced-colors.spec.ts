@@ -42,12 +42,12 @@ async function loadLab(page: Page, locale: (typeof locales)[number], theme: 'lig
   await page.emulateMedia({ colorScheme: theme });
   await page.addInitScript((value) => localStorage.setItem('foco-theme', value), theme);
   await page.goto(locale.route);
-  const section = page.locator('#tapado');
-  const lab = section.locator('#lab-hc');
+  const section = page.locator('#obscured');
+  const lab = section.locator('#lab-forced-colors');
   await lab.scrollIntoViewIfNeeded();
   await expect(lab).toBeVisible();
-  await expect(lab.locator('.lab-title')).toHaveText(locale.title);
-  await expect(lab.locator('.lab-task')).toContainText(locale.task);
+  await expect(lab.locator('[data-slot=lab-title]')).toHaveText(locale.title);
+  await expect(lab.locator('[data-slot=lab-task]')).toContainText(locale.task);
   await expect(lab.getByText(locale.note, { exact: true })).toHaveCount(1);
   await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(0);
   const legacyAttributes = await lab
@@ -211,7 +211,7 @@ for (const locale of locales) {
     page,
   }) => {
     await page.goto(locale.route);
-    const lab = page.locator('#lab-hc');
+    const lab = page.locator('#lab-forced-colors');
     await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(
       1
     );
@@ -244,7 +244,7 @@ for (const locale of locales) {
     }) => {
       await loadLab(page, locale, theme);
       const results = await new AxeBuilder({ page })
-        .include('#lab-hc')
+        .include('#lab-forced-colors')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations).toEqual([]);

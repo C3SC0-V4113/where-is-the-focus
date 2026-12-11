@@ -1,12 +1,14 @@
 ---
-import { cn } from '@/lib/utils';
-
 import type { HTMLAttributes } from 'astro/types';
 
 type Props = HTMLAttributes<'div'>;
 const { class: className, ...props } = Astro.props;
 ---
 
-<div class={cn('lab-task text-sm leading-relaxed text-muted-foreground', className)} {...props}>
+<div
+  data-slot="lab-task"
+  class:list={['text-sm leading-relaxed text-muted-foreground', className]}
+  {...props}
+>
   <slot />
 </div>

@@ -22,7 +22,7 @@ async function focusTriggerWithKeyboard(
   fieldName: string
 ) {
   await card.getByRole('textbox', { name: fieldName }).focus();
-  for (const chip of await card.locator('.chips a').all()) {
+  for (const chip of await card.locator('[data-slot=pattern-criteria] a').all()) {
     await page.keyboard.press('Tab');
     await expect(chip).toBeFocused();
   }
@@ -78,7 +78,7 @@ for (const route of routes) {
     }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(route.path);
-      const cards = page.locator('.gallery article.pat');
+      const cards = page.locator('#beyond-ring').getByRole('article');
       await expect(cards).toHaveCount(6);
 
       const triggers = page.getByRole('button', { name: route.label });
@@ -142,7 +142,7 @@ for (const route of routes) {
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
       await expect(
-        page.locator('.gallery article.pat').first().locator('astro-island:not([ssr])')
+        page.locator('#beyond-ring').getByRole('article').first().locator('astro-island:not([ssr])')
       ).toHaveCount(1);
       await trigger.click();
       const panel = page.locator('[data-pattern-code-panel]').first();
@@ -154,7 +154,7 @@ for (const route of routes) {
 
     test('pointer motion is opacity-only; height is instant', async ({ page }) => {
       await page.goto(route.path);
-      const card = page.locator('.gallery article.pat').first();
+      const card = page.locator('#beyond-ring').getByRole('article').first();
       const trigger = card.getByRole('button', { name: route.label });
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
@@ -179,7 +179,7 @@ for (const route of routes) {
 
     test('keyboard toggles instantly and keeps trigger focus', async ({ page }) => {
       await page.goto(route.path);
-      const card = page.locator('.gallery article.pat').first();
+      const card = page.locator('#beyond-ring').getByRole('article').first();
       const trigger = card.getByRole('button', { name: route.label });
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
@@ -213,7 +213,7 @@ for (const route of routes) {
     test('reduced motion keeps pointer and keyboard toggles instant', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(route.path);
-      const card = page.locator('.gallery article.pat').first();
+      const card = page.locator('#beyond-ring').getByRole('article').first();
       const trigger = card.getByRole('button', { name: route.label });
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
@@ -255,7 +255,7 @@ for (const route of routes) {
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
       await expect(
-        page.locator('.gallery article.pat').first().locator('astro-island:not([ssr])')
+        page.locator('#beyond-ring').getByRole('article').first().locator('astro-island:not([ssr])')
       ).toHaveCount(1);
 
       const result = await trigger.evaluate(async (element) => {
@@ -290,7 +290,7 @@ for (const route of routes) {
       page,
     }) => {
       await page.goto(route.path);
-      const card = page.locator('.gallery article.pat').first();
+      const card = page.locator('#beyond-ring').getByRole('article').first();
       const trigger = card.getByRole('button', { name: route.label });
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
@@ -398,7 +398,7 @@ for (const route of routes) {
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(route.path);
-      const card = page.locator('.gallery article.pat').first();
+      const card = page.locator('#beyond-ring').getByRole('article').first();
       const trigger = card.getByRole('button', { name: route.label });
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
@@ -427,7 +427,7 @@ for (const route of routes) {
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
       await expect(
-        page.locator('.gallery article.pat').first().locator('astro-island:not([ssr])')
+        page.locator('#beyond-ring').getByRole('article').first().locator('astro-island:not([ssr])')
       ).toHaveCount(1);
 
       const transitionProperty = await trigger.evaluate(async (element) => {
@@ -457,7 +457,7 @@ for (const route of routes) {
 
     test('keyboard opening has no running panel or chevron transitions', async ({ page }) => {
       await page.goto(route.path);
-      const card = page.locator('.gallery article.pat').first();
+      const card = page.locator('#beyond-ring').getByRole('article').first();
       const trigger = page.getByRole('button', { name: route.label }).first();
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
@@ -495,7 +495,7 @@ for (const route of routes) {
       await trigger.scrollIntoViewIfNeeded();
       await expect(trigger).toBeVisible();
       await expect(
-        page.locator('.gallery article.pat').first().locator('astro-island:not([ssr])')
+        page.locator('#beyond-ring').getByRole('article').first().locator('astro-island:not([ssr])')
       ).toHaveCount(1);
       const chevron = page.locator('[data-pattern-code-chevron]').first();
 

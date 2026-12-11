@@ -30,30 +30,36 @@ const criteria = [
 const states = ['ok', 'warn', 'bad'] as const;
 ---
 
-<Section aria-labelledby="h-reglas" id="reglas">
+<Section aria-labelledby="h-rules" id="rules">
   <SectionHeader>
     <SectionEyebrow>{text.number}</SectionEyebrow>
-    <SectionTitle id="h-reglas">{text.title}</SectionTitle>
+    <SectionTitle id="h-rules">{text.title}</SectionTitle>
   </SectionHeader>
   <SectionIntro>
     <p>{text.intro}</p>
   </SectionIntro>
-  <div class="criteria grid border-t-2 border-foreground sm:grid-cols-2 lg:grid-cols-4">
+  <div data-slot="criteria" class="grid border-t-2 border-foreground sm:grid-cols-2 lg:grid-cols-4">
     {criteria.map(([id, level, href], index) => (
-      <div class="crit grid content-start gap-2 border-b border-border pt-4.5 pr-4.5 pb-5.5 sm:even:border-l sm:even:pl-4.5 lg:not-first:border-l lg:not-first:pl-4.5">
-        <div class="id flex items-baseline gap-2.5 font-mono text-sm font-semibold">
+      <div
+        data-slot="criterion"
+        class="grid content-start gap-2 border-b border-border pt-4.5 pr-4.5 pb-5.5 sm:even:border-l sm:even:pl-4.5 lg:not-first:border-l lg:not-first:pl-4.5"
+      >
+        <div
+          data-slot="criterion-id"
+          class="flex items-baseline gap-2.5 font-mono text-sm font-semibold"
+        >
           {id}
           {level === 'AA' ? (
             <Badge
               variant="outline"
-              className="lvl aa h-auto rounded-sm px-1.5 font-semibold text-brand-text border-current"
+              className="h-auto rounded-sm px-1.5 font-semibold text-brand-text border-current"
             >
               AA
             </Badge>
           ) : (
             <Badge
               variant="outline"
-              className="lvl aaa h-auto rounded-sm px-1.5 font-semibold text-muted-foreground border-current"
+              className="h-auto rounded-sm px-1.5 font-semibold text-muted-foreground border-current"
             >
               AAA
             </Badge>
@@ -74,12 +80,13 @@ const states = ['ok', 'warn', 'bad'] as const;
     ))}
   </div>
   <div
-    class="legend flex flex-wrap items-center gap-x-5.5 gap-y-2.5 text-sm leading-normal text-muted-foreground"
+    data-slot="criteria-legend"
+    class="flex flex-wrap items-center gap-x-5.5 gap-y-2.5 text-sm leading-normal text-muted-foreground"
     role="group"
     aria-label={text.legend}
   >
     {states.map((state, index) => (
-      <span class="item inline-flex items-center gap-2">
+      <span data-slot="criteria-legend-item" class="inline-flex items-center gap-2">
         <ComplianceBadge state={state}>{labels[index]}</ComplianceBadge>
         {stateText[index]}
       </span>

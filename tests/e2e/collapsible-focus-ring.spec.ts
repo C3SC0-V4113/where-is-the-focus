@@ -18,7 +18,7 @@ async function prepareFirstTrigger(page: Page, route: string, theme: Theme) {
     theme === 'dark'
   );
 
-  const card = page.locator('.gallery article.pat').first();
+  const card = page.locator('#beyond-ring').getByRole('article').first();
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator('astro-island:not([ssr])')).toHaveCount(1);
   const trigger = card.getByRole('button', {
@@ -26,7 +26,7 @@ async function prepareFirstTrigger(page: Page, route: string, theme: Theme) {
   });
   await expect(trigger).toBeVisible();
 
-  const chips = card.locator('.chips a');
+  const chips = card.locator('[data-slot=pattern-criteria] a');
   await expect(chips.last()).toBeVisible();
   await card
     .getByRole('textbox', {
@@ -275,12 +275,12 @@ for (const locale of locales) {
         await page.locator('html').evaluate((element) => element.classList.contains('dark'))
       ).toBe(theme === 'dark');
 
-      const card = page.locator('.gallery article.pat').first();
+      const card = page.locator('#beyond-ring').getByRole('article').first();
       await card.scrollIntoViewIfNeeded();
       await expect(card.locator('astro-island:not([ssr])')).toHaveCount(1);
       const trigger = card.getByRole('button', { name: locale.trigger });
       await card.getByRole('textbox', { name: locale.field }).focus();
-      const chips = card.locator('.chips a');
+      const chips = card.locator('[data-slot=pattern-criteria] a');
       for (const chip of await chips.all()) {
         await page.keyboard.press('Tab');
         await expect(chip).toBeFocused();

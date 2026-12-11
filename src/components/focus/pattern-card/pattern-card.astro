@@ -1,6 +1,4 @@
 ---
-import { cn } from '@/lib/utils';
-
 import type { HTMLAttributes } from 'astro/types';
 
 type Props = HTMLAttributes<'article'>;
@@ -8,7 +6,8 @@ const { class: className, ...props } = Astro.props;
 ---
 
 <article
-  class={cn('pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card', className)}
+  data-slot="pattern-card"
+  class:list={['grid min-w-0 overflow-hidden rounded-sm border border-border bg-card', className]}
   {...props}
 >
   <slot />

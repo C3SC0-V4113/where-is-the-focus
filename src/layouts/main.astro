@@ -86,13 +86,13 @@ const ogImage = site
   </head>
   <body class="flex min-h-svh flex-col">
     <a
-      href="#contenido"
+      href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:text-foreground"
     >
       {messages.skipLink}
     </a>
     <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 border-b border-border px-4 py-4">
-      <a href="#contenido" class="min-w-0 font-semibold text-foreground hover:underline">
+      <a href="#content" class="min-w-0 font-semibold text-foreground hover:underline">
         {messages.title}
       </a>
       <div class="flex shrink-0 items-center gap-1.5">
@@ -106,7 +106,7 @@ const ogImage = site
       </div>
     </header>
     <slot name="before-main" />
-    <main id="contenido" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-16">
+    <main id="content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-16">
       <slot />
     </main>
     <slot name="after-main" />

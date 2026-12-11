@@ -24,16 +24,26 @@ const referenceHrefs = [
 const socialHrefs = ['https://cescovalle.com', 'https://github.com/Valle-Aracari'];
 ---
 
-<footer class="foot mt-auto border-t-2 border-foreground text-sm leading-relaxed text-muted-foreground">
+<footer
+  data-slot="footer"
+  class="mt-auto border-t-2 border-foreground text-sm leading-relaxed text-muted-foreground"
+>
   <div class="mx-auto grid w-full max-w-5xl gap-2.5 px-4 pt-7 pb-12">
-    <div class="sig flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 py-1">
-      <div class="who grid gap-0.5">
+    <div
+      data-slot="footer-signature"
+      class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 py-1"
+    >
+      <div data-slot="footer-author" class="grid gap-0.5">
         <strong class="font-sans text-lg font-semibold text-foreground">
           {messages.footerName}
         </strong>
         <span>{messages.footerRole}</span>
       </div>
-      <ul role="list" class="social m-0 flex list-none flex-wrap gap-x-4.5 gap-y-1 p-0 font-medium">
+      <ul
+        role="list"
+        data-slot="footer-social"
+        class="m-0 flex list-none flex-wrap gap-x-4.5 gap-y-1 p-0 font-medium"
+      >
         {messages.footer.social.map((label, index) => (
           <li>
             <a class="text-brand-text underline underline-offset-3" href={socialHrefs[index]}>
@@ -43,10 +53,17 @@ const socialHrefs = ['https://cescovalle.com', 'https://github.com/Valle-Aracari
         ))}
       </ul>
     </div>
-    <h2 class="foot-h m-0 mt-3 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
+    <h2
+      data-slot="footer-references-title"
+      class="m-0 mt-3 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase"
+    >
       {messages.footer.referencesTitle}
     </h2>
-    <ul role="list" class="refs m-0 flex list-none flex-wrap gap-x-4.5 gap-y-1 p-0">
+    <ul
+      role="list"
+      data-slot="footer-references"
+      class="m-0 flex list-none flex-wrap gap-x-4.5 gap-y-1 p-0"
+    >
       {messages.footer.references.map((label, index) => (
         <li>
           <a class="text-brand-text underline underline-offset-3" href={referenceHrefs[index]}>
@@ -55,6 +72,8 @@ const socialHrefs = ['https://cescovalle.com', 'https://github.com/Valle-Aracari
         </li>
       ))}
     </ul>
-    <p class="closing-line m-0">{messages.footer.closingLine}</p>
+    <p data-slot="footer-closing-line" class="m-0">
+      {messages.footer.closingLine}
+    </p>
   </div>
 </footer>

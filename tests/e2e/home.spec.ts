@@ -9,14 +9,14 @@ const locales = [
     meta: '8 argumentos · 6 laboratorios · ejemplos en CSS y Tailwind v4',
     indexName: 'Contenido',
     hrefs: [
-      '#planteamiento',
-      '#reglas',
+      '#premise',
+      '#rules',
       '#focus-visible',
-      '#anillo',
-      '#sin-anillo',
-      '#tapado',
-      '#movimiento',
-      '#objeciones',
+      '#ring',
+      '#beyond-ring',
+      '#obscured',
+      '#focus-move',
+      '#questions',
     ],
     entries: [
       'El planteamiento',
@@ -37,14 +37,14 @@ const locales = [
     meta: '8 arguments · 6 labs · examples in CSS and Tailwind v4',
     indexName: 'Contents',
     hrefs: [
-      '#planteamiento',
-      '#reglas',
+      '#premise',
+      '#rules',
       '#focus-visible',
-      '#anillo',
-      '#sin-anillo',
-      '#tapado',
-      '#movimiento',
-      '#objeciones',
+      '#ring',
+      '#beyond-ring',
+      '#obscured',
+      '#focus-move',
+      '#questions',
     ],
     entries: [
       'The premise',
@@ -70,7 +70,7 @@ for (const locale of locales) {
 
       const ringedWord = page
         .getByRole('heading', { level: 1, name: locale.title })
-        .locator('.ringed');
+        .locator('[data-slot=hero-ringed]');
       await expect(ringedWord).toBeVisible();
       await expect(ringedWord).not.toHaveAttribute('tabindex');
       await expect(ringedWord).not.toBeFocused();
@@ -95,7 +95,7 @@ for (const locale of locales) {
     await page.goto(locale.route);
     const ringedWord = page
       .getByRole('heading', { level: 1, name: locale.title })
-      .locator('.ringed');
+      .locator('[data-slot=hero-ringed]');
     const ringState = () =>
       ringedWord.evaluate(async (element) => {
         const animations = element.getAnimations({ subtree: true });
@@ -119,10 +119,10 @@ for (const locale of locales) {
   test(`${locale.route} renders the localized hero, index, and landmarks`, async ({ page }) => {
     await page.goto(locale.route);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale.title);
-    await expect(page.locator('.eyebrow')).toHaveText(locale.eyebrow);
+    await expect(page.locator('[data-slot=hero-eyebrow]')).toHaveText(locale.eyebrow);
     const metaDescription = await page.locator('meta[name="description"]').getAttribute('content');
     expect(metaDescription).not.toBeNull();
-    await expect(page.locator('.hero-lede')).toHaveText(metaDescription ?? '');
+    await expect(page.locator('[data-slot=hero-lede]')).toHaveText(metaDescription ?? '');
 
     const navigation = page.getByRole('navigation', { name: locale.indexName });
     const list = navigation.getByRole('list');
@@ -134,15 +134,15 @@ for (const locale of locales) {
         .getByRole('link')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
     ).toEqual([...locale.hrefs]);
-    await expect(list.locator('.toc-label')).toHaveText([...locale.entries]);
-    await expect(list.locator('.toc-number')).toHaveText(
+    await expect(list.locator('[data-slot=toc-label]')).toHaveText([...locale.entries]);
+    await expect(list.locator('[data-slot=toc-number]')).toHaveText(
       locale.entries.map((_, index) => `0${index + 1}`)
     );
     const tocLayout = await navigation.getByRole('link').evaluateAll((links) =>
       links.map((link) => {
         const item = link.closest('li')!;
-        const number = link.querySelector('.toc-number')!;
-        const label = link.querySelector('.toc-label')!;
+        const number = link.querySelector('[data-slot=toc-number]')!;
+        const label = link.querySelector('[data-slot=toc-label]')!;
         const linkBounds = link.getBoundingClientRect();
         const itemBounds = item.getBoundingClientRect();
         const numberBounds = number.getBoundingClientRect();
@@ -166,13 +166,15 @@ for (const locale of locales) {
 
     // Hero and index sit between the only banner and main, outside it.
     await expect(page.locator('header')).toHaveCount(1);
-    await expect(page.locator('body > header + .hero + nav.toc + main#contenido')).toHaveCount(1);
+    await expect(
+      page.locator('body > header + [data-slot=hero] + nav[data-slot=toc] + main#content')
+    ).toHaveCount(1);
   });
 
   test(`${locale.route} exposes the keyboard hint and meta line`, async ({ page }) => {
     await page.goto(locale.route);
 
-    const hint = page.locator('.tab-hint');
+    const hint = page.locator('[data-slot=hero-tab-hint]');
     await expect(hint).toBeVisible();
     await expect(hint).toHaveText(locale.hint);
     await expect(hint.locator('kbd')).toHaveCount(1);
@@ -181,7 +183,7 @@ for (const locale of locales) {
     const dot = hint.locator('[aria-hidden="true"]');
     await expect(dot).toHaveCount(1);
     await expect(dot).toHaveCSS('animation-name', 'none');
-    await expect(page.locator('.hero-meta-line')).toHaveText(locale.meta);
+    await expect(page.locator('[data-slot=hero-meta-line]')).toHaveText(locale.meta);
 
     const accessibleHint = await hint.ariaSnapshot();
     expect(accessibleHint).toBe(`- text: ${locale.hint}`);
@@ -192,7 +194,7 @@ for (const locale of locales) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(locale.route);
 
-      const hint = page.locator('.tab-hint');
+      const hint = page.locator('[data-slot=hero-tab-hint]');
       const layout = await hint.evaluate((element) => {
         const inlineText = element.children[1] as HTMLSpanElement | undefined;
         const key = element.querySelector('kbd');
@@ -234,7 +236,7 @@ for (const locale of locales) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(locale.route);
 
-    const wrapping = await page.locator('.tab-hint').evaluate((element) => {
+    const wrapping = await page.locator('[data-slot=hero-tab-hint]').evaluate((element) => {
       const inlineText = element.children[1] as HTMLSpanElement | undefined;
       const key = element.querySelector('kbd');
       const keyBounds = key?.getBoundingClientRect();
@@ -281,9 +283,9 @@ for (const locale of locales) {
           return `${fontSize}/${lineHeight} ${letterSpacing}`;
         });
 
-    expect(await type('.eyebrow')).toBe('12px/16px 0.6px');
-    expect(await type('.toc li')).toBe('16px/22px normal');
-    expect(await type('.toc-number')).toBe('12px/20px normal');
+    expect(await type('[data-slot=hero-eyebrow]')).toBe('12px/16px 0.6px');
+    expect(await type('[data-slot=toc] li')).toBe('16px/22px normal');
+    expect(await type('[data-slot=toc-number]')).toBe('12px/20px normal');
   });
 
   for (const [width, minColumns, maxColumns] of [
@@ -306,9 +308,9 @@ for (const locale of locales) {
             ({ left, right, width }) =>
               width === 0 || (left >= bounds.left - 1 && right <= bounds.right + 1)
           ),
-          columns: getComputedStyle(document.querySelector('.toc ol')!).gridTemplateColumns.split(
-            ' '
-          ).length,
+          columns: getComputedStyle(
+            document.querySelector('[data-slot=toc-list]')!
+          ).gridTemplateColumns.split(' ').length,
         };
       });
 

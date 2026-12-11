@@ -17,7 +17,9 @@ async function triggerTop(trigger: Locator) {
 
 async function chipsToTriggerGap(trigger: Locator) {
   return trigger.evaluate((element) => {
-    const chips = element.closest('.pat')?.querySelector('.chips');
+    const chips = element
+      .closest('[data-slot=pattern-card]')
+      ?.querySelector('[data-slot=pattern-criteria]');
     if (!chips) throw new Error('Pattern card is missing its chips');
     return element.getBoundingClientRect().top - chips.getBoundingClientRect().bottom;
   });
@@ -29,7 +31,7 @@ for (const width of [1280, 760]) {
   }) => {
     await page.setViewportSize({ width, height: 1024 });
     await page.goto('/');
-    const cards = page.locator('.gallery article.pat');
+    const cards = page.locator('#beyond-ring').getByRole('article');
     await expect(cards).toHaveCount(6);
     const first = await readyTrigger(cards.nth(0));
     const second = await readyTrigger(cards.nth(1));
@@ -65,11 +67,11 @@ for (const width of [1280, 760]) {
 test('keeps the control close to its chips in the one-column mobile layout', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const card = page.locator('.gallery article.pat').first();
+  const card = page.locator('#beyond-ring').getByRole('article').first();
   const trigger = await readyTrigger(card);
   const boxes = await Promise.all([
     card.boundingBox(),
-    page.locator('.gallery article.pat').nth(1).boundingBox(),
+    page.locator('#beyond-ring').getByRole('article').nth(1).boundingBox(),
   ]);
   expect(boxes[0]).not.toBeNull();
   expect(boxes[1]).not.toBeNull();
@@ -83,7 +85,7 @@ test('provides a separate 40px or 44px pseudo-element target without covering ne
   page,
 }) => {
   await page.goto('/');
-  const card = page.locator('.gallery article.pat').first();
+  const card = page.locator('#beyond-ring').getByRole('article').first();
   const trigger = await readyTrigger(card);
   await trigger.click();
   const panel = card.getByRole('tabpanel', { name: 'CSS' });
@@ -118,8 +120,8 @@ test('provides a separate 40px or 44px pseudo-element target without covering ne
     };
     const intersects = (other: ReturnType<typeof rectFor>) =>
       left < other.right && right > other.left && top < other.bottom && bottom > other.top;
-    const pattern = element.closest('.pat');
-    const chips = pattern?.querySelectorAll('.chips a') ?? [];
+    const pattern = element.closest('[data-slot=pattern-card]');
+    const chips = pattern?.querySelectorAll('[data-slot=pattern-criteria] a') ?? [];
     const tabs = pattern?.querySelectorAll('[role="tab"]') ?? [];
     const copyButtons = Array.from(
       pattern?.querySelectorAll('[data-slot="code-block-actions"] button') ?? []
@@ -155,10 +157,10 @@ test('reaches the trigger by Tab, shows its focus ring, and toggles with Enter',
 }) => {
   await page.setViewportSize({ width: 1280, height: 1024 });
   await page.goto('/');
-  const card = page.locator('.gallery article.pat').first();
+  const card = page.locator('#beyond-ring').getByRole('article').first();
   const trigger = await readyTrigger(card);
   await card.getByRole('textbox').focus();
-  for (const chip of await card.locator('.chips a').all()) {
+  for (const chip of await card.locator('[data-slot=pattern-criteria] a').all()) {
     await page.keyboard.press('Tab');
     await expect(chip).toBeFocused();
   }

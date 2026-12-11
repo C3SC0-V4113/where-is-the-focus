@@ -10,19 +10,21 @@ const { locale } = Astro.props;
 const text = (locale === 'en' ? en : es).sections.premise;
 ---
 
-<Section aria-labelledby="h-plan" id="planteamiento">
+<Section aria-labelledby="h-premise" id="premise">
   <SectionHeader>
     <SectionEyebrow>{text.number}</SectionEyebrow>
-    <SectionTitle id="h-plan">
+    <SectionTitle id="h-premise">
       {text.title + ' '}
-      <span class="soft text-muted-foreground">{text.soft}</span>
+      <span data-slot="section-title-soft" class="text-muted-foreground">
+        {text.soft}
+      </span>
     </SectionTitle>
   </SectionHeader>
   <SectionIntro>
     <p>{text.intro}</p>
     <p>{text.lead}</p>
   </SectionIntro>
-  <div class="split grid overflow-hidden border border-border md:grid-cols-2">
+  <div data-slot="comparison" class="grid overflow-hidden border border-border md:grid-cols-2">
     <div class="grid content-start gap-3.5">
       <h3 class="m-0 font-display font-stretch-75% text-2xl font-extrabold uppercase">
         {text.failTitle}
@@ -35,7 +37,10 @@ const text = (locale === 'en' ? en : es).sections.premise;
         ))}
       </ol>
     </div>
-    <div class="good grid content-start gap-3.5 bg-brand text-brand-foreground">
+    <div
+      data-slot="comparison-good"
+      class="grid content-start gap-3.5 bg-brand text-brand-foreground"
+    >
       <h3 class="m-0 font-display font-stretch-75% text-2xl font-extrabold uppercase">
         {text.goodTitle}
       </h3>

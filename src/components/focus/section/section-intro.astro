@@ -1,6 +1,4 @@
 ---
-import { cn } from '@/lib/utils';
-
 import type { HTMLAttributes } from 'astro/types';
 
 type Props = HTMLAttributes<'div'>;
@@ -8,7 +6,8 @@ const { class: className, ...props } = Astro.props;
 ---
 
 <div
-  class={cn('intro grid max-w-prose gap-4 font-serif text-lg leading-relaxed', className)}
+  data-slot="section-intro"
+  class:list={['grid max-w-prose gap-4 font-serif text-lg leading-relaxed', className]}
   {...props}
 >
   <slot />

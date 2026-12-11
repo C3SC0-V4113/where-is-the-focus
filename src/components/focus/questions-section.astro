@@ -15,13 +15,13 @@ const text = (locale === 'en' ? en : es).sections.objections;
 const checklist = (locale === 'en' ? en : es).sections.checklist;
 ---
 
-<Section aria-labelledby="h-obj" id="objeciones">
+<Section aria-labelledby="h-questions" id="questions">
   <SectionHeader>
     <SectionEyebrow>{text.number}</SectionEyebrow>
-    <SectionTitle id="h-obj">{text.title}</SectionTitle>
+    <SectionTitle id="h-questions">{text.title}</SectionTitle>
   </SectionHeader>
   <FAQ locale={locale} client:visible />
-  <Lab id="lab-check">
+  <Lab id="lab-checklist">
     <LabHeader>
       <LabTitle>{checklist.title}</LabTitle>
       <LabTask>

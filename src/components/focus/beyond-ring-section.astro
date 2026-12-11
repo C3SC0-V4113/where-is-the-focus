@@ -63,10 +63,10 @@ const criteria = [
 ] as const;
 ---
 
-<Section aria-labelledby="h-sin" id="sin-anillo">
+<Section aria-labelledby="h-beyond-ring" id="beyond-ring">
   <SectionHeader>
     <SectionEyebrow>{text.number}</SectionEyebrow>
-    <SectionTitle id="h-sin">{text.title}</SectionTitle>
+    <SectionTitle id="h-beyond-ring">{text.title}</SectionTitle>
   </SectionHeader>
   <SectionIntro>
     {text.paragraphs.map((paragraph) => (
@@ -81,10 +81,10 @@ const criteria = [
       {text.more.links[0]!.text}
     </a>
   </SectionMore>
-  <div class="gallery grid gap-4">
+  <div data-slot="pattern-gallery" class="grid gap-4">
     <PatternCard>
       <PatternDemo>
-        <div class="fld group relative grid w-full max-w-65 gap-1 font-sans">
+        <div data-slot="pattern-field" class="group relative grid w-full max-w-65 gap-1 font-sans">
           <Label htmlFor="g-mail" className="text-muted-foreground">
             {gallery.field.label}
           </Label>
@@ -95,7 +95,8 @@ const criteria = [
             className="h-auto min-h-0 rounded-none border-0 border-b-[1.5px] border-muted-foreground bg-transparent px-0.5 py-2 text-base md:text-base dark:bg-transparent outline-hidden motion-reduce:transition-none focus-visible:ring-0"
           />
           <span
-            class="bar absolute inset-x-0 bottom-0 h-0.75 scale-x-0 bg-brand-text motion-safe:transition-transform motion-safe:duration-150 group-focus-within:scale-x-100"
+            data-slot="pattern-field-bar"
+            class="absolute inset-x-0 bottom-0 h-0.75 scale-x-0 bg-brand-text motion-safe:transition-transform motion-safe:duration-150 group-focus-within:scale-x-100"
             aria-hidden="true"
           ></span>
         </div>
@@ -104,7 +105,7 @@ const criteria = [
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">
           {gallery.field.title}
         </h3>
-        <p class="gallery-description text-muted-foreground">{gallery.field.description}</p>
+        <p class="text-muted-foreground">{gallery.field.description}</p>
         <PatternCriteria
           criteria={criteria[0]}
           titles={criterionTitleById}
@@ -122,7 +123,8 @@ const criteria = [
     <PatternCard>
       <PatternDemo>
         <SpecimenButton
-          className="gallery-invert focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
+          data-pattern-invert
+          className="focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
           type="button"
           variant="gallery"
         >
@@ -151,13 +153,14 @@ const criteria = [
     <PatternCard>
       <PatternDemo>
         <nav
-          class="gallery-nav flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-sans text-base font-medium"
+          data-slot="pattern-navigation"
+          class="flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-sans text-base font-medium"
           aria-label={gallery.nav.label}
         >
           {gallery.nav.links.map((label) => (
             <a
               class="relative py-1.5 text-foreground no-underline focus-visible:text-brand-text"
-              href="#sin-anillo"
+              href="#beyond-ring"
             >
               {label}
             </a>
@@ -183,18 +186,23 @@ const criteria = [
     </PatternCard>
     <PatternCard>
       <PatternDemo>
-        <p class="hl-p gallery-highlight m-0 max-w-80 font-serif text-base leading-relaxed text-foreground">
+        <p
+          data-slot="pattern-highlight"
+          class="m-0 max-w-80 font-serif text-base leading-relaxed text-foreground"
+        >
           {gallery.highlight.lead}
           <a
-            class="hl rounded-sm text-foreground underline decoration-brand-text underline-offset-3 focus-visible:text-brand-foreground focus-visible:decoration-transparent"
-            href="#sin-anillo"
+            data-slot="pattern-highlight-link"
+            class="rounded-sm text-foreground underline decoration-brand-text underline-offset-3 focus-visible:text-brand-foreground focus-visible:decoration-transparent"
+            href="#beyond-ring"
           >
             {gallery.highlight.first}
           </a>
           {gallery.highlight.between}
           <a
-            class="hl rounded-sm text-foreground underline decoration-brand-text underline-offset-3 focus-visible:text-brand-foreground focus-visible:decoration-transparent"
-            href="#sin-anillo"
+            data-slot="pattern-highlight-link"
+            class="rounded-sm text-foreground underline decoration-brand-text underline-offset-3 focus-visible:text-brand-foreground focus-visible:decoration-transparent"
+            href="#beyond-ring"
           >
             {gallery.highlight.second}
           </a>
@@ -223,8 +231,9 @@ const criteria = [
     <PatternCard>
       <PatternDemo>
         <a
-          class="vis relative grid w-full max-w-62.5 gap-1 rounded-md border border-border bg-card px-5 py-4 font-sans text-foreground no-underline"
-          href="#sin-anillo"
+          data-slot="pattern-viewfinder"
+          class="relative grid w-full max-w-62.5 gap-1 rounded-md border border-border bg-card px-5 py-4 font-sans text-foreground no-underline"
+          href="#beyond-ring"
         >
           <strong class="text-base">{gallery.viewfinder.plan}</strong>
           <span class="text-sm text-muted-foreground">{gallery.viewfinder.details}</span>
@@ -252,8 +261,9 @@ const criteria = [
     <PatternCard>
       <PatternDemo>
         <a
-          class="thumb group relative block aspect-4/3 w-full max-w-65 overflow-hidden rounded-md bg-muted no-underline"
-          href="#sin-anillo"
+          data-slot="pattern-overlay"
+          class="group relative block aspect-4/3 w-full max-w-65 overflow-hidden rounded-md bg-muted no-underline"
+          href="#beyond-ring"
           aria-label={gallery.overlay.ariaLabel}
         >
           <ValleNevadoArtwork
@@ -262,7 +272,8 @@ const criteria = [
             focusable="false"
           />
           <span
-            class="veil absolute inset-0 grid place-items-center bg-brand/88 font-sans text-base font-semibold text-brand-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-brand-foreground motion-safe:transition-opacity"
+            data-slot="pattern-overlay-action"
+            class="absolute inset-0 grid place-items-center bg-brand/88 font-sans text-base font-semibold text-brand-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-brand-foreground motion-safe:transition-opacity"
             aria-hidden="true"
           >
             {gallery.overlay.action}

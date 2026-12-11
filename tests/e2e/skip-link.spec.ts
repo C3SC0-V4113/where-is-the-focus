@@ -75,6 +75,6 @@ for (const locale of [
     ).toBe(true);
 
     await page.keyboard.press('Enter');
-    expect(await page.evaluate(() => document.activeElement?.id)).toBe('contenido');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('content');
   });
 }

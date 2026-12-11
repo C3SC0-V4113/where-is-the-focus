@@ -122,7 +122,7 @@ for (const locale of locales) {
     await page.goto(locale.route);
 
     const closing = page.locator('body > main + section[aria-labelledby="h-close"]');
-    const footer = page.locator('section[aria-labelledby="h-close"] + footer.foot');
+    const footer = page.locator('section[aria-labelledby="h-close"] + footer');
     await expect(closing).toHaveCount(1);
     await expect(footer).toHaveCount(1);
     await expect(closing.locator('h2#h-close')).toHaveText(locale.closing.title);
@@ -133,40 +133,42 @@ for (const locale of locales) {
     const topLink = closing.getByRole('link');
     await expect(topLink).toHaveAccessibleName(locale.closing.link);
     await expect(topLink).toHaveText(locale.closing.link);
-    await expect(topLink).toHaveAttribute('href', '#contenido');
+    await expect(topLink).toHaveAttribute('href', '#content');
     await expect(topLink).toHaveCSS('text-decoration-line', 'underline');
     await topLink.focus();
     await page.keyboard.press('Enter');
-    const main = page.locator('main#contenido');
-    await expect(page).toHaveURL(/#contenido$/);
+    const main = page.locator('main#content');
+    await expect(page).toHaveURL(/#content$/);
     await expect(main).toBeFocused();
     expect(
       await main.evaluate((element) => element.getBoundingClientRect().top)
     ).toBeLessThanOrEqual(1);
 
-    const social = footer.locator('ul.social');
-    const references = footer.locator('ul.refs');
+    const lists = footer.getByRole('list');
+    const social = lists.nth(0);
+    const references = lists.nth(1);
     await expect(social).toHaveAttribute('role', 'list');
     await expect(references).toHaveAttribute('role', 'list');
-    const lists = footer.getByRole('list');
     await expect(lists).toHaveCount(2);
     await expect(lists.nth(0).getByRole('listitem')).toHaveCount(2);
     await expect(lists.nth(1).getByRole('listitem')).toHaveCount(12);
 
-    await expect(footer.locator('.who strong')).toHaveText('Francisco Valle');
-    await expect(footer.locator('.who span')).toHaveText(locale.footer.role);
-    await expect(footer.locator('.social a')).toHaveText(['cescovalle.com', 'GitHub']);
+    await expect(footer.locator('[data-slot=footer-author] strong')).toHaveText('Francisco Valle');
+    await expect(footer.locator('[data-slot=footer-author] span')).toHaveText(locale.footer.role);
+    await expect(social.getByRole('link')).toHaveText(['cescovalle.com', 'GitHub']);
     expect(
-      await footer
-        .locator('.social a')
+      await social
+        .getByRole('link')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
     ).toEqual(['https://cescovalle.com', 'https://github.com/Valle-Aracari']);
-    await expect(footer.locator('.foot-h')).toHaveText(locale.footer.referencesTitle);
-    await expect(footer.locator('.refs a')).toHaveCount(12);
-    await expect(footer.locator('.refs a')).toHaveText([...locale.footer.references]);
+    await expect(footer.getByRole('heading', { name: locale.footer.referencesTitle })).toHaveText(
+      locale.footer.referencesTitle
+    );
+    await expect(references.getByRole('link')).toHaveCount(12);
+    await expect(references.getByRole('link')).toHaveText([...locale.footer.references]);
     expect(
-      await footer
-        .locator('.refs a')
+      await references
+        .getByRole('link')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
     ).toEqual([...referenceHrefs]);
     expect(
@@ -174,7 +176,9 @@ for (const locale of locales) {
         .locator('a')
         .evaluateAll((links) => links.map((link) => getComputedStyle(link).textDecorationLine))
     ).toEqual(Array(14).fill('underline'));
-    await expect(footer.locator('.closing-line')).toHaveText(locale.footer.closingLine);
+    await expect(footer.locator('[data-slot=footer-closing-line]')).toHaveText(
+      locale.footer.closingLine
+    );
   });
 
   for (const theme of ['light', 'dark'] as const) {
@@ -185,7 +189,7 @@ for (const locale of locales) {
 
       const ratios = await contrastRatios(
         page,
-        '.close h2, .close p, .close kbd, .close a, .foot .who strong, .foot .who span, .foot .social a, .foot .foot-h, .foot .refs a, .foot .closing-line'
+        '[data-slot=closing] h2, [data-slot=closing] p, [data-slot=closing] kbd, [data-slot=closing] a, [data-slot=footer-author] strong, [data-slot=footer-author] span, [data-slot=footer-social] a, [data-slot=footer-references-title], [data-slot=footer-references] a, [data-slot=footer-closing-line]'
       );
       expect(ratios).toHaveLength(22);
       expect(ratios.every((ratio) => ratio >= 4.5)).toBe(true);
@@ -196,8 +200,8 @@ for (const locale of locales) {
     page,
   }) => {
     await page.goto(locale.route);
-    const topLink = page.locator('.close a');
-    await page.locator('#lab-check').getByRole('checkbox').last().focus();
+    const topLink = page.getByRole('region', { name: locale.closing.title }).getByRole('link');
+    await page.locator('#lab-checklist').getByRole('checkbox').last().focus();
     await page.keyboard.press('Tab');
     await expect(topLink).toBeFocused();
 
@@ -255,7 +259,9 @@ for (const locale of locales) {
   test(`${locale.route} closing section fits at 320px`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(locale.route);
-    await expect(page.locator('.close h2')).toHaveCSS('font-size', '44px');
+    await expect(
+      page.getByRole('region', { name: locale.closing.title }).getByRole('heading')
+    ).toHaveCSS('font-size', '44px');
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth

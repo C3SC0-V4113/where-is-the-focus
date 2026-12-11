@@ -38,7 +38,7 @@ async function loadLab(page: Page, locale: (typeof locales)[number]) {
   const lab = page.locator('#lab-scroll-padding');
   await lab.scrollIntoViewIfNeeded();
   await expect(lab).toBeVisible();
-  await expect(lab.locator('.lab-title')).toHaveText(locale.title);
+  await expect(lab.locator('[data-slot=lab-title]')).toHaveText(locale.title);
   await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
 
   const shop = lab.locator('#shop-products').locator('xpath=..');

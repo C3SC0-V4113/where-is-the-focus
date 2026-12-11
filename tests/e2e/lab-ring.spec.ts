@@ -59,9 +59,9 @@ for (const copy of locales) {
   test.describe(`Lab 2 ${copy.path}`, () => {
     async function loadLab(page: Page) {
       await page.goto(copy.path);
-      const lab = page.locator('#lab-anillo');
+      const lab = page.locator('#lab-ring');
       await lab.scrollIntoViewIfNeeded();
-      await expect(lab.locator('.lab-title')).toHaveText(copy.title);
+      await expect(lab.locator('[data-slot=lab-title]')).toHaveText(copy.title);
       await expect(lab.getByRole('radiogroup', { name: copy.style })).toBeVisible();
       await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
       return { lab, verdict: lab.locator('[data-lab-verdict]') };
