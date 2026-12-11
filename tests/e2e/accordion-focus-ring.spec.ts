@@ -17,7 +17,7 @@ async function loadFaq(page: Page, path: string, theme: Theme) {
 
   const section = page.locator('#objeciones');
   await section.scrollIntoViewIfNeeded();
-  await expect(page.locator('#objeciones astro-island:not([ssr])')).toHaveCount(1);
+  await expect(page.locator('#objeciones astro-island:not([ssr]):has([data-faq])')).toHaveCount(1);
   await expect
     .poll(() => page.locator('html').evaluate((element) => element.classList.contains('dark')))
     .toBe(theme === 'dark');

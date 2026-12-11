@@ -356,6 +356,46 @@ export const es = {
         },
       ],
     },
+    checklist: {
+      title: 'Lista de comprobación',
+      task: 'Revísala con tu interfaz abierta al lado.',
+      progressLabel: 'Progreso de la lista de comprobación',
+      of: 'de',
+      items: [
+        {
+          text: 'Recorrí la página entera con [[Tab]] y siempre supe dónde estaba.',
+          hint: '2.4.7 · empieza por aquí',
+        },
+        {
+          text: 'Los estilos de foco usan `:focus-visible` (o `focus-visible:` en Tailwind).',
+          hint: 'Excepción: campos de texto, donde `:focus` es correcto.',
+        },
+        {
+          text: 'El indicador tiene 3:1 de contraste en todos los fondos donde aparece.',
+          hint: '1.4.11 · revisa marca, oscuro y fotos',
+        },
+        {
+          text: 'Hay un `outline` transparente debajo de cada foco hecho con sombras o fondos.',
+          hint: 'Modo de alto contraste de Windows',
+        },
+        {
+          text: 'Ninguna cabecera, banner o chat tapa el elemento enfocado.',
+          hint: '2.4.11 · prueba con Tab y con Shift + Tab',
+        },
+        {
+          text: 'Al cerrar modales el foco vuelve al botón que los abrió.',
+          hint: '2.4.3',
+        },
+        {
+          text: 'Pestañas, menús y listas usan un solo Tab y flechas dentro.',
+          hint: 'Patrones ARIA del W3C',
+        },
+        {
+          text: 'Hay un enlace «Saltar al contenido» que aparece al recibir el foco.',
+          hint: '2.4.1 · esta página tiene uno',
+        },
+      ],
+    },
     closing: {
       title: '¿Sabes dónde está el foco en tu interfaz ahora mismo?',
       paragraph:
@@ -725,6 +765,46 @@ export const en = {
           answer:
             'Check which selector it uses. Many apply focus with `:focus` or with their own class, like `.Mui-focusVisible`. Adjust their theme tokens instead of overriding them with global CSS. In Tailwind, replace `focus:` with `focus-visible:`.',
           answerLink: '',
+        },
+      ],
+    },
+    checklist: {
+      title: 'Checklist',
+      task: 'Go through it with your interface open next to it.',
+      progressLabel: 'Checklist progress',
+      of: 'of',
+      items: [
+        {
+          text: 'I moved through the whole page with [[Tab]] and always knew where I was.',
+          hint: '2.4.7 · start here',
+        },
+        {
+          text: 'Focus styles use `:focus-visible` (or `focus-visible:` in Tailwind).',
+          hint: 'Exception: text fields, where `:focus` is correct.',
+        },
+        {
+          text: 'The indicator has 3:1 contrast on every background where it appears.',
+          hint: '1.4.11 · check brand, dark and photos',
+        },
+        {
+          text: 'There’s a transparent `outline` under every focus style made with shadows or backgrounds.',
+          hint: 'Windows high contrast mode',
+        },
+        {
+          text: 'No header, banner or chat covers the focused element.',
+          hint: '2.4.11 · test with Tab and Shift + Tab',
+        },
+        {
+          text: 'When modals close, focus returns to the button that opened them.',
+          hint: '2.4.3',
+        },
+        {
+          text: 'Tabs, menus and lists use a single Tab stop and arrow keys inside.',
+          hint: 'W3C ARIA patterns',
+        },
+        {
+          text: 'There’s a “Skip to content” link that appears when it receives focus.',
+          hint: '2.4.1 · this page has one',
         },
       ],
     },

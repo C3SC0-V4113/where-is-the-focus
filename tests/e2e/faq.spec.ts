@@ -29,7 +29,7 @@ const routes = [
 ] as const;
 
 const accordionPanelSelector = '[data-slot="accordion-content"]';
-const faqIslandSelector = '#objeciones astro-island:not([ssr])';
+const faqIslandSelector = '#objeciones astro-island:not([ssr]):has([data-faq])';
 
 function getTriggers(page: Page, questions: readonly string[]) {
   return questions.map((question) => page.getByRole('button', { name: question }));
