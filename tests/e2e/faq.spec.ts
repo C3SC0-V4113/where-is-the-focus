@@ -335,56 +335,64 @@ for (const route of routes) {
         ).find((button) => button.textContent?.trim() === question);
         if (!trigger) throw new Error('The FAQ trigger was not found.');
 
-        const openingTransition = new Promise<HTMLElement>((resolve) => {
+        return await new Promise<{
+          opened: boolean;
+          openingTransitionIsRunning: boolean;
+          closed: boolean;
+          panelRemoved: boolean;
+          runningAfterClose: boolean;
+        }>((resolve) => {
           const recordTransition = (event: TransitionEvent) => {
             const panel = event.target;
             if (
-              panel instanceof HTMLElement &&
-              panel.matches('[data-slot="accordion-content"]') &&
-              event.propertyName === 'opacity'
-            ) {
-              document.removeEventListener('transitionrun', recordTransition, true);
-              resolve(panel);
-            }
+              !(panel instanceof HTMLElement) ||
+              !panel.matches('[data-slot="accordion-content"]') ||
+              event.propertyName !== 'opacity'
+            )
+              return;
+
+            document.removeEventListener('transitionrun', recordTransition, true);
+            const openingTransitionIsRunning = panel
+              .getAnimations()
+              .some(
+                (animation) =>
+                  animation instanceof CSSTransition &&
+                  animation.transitionProperty === 'opacity' &&
+                  animation.playState === 'running'
+              );
+            const opened = trigger.getAttribute('aria-expanded') === 'true';
+            const panelId = panel.id;
+            const observer = new MutationObserver(() => {
+              const remainingPanel = document.getElementById(panelId);
+              if (
+                trigger.getAttribute('aria-expanded') !== 'false' ||
+                (remainingPanel && !remainingPanel.hasAttribute('data-ending-style'))
+              )
+                return;
+              observer.disconnect();
+              resolve({
+                opened,
+                openingTransitionIsRunning,
+                closed: true,
+                panelRemoved: remainingPanel === null,
+                runningAfterClose:
+                  remainingPanel
+                    ?.getAnimations()
+                    .some((animation) => animation.playState === 'running') ?? false,
+              });
+            });
+            observer.observe(trigger.closest('[data-faq]')!, {
+              attributes: true,
+              attributeFilter: ['aria-expanded', 'data-ending-style'],
+              childList: true,
+              subtree: true,
+            });
+            // Close in the transitionrun task, before another frame can finish the fade.
+            trigger.click();
           };
           document.addEventListener('transitionrun', recordTransition, true);
+          trigger.click();
         });
-
-        trigger.click();
-        const panel = await openingTransition;
-        const openingTransitionIsRunning = panel
-          .getAnimations()
-          .some(
-            (animation) =>
-              animation instanceof CSSTransition &&
-              animation.transitionProperty === 'opacity' &&
-              animation.playState === 'running'
-          );
-        const opened = trigger.getAttribute('aria-expanded') === 'true';
-        const panelId = panel.id;
-
-        await new Promise<void>((resolve) => {
-          requestAnimationFrame(() => {
-            trigger.click();
-            resolve();
-          });
-        });
-
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-
-        const remainingPanel = document.getElementById(panelId);
-        const runningAfterClose =
-          remainingPanel?.getAnimations().some((animation) => animation.playState === 'running') ??
-          false;
-
-        return {
-          opened,
-          openingTransitionIsRunning,
-          closed: trigger.getAttribute('aria-expanded') === 'false',
-          panelRemoved: remainingPanel === null,
-          runningAfterClose,
-        };
       }, route.questions[0]);
 
       expect(result.opened).toBe(true);

@@ -1,8 +1,10 @@
-import { render, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { FAQ } from '@/components/focus/faq';
+
+import { render } from './render-with-cleanup';
 
 const faqCopy = {
   es: {
@@ -54,6 +56,12 @@ describe('FAQ', () => {
 
     expect(headings.map((heading) => heading.textContent)).toEqual(faqCopy[locale].questions);
     expect(headings).toHaveLength(5);
+  });
+
+  it('unmounts the previous FAQ before the next test', () => {
+    expect(
+      screen.queryByRole('button', { name: /El anillo se ve feo|The ring looks ugly/ })
+    ).toBeNull();
   });
 
   it.each(['es', 'en'] as const)(
