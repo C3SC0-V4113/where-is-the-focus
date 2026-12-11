@@ -27,7 +27,7 @@ const items = {
     { name: 'Headlamp', description: '400 lumens, USB-C charging' },
     { name: 'Technical socks', description: 'Reinforced heel and toe' },
     { name: 'Sleeping bag −5 °C', description: 'Synthetic fill, 1.2 kg' },
-    { name: 'Folding poles', description: 'Aluminium, three sections' },
+    { name: 'Folding trekking poles', description: 'Aluminum, three sections' },
     { name: 'Rain cover', description: 'For 20 to 35 L backpacks' },
   ],
 } satisfies Record<Locale, readonly ShopItem[]>;

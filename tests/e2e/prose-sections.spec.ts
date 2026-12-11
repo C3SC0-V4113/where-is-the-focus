@@ -106,9 +106,9 @@ const phase12 = [
     },
     movement: {
       number: '07 · A dónde va el foco',
-      title: 'Cuando la pantalla cambia, el foco se decide',
+      title: 'Cuando cambia la pantalla, decide tú a dónde va el foco',
       paragraphs: [
-        'Al abrir un modal, cambiar de vista o borrar un elemento, lo que tenía el foco puede desaparecer. Si nadie decide a dónde va, el navegador lo deja al inicio de la página. Mover el foco es obligatorio (2.4.3); que se vea o no lo decide `:focus-visible`.',
+        'Al abrir un modal, cambiar de vista o eliminar un elemento, lo que tenía el foco puede desaparecer. Si nadie decide a dónde va, el navegador lo deja al inicio de la página. Mover el foco es obligatorio (2.4.3); que se vea o no lo decide `:focus-visible`.',
         'En pestañas, menús y barras de herramientas, [[Tab]] entra y sale del componente, y las flechas recorren las opciones. Solo una opción tiene `tabindex="0"` a la vez; las demás tienen `-1`.',
       ],
       pull: 'Al cerrar un modal, el foco vuelve al botón que lo abrió. Con el ratón no se ve el anillo; con [[Esc]], sí.',
@@ -142,7 +142,7 @@ const phase12 = [
       number: '06 · Nothing should cover it',
       title: 'Visible also means in view',
       paragraphs: [
-        'When you press [[Tab]], the browser only scrolls if the next element is out of view. A sticky header or a cookie banner are inside the view, so the element can end up underneath without the browser noticing. `scroll-padding` tells it how much space is taken.',
+        'When you press [[Tab]], the browser only scrolls if the next element is out of view. A sticky header or a cookie banner is inside the view, so the element can end up underneath without the browser noticing. `scroll-padding` tells it how much space is occupied.',
         'The second case is Windows high contrast mode: it removes shadows and backgrounds, and focus made only with `box-shadow` disappears. A transparent outline saves it, because the system paints it with its own color.',
       ],
       more: {
@@ -166,7 +166,7 @@ const phase12 = [
     },
     movement: {
       number: '07 · Where focus goes',
-      title: 'When the screen changes, focus is decided',
+      title: 'When the screen changes, decide where focus goes',
       paragraphs: [
         'When a modal opens, the view changes or an item is deleted, whatever had focus may disappear. If nobody decides where it goes, the browser leaves it at the top of the page. Moving focus is required (2.4.3); whether it’s visible is decided by `:focus-visible`.',
         'In tabs, menus and toolbars, [[Tab]] enters and leaves the component, and the arrow keys move between options. Only one option has `tabindex="0"` at a time; the rest have `-1`.',
@@ -192,7 +192,7 @@ const phase12 = [
       },
     },
     objections: {
-      number: '08 · Frequent questions',
+      number: '08 · Frequently asked questions',
       title: 'What teams usually ask',
     },
   },

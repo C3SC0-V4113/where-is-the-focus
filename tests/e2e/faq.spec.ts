@@ -12,7 +12,7 @@ const routes = [
       '«Usamos una librería de componentes»',
     ],
     firstAnswer:
-      'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas del punto 05 ofrecen alternativas sin anillo.',
+      'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas de la sección 05 ofrecen alternativas sin anillo.',
   },
   {
     path: '/en/',
@@ -24,7 +24,7 @@ const routes = [
       '“We use a component library”',
     ],
     firstAnswer:
-      'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in just like hover. If that still doesn’t convince, the pieces in section 05 offer alternatives without a ring.',
+      'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in the way hover does. If you’re still not convinced, the pieces in section 05 offer alternatives without a ring.',
   },
 ] as const;
 

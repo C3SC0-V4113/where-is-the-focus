@@ -14,7 +14,7 @@ const faqCopy = {
       '«Usamos una librería de componentes»',
     ],
     answers: [
-      'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas del punto 05 ofrecen alternativas sin anillo.',
+      'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas de la sección 05 ofrecen alternativas sin anillo.',
       'El foco tiene que volver al botón; si no, quien usa teclado acaba al principio de la página. Con :focus-visible ese regreso no se ve tras un clic y sí tras Esc. Lo puedes comprobar en el laboratorio 5.',
       'El teclado lo usan personas con movilidad reducida, usuarios de lectores de pantalla, de conmutadores y de control por voz, y también muchas personas que rellenan formularios rápido. Además, 2.4.7 es nivel AA, el que suelen exigir las leyes de accesibilidad.',
       'Solo si el cambio llega a 3:1 frente al estado anterior y no depende únicamente del tono. Un 10 % de tinte o una sombra suave no llegan. Súmale una forma: línea, grosor, marco o icono.',
@@ -30,10 +30,10 @@ const faqCopy = {
       '“We use a component library”',
     ],
     answers: [
-      'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in just like hover. If that still doesn’t convince, the pieces in section 05 offer alternatives without a ring.',
+      'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in the way hover does. If you’re still not convinced, the pieces in section 05 offer alternatives without a ring.',
       'Focus has to return to the button; otherwise keyboard users end up at the top of the page. With :focus-visible that return isn’t visible after a click and is visible after Esc. You can check it in lab 5.',
-      'The keyboard is used by people with reduced mobility, by screen reader, switch and voice control users, and also by many people who fill in forms quickly. Also, 2.4.7 is level AA, the one accessibility laws usually require.',
-      'Only if the change reaches 3:1 against the previous state and doesn’t rely on hue alone. A 10 % tint or a soft shadow won’t get there. Add a shape: a line, thickness, a frame or an icon.',
+      'The keyboard is used by people with reduced mobility, by screen reader, switch and voice control users, and also by many people who fill in forms quickly. And 2.4.7 is level AA, the level accessibility laws usually require.',
+      'Only if the change reaches 3:1 against the previous state and doesn’t rely on hue alone. A 10% tint or a soft shadow won’t get there. Add a shape: a line, thickness, a frame or an icon.',
       'Check which selector it uses. Many apply focus with :focus or with their own class, like .Mui-focusVisible. Adjust their theme tokens instead of overriding them with global CSS. In Tailwind, replace focus: with focus-visible:.',
     ],
   },

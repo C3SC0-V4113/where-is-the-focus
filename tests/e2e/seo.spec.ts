@@ -21,7 +21,7 @@ const pages = [
     canonical: `${origin}/en/`,
     title: 'Where is the focus',
     description:
-      'Keyboard users have no pointer. What tells them where they are is the focus indicator, so it deserves the same care as any other component state.',
+      'People who use a keyboard have no pointer. The focus indicator is what shows them where they are, so it deserves the same care as any other component state.',
     ogLocale: 'en_US',
     alternateLocale: 'es_ES',
     ogImage: `${origin}/og/og-en.png`,

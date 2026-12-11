@@ -33,7 +33,7 @@ const locales = [
     route: '/en/',
     title: 'Focus is design too',
     eyebrow: 'Visible focus · WCAG 2.2 · CSS and Tailwind',
-    hint: 'This page can be navigated with Tab. Try it.',
+    hint: 'You can move through this page with Tab. Try it.',
     meta: '8 arguments · 6 labs · examples in CSS and Tailwind v4',
     indexName: 'Contents',
     hrefs: [
@@ -49,12 +49,12 @@ const locales = [
     entries: [
       'The premise',
       'What the rules ask for',
-      'Keyboard yes, click no',
+      'Keyboard, not click',
       'Designing the indicator',
       'Beyond the ring',
       'Nothing should cover it',
       'Where focus goes',
-      'Frequent questions',
+      'Frequently asked questions',
     ],
   },
 ] as const;
