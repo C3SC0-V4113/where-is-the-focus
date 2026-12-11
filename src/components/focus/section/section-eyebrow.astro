@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'span'>;
+const { class: className, ...props } = Astro.props;
+---
+
+<span
+  data-slot="section-eyebrow"
+  class:list={['font-mono text-xs font-medium tracking-wider text-muted-foreground', className]}
+  {...props}
+>
+  <slot />
+</span>

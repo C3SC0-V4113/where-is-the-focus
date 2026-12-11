@@ -29,7 +29,7 @@ const routes = [
 ] as const;
 
 const accordionPanelSelector = '[data-slot="accordion-content"]';
-const faqIslandSelector = '#objeciones astro-island:not([ssr]):has([data-faq])';
+const faqIslandSelector = '#questions astro-island:not([ssr]):has([data-faq])';
 
 function getTriggers(page: Page, questions: readonly string[]) {
   return questions.map((question) => page.getByRole('button', { name: question }));
@@ -37,7 +37,7 @@ function getTriggers(page: Page, questions: readonly string[]) {
 
 async function loadFaq(page: Page, path: string) {
   await page.goto(path);
-  const section = page.locator('#objeciones');
+  const section = page.locator('#questions');
   await section.scrollIntoViewIfNeeded();
   await expect(page.locator(faqIslandSelector)).toHaveCount(1);
   return section;
@@ -87,7 +87,7 @@ for (const route of routes) {
 
       const previousFocusable = await page.evaluate(() => {
         const firstTrigger = document.querySelector<HTMLElement>(
-          '#objeciones button[aria-expanded]'
+          '#questions button[aria-expanded]'
         );
         if (!firstTrigger) return null;
 
@@ -165,7 +165,7 @@ for (const route of routes) {
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
         .toBeLessThanOrEqual(375);
 
-      const computed = await page.locator('#objeciones [data-faq]').evaluate((root) => {
+      const computed = await page.locator('#questions [data-faq]').evaluate((root) => {
         const items = Array.from(
           root.querySelectorAll<HTMLElement>('[data-slot="accordion-item"]')
         );
@@ -255,7 +255,7 @@ for (const route of routes) {
 
       await trigger.click();
 
-      const root = page.locator('#objeciones [data-faq]');
+      const root = page.locator('#questions [data-faq]');
       const panel = page.locator(accordionPanelSelector).first();
       await expect(root).toHaveAttribute('data-activation', 'pointer');
       await expect(panel).toBeVisible();
@@ -311,7 +311,7 @@ for (const route of routes) {
       await trigger.focus();
       await page.keyboard.press('Enter');
 
-      await expect(page.locator('#objeciones [data-faq]')).toHaveAttribute(
+      await expect(page.locator('#questions [data-faq]')).toHaveAttribute(
         'data-activation',
         'keyboard'
       );
@@ -331,9 +331,7 @@ for (const route of routes) {
       await loadFaq(page, route.path);
       const result = await page.evaluate(async (question) => {
         const trigger = Array.from(
-          document.querySelectorAll<HTMLButtonElement>(
-            '#objeciones [data-slot="accordion-trigger"]'
-          )
+          document.querySelectorAll<HTMLButtonElement>('#questions [data-slot="accordion-trigger"]')
         ).find((button) => button.textContent?.trim() === question);
         if (!trigger) throw new Error('The FAQ trigger was not found.');
 
@@ -393,7 +391,7 @@ for (const route of routes) {
       expect(result.openingTransitionIsRunning).toBe(true);
       expect(result.closed).toBe(true);
       expect(result.panelRemoved || !result.runningAfterClose).toBe(true);
-      await expect(page.locator('#objeciones [data-slot="accordion-content"]')).toHaveCount(0);
+      await expect(page.locator('#questions [data-slot="accordion-content"]')).toHaveCount(0);
     });
 
     test('has instant Panel and visible chevron motion when reduced motion is requested', async ({

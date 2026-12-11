@@ -19,7 +19,7 @@ async function loadLab(page: Page, locale: (typeof locales)[number], simulated: 
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto(locale.route);
   expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
-  const lab = page.locator('#lab-hc');
+  const lab = page.locator('#lab-forced-colors');
   await lab.scrollIntoViewIfNeeded();
   await expect(lab).toBeVisible();
   await expect(lab.locator('astro-island[component-export="LabForcedColors"][ssr]')).toHaveCount(0);

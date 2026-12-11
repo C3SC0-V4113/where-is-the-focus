@@ -84,7 +84,7 @@ type Locale = (typeof locales)[number];
 
 async function openLab(page: Page, locale: Locale) {
   await page.goto(locale.route);
-  const lab = page.locator('#lab-check');
+  const lab = page.locator('#lab-checklist');
   const island = lab.locator('astro-island');
   return { lab, island };
 }
@@ -93,7 +93,7 @@ async function loadLab(page: Page, locale: Locale) {
   const { lab, island } = await openLab(page, locale);
   await lab.scrollIntoViewIfNeeded();
   await expect(lab).toBeVisible();
-  await expect(lab.locator('.lab-title')).toHaveText(locale.title);
+  await expect(lab.locator('[data-slot=lab-title]')).toHaveText(locale.title);
   await expect(island).not.toHaveAttribute('ssr');
 
   const checkboxes = lab.getByRole('checkbox');
@@ -123,7 +123,7 @@ for (const locale of locales) {
     test('Tab reaches every checkbox and Space toggles it', async ({ page }) => {
       const { checkboxes } = await loadLab(page, locale);
 
-      await page.locator('#objeciones [data-slot="accordion-trigger"]').last().focus();
+      await page.locator('#questions [data-slot="accordion-trigger"]').last().focus();
       await page.keyboard.press('Tab');
       for (const [index, { name }] of locale.items.entries()) {
         const checkbox = checkboxes.nth(index);
@@ -203,7 +203,7 @@ for (const locale of locales) {
       await checkboxes.nth(0).check();
 
       const results = await new AxeBuilder({ page })
-        .include('#lab-check')
+        .include('#lab-checklist')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
 

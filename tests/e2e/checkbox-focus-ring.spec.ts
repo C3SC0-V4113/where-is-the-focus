@@ -9,7 +9,7 @@ async function loadCheckbox(page: Page, theme: 'light' | 'dark' = 'light') {
     theme
   );
   await page.goto('/');
-  const lab = page.locator('#lab-check');
+  const lab = page.locator('#lab-checklist');
   await lab.scrollIntoViewIfNeeded();
   await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
   const control = lab.getByRole('checkbox', { name: firstItem, exact: true });
@@ -156,7 +156,7 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 test('checklist checkbox does not show the keyboard focus ring on click', async ({ page }) => {
-  const lab = page.locator('#lab-check');
+  const lab = page.locator('#lab-checklist');
   const control = await loadCheckbox(page);
   await control.click();
   await expect(control).toHaveAttribute('aria-checked', 'true');

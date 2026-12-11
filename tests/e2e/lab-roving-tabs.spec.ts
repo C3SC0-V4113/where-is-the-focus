@@ -241,7 +241,7 @@ for (const locale of locales) {
     const lab = await loadLab(page, locale);
     const manual = lab.getByRole('tablist', { name: locale.tablist });
     const manualTabs = getTabs(manual, locale.tabs);
-    const beforeLab = page.locator('#movimiento .more a').last();
+    const beforeLab = page.locator('#focus-move [data-slot=section-more] a').last();
     await beforeLab.focus();
     await page.keyboard.press('Tab');
     await expect(manualTabs[0]!).toBeFocused();
@@ -271,7 +271,7 @@ for (const locale of locales) {
       const lab = await loadLab(page, locale);
       const manual = lab.getByRole('tablist', { name: locale.tablist });
       const manualTabs = getTabs(manual, locale.tabs);
-      await page.locator('#movimiento .more a').last().focus();
+      await page.locator('#focus-move [data-slot=section-more] a').last().focus();
       await page.keyboard.press('Tab');
       await expect(manualTabs[0]!).toBeFocused();
       await expectGlobalFocusRing(manualTabs[0]!);
@@ -285,7 +285,7 @@ for (const locale of locales) {
     const lab = await loadLab(page, locale);
     const manual = lab.getByRole('tablist', { name: locale.tablist });
     const manualTab = getTabs(manual, locale.tabs)[0]!;
-    await page.locator('#movimiento .more a').last().focus();
+    await page.locator('#focus-move [data-slot=section-more] a').last().focus();
     await page.keyboard.press('Tab');
     await expect(manualTab).toBeFocused();
     const manualPanel = lab.locator(`#${await manualTab.getAttribute('aria-controls')}`);
@@ -299,7 +299,7 @@ for (const locale of locales) {
     const lab = await loadLab(page, locale);
     const manual = lab.getByRole('tablist', { name: locale.tablist });
     const manualTab = getTabs(manual, locale.tabs)[0]!;
-    await page.locator('#movimiento .more a').last().focus();
+    await page.locator('#focus-move [data-slot=section-more] a').last().focus();
     await page.keyboard.press('Tab');
     await expect(manualTab).toBeFocused();
     await expectForcedColorsFocus(manualTab);

@@ -1,10 +1,19 @@
 ---
+import { LabBody, LabHeader, LabTask, LabTitle, Lab } from './lab';
+import { LabDialog } from './labs/lab-dialog';
+import { RovingTabsManual } from './labs/roving-tabs-manual';
+import {
+  SectionEyebrow,
+  SectionHeader,
+  SectionIntro,
+  SectionMore,
+  SectionTitle,
+  Section,
+} from './section';
 import { en, es, type Locale } from '../../i18n/messages';
 import { getSnippetCode, snippets } from '../../lib/focus/snippets';
 import { CodeExample } from '../common/code-example';
 import { RichText } from '../common/rich-text';
-import { LabDialog } from './labs/lab-dialog';
-import { RovingTabsManual } from './labs/roving-tabs-manual';
 
 interface Props {
   locale: Locale;
@@ -25,34 +34,30 @@ const hrefs = [
 ];
 ---
 
-<section class="arg grid gap-6" aria-labelledby="h-mov" id="movimiento">
-  <div class="head grid gap-3.5">
-    <span class="num font-mono text-xs font-medium tracking-wider text-muted-foreground">
-      {text.number}
-    </span>
-    <h2 class="m-0 font-display text-section font-stretch-66% text-balance uppercase" id="h-mov">
-      {text.title}
-    </h2>
-  </div>
-  <div class="intro grid max-w-prose gap-4 font-serif text-lg leading-relaxed">
+<Section aria-labelledby="h-focus-move" id="focus-move">
+  <SectionHeader>
+    <SectionEyebrow>{text.number}</SectionEyebrow>
+    <SectionTitle id="h-focus-move">{text.title}</SectionTitle>
+  </SectionHeader>
+  <SectionIntro>
     <p>
       <RichText text={text.paragraphs[0]} />
     </p>
-    <p class="pull my-1.5 font-display text-pull text-pretty font-stretch-75% normal-case">
+    <p
+      data-slot="pull-quote"
+      class="my-1.5 font-display text-pull text-pretty font-stretch-75% normal-case"
+    >
       <RichText text={text.pull} />
     </p>
-  </div>
-  <div id="lab-modal" class="lab overflow-hidden rounded-md border border-border bg-card">
-    <div class="lab-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3.5">
-      <span class="lab-title flex items-center gap-2.5 font-mono text-xs font-semibold tracking-wider uppercase">
-        <span aria-hidden="true" class="size-2.5 rounded-sm border-2 border-brand-text"></span>
-        {text.lab5.title}
-      </span>
-      <div class="lab-task text-sm leading-relaxed text-muted-foreground">
+  </SectionIntro>
+  <Lab id="lab-modal">
+    <LabHeader>
+      <LabTitle>{text.lab5.title}</LabTitle>
+      <LabTask>
         <RichText text={text.lab5.task} />
-      </div>
-    </div>
-    <div class="lab-body grid gap-4 p-4 sm:gap-5 sm:p-6">
+      </LabTask>
+    </LabHeader>
+    <LabBody>
       <LabDialog locale={locale} client:visible />
       <CodeExample
         client:visible
@@ -60,14 +65,14 @@ const hrefs = [
         tailwind={tailwind}
         labels={(locale === 'en' ? en : es).codeExample}
       />
-    </div>
-  </div>
-  <div class="intro grid max-w-prose gap-4 font-serif text-lg leading-relaxed">
+    </LabBody>
+  </Lab>
+  <SectionIntro>
     <p>
       <RichText text={text.paragraphs[1]} />
     </p>
-  </div>
-  <p class="more m-0 max-w-prose text-sm leading-normal text-muted-foreground">
+  </SectionIntro>
+  <SectionMore>
     {text.more.label}
     {text.more.links.map((link, index) => (
       <>
@@ -77,18 +82,15 @@ const hrefs = [
         </a>
       </>
     ))}
-  </p>
-  <div id="lab-tabs" class="lab overflow-hidden rounded-md border border-border bg-card">
-    <div class="lab-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3.5">
-      <span class="lab-title flex items-center gap-2.5 font-mono text-xs font-semibold tracking-wider uppercase">
-        <span aria-hidden="true" class="size-2.5 rounded-sm border-2 border-brand-text"></span>
-        {text.lab6.title}
-      </span>
-      <div class="lab-task text-sm leading-relaxed text-muted-foreground">
+  </SectionMore>
+  <Lab id="lab-tabs">
+    <LabHeader>
+      <LabTitle>{text.lab6.title}</LabTitle>
+      <LabTask>
         <RichText text={text.lab6.task} />
-      </div>
-    </div>
-    <div class="lab-body grid gap-4 p-4 sm:gap-5 sm:p-6">
+      </LabTask>
+    </LabHeader>
+    <LabBody>
       <RovingTabsManual locale={locale} client:visible />
       <CodeExample
         client:visible
@@ -96,6 +98,6 @@ const hrefs = [
         tailwind={rovingTailwind}
         labels={(locale === 'en' ? en : es).codeExample}
       />
-    </div>
-  </div>
-</section>
+    </LabBody>
+  </Lab>
+</Section>

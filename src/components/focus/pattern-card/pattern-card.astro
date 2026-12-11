@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'article'>;
+const { class: className, ...props } = Astro.props;
+---
+
+<article
+  data-slot="pattern-card"
+  class:list={['grid min-w-0 overflow-hidden rounded-sm border border-border bg-card', className]}
+  {...props}
+>
+  <slot />
+</article>

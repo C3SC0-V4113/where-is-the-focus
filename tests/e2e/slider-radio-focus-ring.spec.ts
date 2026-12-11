@@ -9,9 +9,9 @@ async function loadLab(
   await page.emulateMedia({ colorScheme: theme, forcedColors });
   await page.addInitScript((value: Theme) => localStorage.setItem('foco-theme', value), theme);
   await page.goto('/');
-  const lab = page.locator('#lab-anillo');
+  const lab = page.locator('#lab-ring');
   await lab.scrollIntoViewIfNeeded();
-  await expect(lab.locator('.lab-title')).toHaveText('Laboratorio 2');
+  await expect(lab.locator('[data-slot=lab-title]')).toHaveText('Laboratorio 2');
   await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
   return lab;
 }

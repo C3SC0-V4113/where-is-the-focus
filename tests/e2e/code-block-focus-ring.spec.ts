@@ -356,7 +356,7 @@ for (const locale of locales) {
         locale,
         false
       );
-      const ring = page.locator('#anillo');
+      const ring = page.locator('#ring');
       await verifyCodeBlockKeyboardFocus(
         page,
         browserName,
@@ -392,7 +392,7 @@ for (const locale of locales) {
         locale,
         true
       );
-      const ring = page.locator('#anillo');
+      const ring = page.locator('#ring');
       await verifyCodeBlockKeyboardFocus(
         page,
         browserName,

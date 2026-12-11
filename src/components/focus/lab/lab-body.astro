@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...props } = Astro.props;
+---
+
+<div data-slot="lab-body" class:list={['grid gap-4 p-4 sm:gap-5 sm:p-6', className]} {...props}>
+  <slot />
+</div>

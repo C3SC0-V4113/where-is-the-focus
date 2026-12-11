@@ -108,14 +108,14 @@ for (const theme of themes) {
     samples.lab1Focus = await appearance(focusButtons.nth(0));
     samples.lab1FocusVisible = await appearance(focusButtons.nth(1));
 
-    const ringLab = page.locator('#lab-anillo');
+    const ringLab = page.locator('#lab-ring');
     await ringLab.scrollIntoViewIfNeeded();
     await waitForLabHydration(ringLab, 'LabRing');
     const ringButton = ringLab.locator('[data-lab-ring-specimen]');
     await expect(ringButton).toBeVisible();
     samples.lab2 = await appearance(ringButton);
 
-    const forcedColorsLab = page.locator('#tapado #lab-hc');
+    const forcedColorsLab = page.locator('#obscured #lab-forced-colors');
     await forcedColorsLab.scrollIntoViewIfNeeded();
     await waitForLabHydration(forcedColorsLab, 'LabForcedColors');
     samples.lab4ShadowOnly = await appearance(
@@ -131,7 +131,7 @@ for (const theme of themes) {
       forcedColorsLab.getByRole('button', { name: 'Solo cambio de fondo', exact: true })
     );
 
-    const dialogLab = page.locator('#movimiento #lab-modal');
+    const dialogLab = page.locator('#focus-move #lab-modal');
     await dialogLab.scrollIntoViewIfNeeded();
     await waitForLabHydration(dialogLab, 'LabDialog');
     const dialogButtons = dialogLab.getByRole('button', { name: /Eliminar proyecto/ });
@@ -139,7 +139,9 @@ for (const theme of themes) {
     samples.lab5Focus = await appearance(dialogButtons.nth(0));
     samples.lab5FocusVisible = await appearance(dialogButtons.nth(1));
 
-    const galleryButton = page.locator('#sin-anillo .gallery-invert');
+    const galleryButton = page
+      .locator('#beyond-ring')
+      .getByRole('button', { name: 'Descargar informe', exact: true });
     await galleryButton.scrollIntoViewIfNeeded();
     await expect(galleryButton).toBeVisible();
     samples.gallery = await appearance(galleryButton);

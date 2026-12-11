@@ -146,7 +146,14 @@ const chipExpectationsByRoute = new Map(
     ),
   ])
 );
-const demoSelectors = ['input', 'button', 'nav a', '.hl', '.vis strong', '.thumb'] as const;
+const demoLocators = [
+  (card: Locator) => card.getByRole('textbox'),
+  (card: Locator) => card.locator('[data-slot=pattern-demo]').getByRole('button'),
+  (card: Locator) => card.getByRole('navigation').getByRole('link'),
+  (card: Locator) => card.locator('[data-slot=pattern-demo]').getByRole('link'),
+  (card: Locator) => card.locator('[data-slot=pattern-demo]').getByRole('link').locator('strong'),
+  (card: Locator) => card.locator('[data-slot=pattern-demo]').getByRole('link'),
+] as const;
 
 async function colors(locator: Locator) {
   return locator.evaluate((node) => {
@@ -249,7 +256,7 @@ async function renderedOverlayContrasts(overlay: Locator, textInk: number[], foc
       const textColor = inks[0]!;
       const focusColor = inks[1]!;
       const svg = link.querySelector('svg') as SVGSVGElement;
-      const veil = link.querySelector('.veil') as HTMLElement;
+      const veil = link.querySelector('[data-slot=pattern-overlay-action]') as HTMLElement;
       const bounds = link.getBoundingClientRect();
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(bounds.width);
@@ -335,7 +342,7 @@ async function expectFieldFocus(page: Page, locator: Locator) {
   await waitForMotion(locator);
   const [labelColor, transform, scale] = await locator.evaluate((node) => {
     const label = node.querySelector('label')!;
-    const bar = node.querySelector('.bar')!;
+    const bar = node.querySelector('[data-slot=pattern-field-bar]')!;
     const css = getComputedStyle(bar);
     return [getComputedStyle(label).color, css.transform, css.scale];
   });
@@ -400,7 +407,7 @@ async function expectViewfinderFocus(page: Page, locator: Locator) {
 
 async function expectOverlayFocus(locator: Locator) {
   await expectTransparentOutline(locator);
-  const styles = await locator.locator('.veil').evaluate((node) => {
+  const styles = await locator.locator('[data-slot=pattern-overlay-action]').evaluate((node) => {
     const css = getComputedStyle(node);
     return [css.opacity, css.boxShadow];
   });
@@ -433,24 +440,40 @@ async function expectHoverState(page: Page, buttonName: string) {
         .locator('html')
         .evaluate((node) => getComputedStyle(node).getPropertyValue('--foreground').trim());
       expect(hoverBackground).not.toBe(foreground);
-      const nav = page.locator('#sin-anillo .gallery-nav a').first();
+      const nav = page.locator('#beyond-ring').getByRole('navigation').getByRole('link').first();
       await nav.hover();
       await expect
         .poll(() => nav.evaluate((node) => getComputedStyle(node, '::after').transform))
         .toBe('matrix(0.35, 0, 0, 1, 0, 0)');
-      const highlighter = page.locator('#sin-anillo .hl').first();
+      const highlighter = page
+        .locator('#beyond-ring')
+        .getByRole('article')
+        .nth(3)
+        .locator('[data-slot=pattern-demo]')
+        .getByRole('link')
+        .first();
       await highlighter.hover();
       await expect(highlighter).toHaveCSS('background-size', '0% 100%');
-      const viewfinder = page.locator('#sin-anillo .vis');
+      const viewfinder = page
+        .locator('#beyond-ring')
+        .getByRole('article')
+        .nth(4)
+        .locator('[data-slot=pattern-demo]')
+        .getByRole('link');
       await viewfinder.hover();
       expect(await viewfinder.evaluate((node) => node.matches(':focus-visible'))).toBe(false);
       await expect
         .poll(() => viewfinder.evaluate((node) => getComputedStyle(node, '::before').opacity))
         .toBe('0');
-      const overlay = page.locator('#sin-anillo .thumb');
+      const overlay = page
+        .locator('#beyond-ring')
+        .getByRole('article')
+        .nth(5)
+        .locator('[data-slot=pattern-demo]')
+        .getByRole('link');
       await overlay.hover();
       expect(await overlay.evaluate((node) => node.matches(':focus-visible'))).toBe(false);
-      const veil = overlay.locator('.veil');
+      const veil = overlay.locator('[data-slot=pattern-overlay-action]');
       await expect.poll(() => veil.evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
       expect(await veil.evaluate((node) => getComputedStyle(node).boxShadow)).toBe('none');
     },
@@ -460,17 +483,17 @@ async function expectHoverState(page: Page, buttonName: string) {
 
 test('navigation focus keeps the full underline while hovered', async ({ page }) => {
   await page.goto('/');
-  const cards = page.locator('#sin-anillo .gallery article');
-  const field = cards.nth(0).locator('.fld');
+  const cards = page.locator('#beyond-ring').getByRole('article');
+  const field = cards.nth(0).locator('[data-slot=pattern-field]');
   const input = field.getByRole('textbox', { name: 'Correo electrónico' });
-  const fieldChips = await cards.nth(0).locator('.chips a').all();
+  const fieldChips = await cards.nth(0).locator('[data-slot=pattern-criteria] a').all();
   const button = cards.nth(1).getByRole('button', { name: 'Descargar informe' });
   const fieldCodeTrigger = cards.nth(0).getByRole('button', { name: 'Ver código' });
   const buttonCodeTrigger = cards.nth(1).getByRole('button', { name: 'Ver código' });
-  const buttonChips = await cards.nth(1).locator('.chips a').all();
-  const navLink = page.locator('#sin-anillo .gallery-nav a').first();
+  const buttonChips = await cards.nth(1).locator('[data-slot=pattern-criteria] a').all();
+  const navLink = page.locator('#beyond-ring').getByRole('navigation').getByRole('link').first();
 
-  await page.locator('#sin-anillo .more a').last().focus();
+  await page.locator('#beyond-ring [data-slot=section-more] a').last().focus();
   for (const target of [
     input,
     ...fieldChips,
@@ -494,7 +517,7 @@ test('navigation focus keeps the full underline while hovered', async ({ page })
 for (const item of cases) {
   test(`${item.route} gallery renders exact copy, order and criteria`, async ({ page }) => {
     await page.goto(item.route);
-    const cards = page.locator('#sin-anillo .gallery article');
+    const cards = page.locator('#beyond-ring').getByRole('article');
     await expect(cards).toHaveCount(6);
     const titles = [
       item.field[2],
@@ -514,8 +537,8 @@ for (const item of cases) {
     ];
     for (const [index, card] of (await cards.all()).entries()) {
       await expect(card.locator('h3')).toHaveText(titles[index]!);
-      await expect(card.locator('.pat-info > p')).toHaveText(descriptions[index]!);
-      const chips = card.locator('.chips a');
+      await expect(card.locator('[data-slot=pattern-info] > p')).toHaveText(descriptions[index]!);
+      const chips = card.locator('[data-slot=pattern-criteria] a');
       await expect(chips).toHaveCount(item.chips[index]!.length);
       const expectedChips = chipExpectationsByRoute.get(item.route)![index]!;
       for (const [position, expectedChip] of expectedChips.entries()) {
@@ -530,13 +553,16 @@ for (const item of cases) {
         await expect(chip.locator('[data-slot="badge"]')).toContainText(expectedChip.marker);
       }
     }
-    const field = cards.nth(0).locator('.fld');
+    const field = cards.nth(0).locator('[data-slot=pattern-field]');
     const input = field.getByRole('textbox', { name: item.field[0] });
     await expect(input).toHaveAttribute('type', 'email');
     await expect(input).toHaveAttribute('placeholder', item.field[1]);
     await expect(input).toHaveAttribute('id', 'g-mail');
     await expect(field.locator('label')).toHaveAttribute('for', 'g-mail');
-    await expect(field.locator('.bar')).toHaveAttribute('aria-hidden', 'true');
+    await expect(field.locator('[data-slot=pattern-field-bar]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
     await expect(cards.nth(1).getByRole('button', { name: item.button[0] })).toHaveAttribute(
       'type',
       'button'
@@ -544,35 +570,40 @@ for (const item of cases) {
     const nav = cards.nth(2).getByRole('navigation', { name: item.navName });
     await expect(nav.getByRole('link')).toHaveText(item.navLinks);
     for (const link of await nav.getByRole('link').all())
-      await expect(link).toHaveAttribute('href', '#sin-anillo');
-    const text = cards.nth(3).locator('.hl-p');
+      await expect(link).toHaveAttribute('href', '#beyond-ring');
+    const text = cards.nth(3).locator('[data-slot=pattern-highlight]');
     await expect(text).toHaveText(item.highlight.slice(0, 5).join(''));
     await expect(text.getByRole('link')).toHaveText([item.highlight[1], item.highlight[3]]);
     for (const link of await text.getByRole('link').all())
-      await expect(link).toHaveAttribute('href', '#sin-anillo');
-    const viewfinderLink = cards.nth(4).locator('.vis');
-    await expect(viewfinderLink).toHaveAttribute('href', '#sin-anillo');
+      await expect(link).toHaveAttribute('href', '#beyond-ring');
+    const viewfinderLink = cards.nth(4).locator('[data-slot=pattern-demo]').getByRole('link');
+    await expect(viewfinderLink).toHaveAttribute('href', '#beyond-ring');
     await expect(viewfinderLink).toHaveAccessibleName(
       `${item.viewfinder[0]} ${item.viewfinder[1]}`
     );
     await expect(viewfinderLink.locator('strong')).toHaveText(item.viewfinder[0]);
     await expect(viewfinderLink.locator('span')).toHaveText(item.viewfinder[1]);
-    const overlayLink = cards.nth(5).locator('.thumb');
-    await expect(overlayLink).toHaveAttribute('href', '#sin-anillo');
+    const overlayLink = cards.nth(5).locator('[data-slot=pattern-demo]').getByRole('link');
+    await expect(overlayLink).toHaveAttribute('href', '#beyond-ring');
     await expect(overlayLink).toHaveAttribute('aria-label', item.overlay[0]);
     await expect(overlayLink).toHaveAccessibleName(item.overlay[0]);
     const artwork = overlayLink.locator('svg');
     await expect(artwork).toHaveCount(1);
     await expect(artwork).toBeVisible();
     await expect(artwork).toHaveAttribute('aria-hidden', 'true');
-    await expect(overlayLink.locator('.veil')).toHaveText(item.overlay[1]);
-    await expect(overlayLink.locator('.veil')).toHaveAttribute('aria-hidden', 'true');
+    await expect(overlayLink.locator('[data-slot=pattern-overlay-action]')).toHaveText(
+      item.overlay[1]
+    );
+    await expect(overlayLink.locator('[data-slot=pattern-overlay-action]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
     await expect(cards.locator('details')).toHaveCount(0);
   });
 
   test(`${item.route} keyboard walks demos and chips in order`, async ({ page }) => {
     await page.goto(item.route);
-    const cards = page.locator('#sin-anillo .gallery article');
+    const cards = page.locator('#beyond-ring').getByRole('article');
     const checkField = (locator: Locator) => expectFieldFocus(page, locator.locator('..'));
     const checkButton = (locator: Locator) => expectButtonFocus(page, locator);
     const checkCodeTrigger = (locator: Locator) => expect(locator).toBeFocused();
@@ -585,7 +616,7 @@ for (const item of cases) {
         locator: cards.nth(0).getByRole('textbox', { name: item.field[0] }),
         check: checkField,
       },
-      ...(await cards.nth(0).locator('.chips a').all()).map((locator) => ({
+      ...(await cards.nth(0).locator('[data-slot=pattern-criteria] a').all()).map((locator) => ({
         locator,
         check: expectChipFocus,
       })),
@@ -594,7 +625,7 @@ for (const item of cases) {
         check: checkCodeTrigger,
       },
       { locator: cards.nth(1).getByRole('button', { name: item.button[0] }), check: checkButton },
-      ...(await cards.nth(1).locator('.chips a').all()).map((locator) => ({
+      ...(await cards.nth(1).locator('[data-slot=pattern-criteria] a').all()).map((locator) => ({
         locator,
         check: expectChipFocus,
       })),
@@ -606,7 +637,7 @@ for (const item of cases) {
         locator,
         check: checkNav,
       })),
-      ...(await cards.nth(2).locator('.chips a').all()).map((locator) => ({
+      ...(await cards.nth(2).locator('[data-slot=pattern-criteria] a').all()).map((locator) => ({
         locator,
         check: expectChipFocus,
       })),
@@ -614,11 +645,13 @@ for (const item of cases) {
         locator: cards.nth(2).getByRole('button', { name: item.codeLabel }),
         check: checkCodeTrigger,
       },
-      ...(await cards.nth(3).locator('.hl').all()).map((locator) => ({
-        locator,
-        check: checkHighlighter,
-      })),
-      ...(await cards.nth(3).locator('.chips a').all()).map((locator) => ({
+      ...(await cards.nth(3).locator('[data-slot=pattern-demo]').getByRole('link').all()).map(
+        (locator) => ({
+          locator,
+          check: checkHighlighter,
+        })
+      ),
+      ...(await cards.nth(3).locator('[data-slot=pattern-criteria] a').all()).map((locator) => ({
         locator,
         check: expectChipFocus,
       })),
@@ -626,8 +659,11 @@ for (const item of cases) {
         locator: cards.nth(3).getByRole('button', { name: item.codeLabel }),
         check: checkCodeTrigger,
       },
-      { locator: cards.nth(4).locator('.vis'), check: checkViewfinder },
-      ...(await cards.nth(4).locator('.chips a').all()).map((locator) => ({
+      {
+        locator: cards.nth(4).locator('[data-slot=pattern-demo]').getByRole('link'),
+        check: checkViewfinder,
+      },
+      ...(await cards.nth(4).locator('[data-slot=pattern-criteria] a').all()).map((locator) => ({
         locator,
         check: expectChipFocus,
       })),
@@ -635,8 +671,11 @@ for (const item of cases) {
         locator: cards.nth(4).getByRole('button', { name: item.codeLabel }),
         check: checkCodeTrigger,
       },
-      { locator: cards.nth(5).locator('.thumb'), check: checkOverlay },
-      ...(await cards.nth(5).locator('.chips a').all()).map((locator) => ({
+      {
+        locator: cards.nth(5).locator('[data-slot=pattern-demo]').getByRole('link'),
+        check: checkOverlay,
+      },
+      ...(await cards.nth(5).locator('[data-slot=pattern-criteria] a').all()).map((locator) => ({
         locator,
         check: expectChipFocus,
       })),
@@ -645,7 +684,7 @@ for (const item of cases) {
         check: checkCodeTrigger,
       },
     ];
-    await page.locator('#sin-anillo .more a').last().focus();
+    await page.locator('#beyond-ring [data-slot=section-more] a').last().focus();
     for (const { locator, check } of sequence) {
       await page.keyboard.press('Tab');
       await expect(locator).toBeFocused();
@@ -657,7 +696,7 @@ for (const item of cases) {
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto(item.route);
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
-    const predecessor = page.locator('#sin-anillo .more a').last();
+    const predecessor = page.locator('#beyond-ring [data-slot=section-more] a').last();
     await predecessor.focus();
     const input = page.locator('#g-mail');
     await page.keyboard.press('Tab');
@@ -673,11 +712,15 @@ for (const item of cases) {
 
   test(`${item.route} field shows only the underline on keyboard focus`, async ({ page }) => {
     await page.goto(item.route);
-    await page.locator('#sin-anillo .more a').last().focus();
-    const field = page.locator('#sin-anillo .gallery article').first().locator('.fld');
+    await page.locator('#beyond-ring [data-slot=section-more] a').last().focus();
+    const field = page
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .first()
+      .locator('[data-slot=pattern-field]');
     const input = field.locator('input');
     const label = field.locator('label');
-    const bar = field.locator('.bar');
+    const bar = field.locator('[data-slot=pattern-field-bar]');
     await expect(label).toHaveAttribute('data-slot', 'label');
     expect(await label.evaluate((node) => node.tagName)).toBe('LABEL');
     await expect(label).toHaveAttribute('for', 'g-mail');
@@ -718,7 +761,7 @@ for (const item of cases) {
       expect(await page.locator('html').evaluate((node) => node.classList.contains('dark'))).toBe(
         theme === 'dark'
       );
-      const cards = page.locator('#sin-anillo .gallery article');
+      const cards = page.locator('#beyond-ring').getByRole('article');
       const surfaces = await page.evaluate(() => {
         const css = getComputedStyle(document.documentElement);
         return [
@@ -730,13 +773,12 @@ for (const item of cases) {
       });
       for (let index = 0; index < 4; index += 1) {
         const card = cards.nth(index);
-        const demoInk = await card
-          .locator(demoSelectors[index]!)
+        const demoInk = await demoLocators[index]!(card)
           .first()
           .evaluate((node) => getComputedStyle(node).color);
         expect(await contrast(page, demoInk, surfaces[0]!)).toBeGreaterThanOrEqual(4.5);
         const [heading] = await colors(card.locator('h3'));
-        const [description] = await colors(card.locator('.pat-info > p'));
+        const [description] = await colors(card.locator('[data-slot=pattern-info] > p'));
         const [surface] = await card.evaluate((node) => [getComputedStyle(node).backgroundColor]);
         expect(await contrast(page, heading, surface)).toBeGreaterThanOrEqual(4.5);
         expect(await contrast(page, description, surface)).toBeGreaterThanOrEqual(4.5);
@@ -744,27 +786,31 @@ for (const item of cases) {
       for (let index = 4; index < 6; index += 1) {
         const card = cards.nth(index);
         const [heading] = await colors(card.locator('h3'));
-        const [description] = await colors(card.locator('.pat-info > p'));
+        const [description] = await colors(card.locator('[data-slot=pattern-info] > p'));
         const [surface] = await card.evaluate((node) => [getComputedStyle(node).backgroundColor]);
         expect(await contrast(page, heading, surface)).toBeGreaterThanOrEqual(4.5);
         expect(await contrast(page, description, surface)).toBeGreaterThanOrEqual(4.5);
       }
       expect(await contrast(page, surfaces[3]!, surfaces[0]!)).toBeGreaterThanOrEqual(4.5);
-      const badge = await colors(cards.nth(0).locator('.chips [data-slot="badge"]').first());
+      const badge = await colors(
+        cards.nth(0).locator('[data-slot=pattern-criteria] [data-slot="badge"]').first()
+      );
       expect(await contrast(page, ...badge)).toBeGreaterThanOrEqual(4.5);
       for (const card of await cards.all()) {
-        for (const chip of await card.locator('.chips [data-slot="badge"]').all()) {
+        for (const chip of await card
+          .locator('[data-slot=pattern-criteria] [data-slot="badge"]')
+          .all()) {
           const pair = await colors(chip);
           expect(await contrast(page, ...pair)).toBeGreaterThanOrEqual(4.5);
         }
       }
       const fieldCard = cards.nth(0);
-      const field = fieldCard.locator('.fld');
+      const field = fieldCard.locator('[data-slot=pattern-field]');
       const fieldInput = field.getByRole('textbox', { name: item.field[0] });
       const fieldPalette = await field.evaluate((node) => {
         const input = node.querySelector('input')!;
         const label = node.querySelector('label')!;
-        const demo = node.closest('.pat-demo')!;
+        const demo = node.closest('[data-slot=pattern-demo]')!;
         return [
           getComputedStyle(label).color,
           getComputedStyle(input).color,
@@ -780,7 +826,7 @@ for (const item of cases) {
       const button = cards.nth(1).getByRole('button', { name: item.button[0] });
       const fieldCodeTrigger = cards.nth(0).getByRole('button', { name: item.codeLabel });
       const buttonCodeTrigger = cards.nth(1).getByRole('button', { name: item.codeLabel });
-      await page.locator('#sin-anillo .more a').last().focus();
+      await page.locator('#beyond-ring [data-slot=section-more] a').last().focus();
       await page.keyboard.press('Tab');
       await expect(fieldInput).toBeFocused();
       await expectFieldFocus(page, field);
@@ -789,10 +835,10 @@ for (const item of cases) {
         .evaluate((node) => getComputedStyle(node).color);
       expect(await contrast(page, focusedLabel, fieldPalette[4]!)).toBeGreaterThanOrEqual(4.5);
       const barColor = await field
-        .locator('.bar')
+        .locator('[data-slot=pattern-field-bar]')
         .evaluate((node) => getComputedStyle(node).backgroundColor);
       expect(await contrast(page, barColor, fieldPalette[4]!)).toBeGreaterThanOrEqual(3);
-      for (const chip of await fieldCard.locator('.chips a').all()) {
+      for (const chip of await fieldCard.locator('[data-slot=pattern-criteria] a').all()) {
         await page.keyboard.press('Tab');
         await expect(chip).toBeFocused();
       }
@@ -804,7 +850,7 @@ for (const item of cases) {
       const focused = await colors(button);
       expect(await contrast(page, ...focused)).toBeGreaterThanOrEqual(4.5);
       expect(await contrast(page, focused[1], surfaces[0]!)).toBeGreaterThanOrEqual(3);
-      const viewfinder = cards.nth(4).locator('.vis');
+      const viewfinder = cards.nth(4).locator('[data-slot=pattern-demo]').getByRole('link');
       const viewfinderSurface = await viewfinder.evaluate(
         (node) => getComputedStyle(node).backgroundColor
       );
@@ -813,33 +859,33 @@ for (const item of cases) {
       expect(await contrast(page, planText, viewfinderSurface)).toBeGreaterThanOrEqual(4.5);
       expect(await contrast(page, planDetails, viewfinderSurface)).toBeGreaterThanOrEqual(4.5);
       expect(await contrast(page, surfaces[3]!, surfaces[0]!)).toBeGreaterThanOrEqual(3);
-      const overlayLink = cards.nth(5).locator('.thumb');
+      const overlayLink = cards.nth(5).locator('[data-slot=pattern-demo]').getByRole('link');
       const focusOrder = [
         fieldInput,
-        ...(await fieldCard.locator('.chips a').all()),
+        ...(await fieldCard.locator('[data-slot=pattern-criteria] a').all()),
         fieldCodeTrigger,
         button,
-        ...(await cards.nth(1).locator('.chips a').all()),
+        ...(await cards.nth(1).locator('[data-slot=pattern-criteria] a').all()),
         buttonCodeTrigger,
         ...(await cards.nth(2).locator('nav a').all()),
-        ...(await cards.nth(2).locator('.chips a').all()),
+        ...(await cards.nth(2).locator('[data-slot=pattern-criteria] a').all()),
         cards.nth(2).getByRole('button', { name: item.codeLabel }),
-        ...(await cards.nth(3).locator('.hl').all()),
-        ...(await cards.nth(3).locator('.chips a').all()),
+        ...(await cards.nth(3).locator('[data-slot=pattern-demo]').getByRole('link').all()),
+        ...(await cards.nth(3).locator('[data-slot=pattern-criteria] a').all()),
         cards.nth(3).getByRole('button', { name: item.codeLabel }),
-        cards.nth(4).locator('.vis'),
-        ...(await cards.nth(4).locator('.chips a').all()),
+        cards.nth(4).locator('[data-slot=pattern-demo]').getByRole('link'),
+        ...(await cards.nth(4).locator('[data-slot=pattern-criteria] a').all()),
         cards.nth(4).getByRole('button', { name: item.codeLabel }),
         overlayLink,
       ];
-      await page.locator('#sin-anillo .more a').last().focus();
+      await page.locator('#beyond-ring [data-slot=section-more] a').last().focus();
       for (const target of focusOrder) {
         await page.keyboard.press('Tab');
         await expect(target).toBeFocused();
       }
       expect(await overlayLink.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
       await waitForMotion(overlayLink);
-      const veil = overlayLink.locator('.veil');
+      const veil = overlayLink.locator('[data-slot=pattern-overlay-action]');
       expect(await veil.evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
       const borderColor = await page.locator('html').evaluate((root) => {
         const probe = document.createElement('span');
@@ -866,15 +912,35 @@ for (const item of cases) {
 
   test(`${item.route} click does not activate focus-visible`, async ({ page }) => {
     await page.goto(item.route);
-    const field = page.locator('#sin-anillo .gallery article').first().locator('.fld');
+    const field = page
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .first()
+      .locator('[data-slot=pattern-field]');
     await field.getByRole('textbox', { name: item.field[0] }).click();
     await expectFieldFocus(page, field);
     const targets = [
       page.getByRole('button', { name: item.button[0] }),
-      page.locator('#sin-anillo .gallery-nav a').first(),
-      page.locator('#sin-anillo .hl').first(),
-      page.locator('#sin-anillo .vis'),
-      page.locator('#sin-anillo .thumb'),
+      page.locator('#beyond-ring').getByRole('navigation').getByRole('link').first(),
+      page
+        .locator('#beyond-ring')
+        .getByRole('article')
+        .nth(3)
+        .locator('[data-slot=pattern-demo]')
+        .getByRole('link')
+        .first(),
+      page
+        .locator('#beyond-ring')
+        .getByRole('article')
+        .nth(4)
+        .locator('[data-slot=pattern-demo]')
+        .getByRole('link'),
+      page
+        .locator('#beyond-ring')
+        .getByRole('article')
+        .nth(5)
+        .locator('[data-slot=pattern-demo]')
+        .getByRole('link'),
     ];
     for (const target of targets) {
       await target.click();
@@ -884,22 +950,42 @@ for (const item of cases) {
 
   test(`${item.route} hover differs from keyboard focus`, async ({ page }) => {
     await page.goto(item.route);
-    await expect(page.locator('#sin-anillo .gallery')).toBeVisible();
+    await expect(page.locator('#beyond-ring [data-slot=pattern-gallery]')).toBeVisible();
     await expectHoverState(page, item.button[0]);
   });
 
   test(`${item.route} reduced motion removes gallery transitions`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(item.route);
-    const field = page.locator('#sin-anillo .gallery article').first().locator('.fld');
+    const field = page
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .first()
+      .locator('[data-slot=pattern-field]');
     const label = field.locator('label');
-    const bar = field.locator('.bar');
+    const bar = field.locator('[data-slot=pattern-field-bar]');
     const input = field.locator('input');
     const button = page.getByRole('button', { name: item.button[0] });
-    const nav = page.locator('#sin-anillo .gallery-nav a').first();
-    const hl = page.locator('#sin-anillo .hl').first();
-    const viewfinder = page.locator('#sin-anillo .vis');
-    const overlay = page.locator('#sin-anillo .thumb');
+    const nav = page.locator('#beyond-ring').getByRole('navigation').getByRole('link').first();
+    const hl = page
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .nth(3)
+      .locator('[data-slot=pattern-demo]')
+      .getByRole('link')
+      .first();
+    const viewfinder = page
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .nth(4)
+      .locator('[data-slot=pattern-demo]')
+      .getByRole('link');
+    const overlay = page
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .nth(5)
+      .locator('[data-slot=pattern-demo]')
+      .getByRole('link');
     await expect(label).toHaveCSS('transition-duration', '0s');
     await expect(bar).toHaveCSS('transition-duration', '0s');
     await expect(input).toHaveCSS('transition-property', 'none');
@@ -911,14 +997,21 @@ for (const item of cases) {
     expect(
       await viewfinder.evaluate((node) => getComputedStyle(node, '::before').transitionDuration)
     ).toBe('0s');
-    await expect(overlay.locator('.veil')).toHaveCSS('transition-duration', '0s');
+    await expect(overlay.locator('[data-slot=pattern-overlay-action]')).toHaveCSS(
+      'transition-duration',
+      '0s'
+    );
 
     const normalPage = await page.context().newPage();
     await normalPage.emulateMedia({ reducedMotion: 'no-preference' });
     await normalPage.goto(item.route);
-    const normalField = normalPage.locator('#sin-anillo .gallery article').first().locator('.fld');
+    const normalField = normalPage
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .first()
+      .locator('[data-slot=pattern-field]');
     const normalLabel = normalField.locator('label');
-    const normalBar = normalField.locator('.bar');
+    const normalBar = normalField.locator('[data-slot=pattern-field-bar]');
     const normalInput = normalField.locator('input');
     const inputTransitionProperty = await normalInput.evaluate(
       (node) => getComputedStyle(node).transitionProperty
@@ -940,12 +1033,20 @@ for (const item of cases) {
       }
     }
     await expect(normalLabel).toHaveCSS('transition-duration', '0s');
-    const normalNav = normalPage.locator('#sin-anillo .gallery-nav a').first();
+    const normalNav = normalPage
+      .locator('#beyond-ring')
+      .getByRole('navigation')
+      .getByRole('link')
+      .first();
     expect(
       await normalNav.evaluate((node) => getComputedStyle(node, '::after').transitionDuration)
     ).toBe('0.2s');
     const viewfinderDuration = await normalPage
-      .locator('#sin-anillo .vis')
+      .locator('#beyond-ring')
+      .getByRole('article')
+      .nth(4)
+      .locator('[data-slot=pattern-demo]')
+      .getByRole('link')
       .evaluate((node) => getComputedStyle(node, '::before').transitionDuration);
     expect(viewfinderDuration).not.toBe('0s');
     for (const seconds of viewfinderDuration
@@ -955,7 +1056,7 @@ for (const item of cases) {
       expect(seconds).toBeLessThanOrEqual(0.15);
     }
     const overlayDuration = await normalPage
-      .locator('#sin-anillo .thumb .veil')
+      .locator('#beyond-ring [data-slot=pattern-overlay-action]')
       .evaluate((node) => getComputedStyle(node).transitionDuration);
     expect(overlayDuration).not.toBe('0s');
     for (const seconds of overlayDuration
@@ -970,7 +1071,7 @@ for (const item of cases) {
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(item.route);
-      await expect(page.locator('#sin-anillo .gallery article')).toHaveCount(6);
+      await expect(page.locator('#beyond-ring').getByRole('article')).toHaveCount(6);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true
       );
@@ -979,26 +1080,29 @@ for (const item of cases) {
     await page.goto(item.route);
     expect(
       await page
-        .locator('#sin-anillo .gallery')
+        .locator('#beyond-ring [data-slot=pattern-gallery]')
         .evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' ').length)
     ).toBe(1);
-    for (const card of await page.locator('#sin-anillo .gallery article').all()) {
+    for (const card of await page.locator('#beyond-ring').getByRole('article').all()) {
       const box = await card.boundingBox();
       expect(box?.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(320);
     }
-    const fieldBox = await page.locator('#sin-anillo .gallery article').first().boundingBox();
+    const fieldBox = await page.locator('#beyond-ring').getByRole('article').first().boundingBox();
     expect(fieldBox).not.toBeNull();
     expect(fieldBox!.x + fieldBox!.width).toBeLessThanOrEqual(320);
     const viewBox = await page
-      .locator('#sin-anillo .gallery article')
+      .locator('#beyond-ring')
+      .getByRole('article')
       .nth(4)
-      .locator('.vis')
+      .locator('[data-slot=pattern-demo]')
+      .getByRole('link')
       .boundingBox();
     const demoBox = await page
-      .locator('#sin-anillo .gallery article')
+      .locator('#beyond-ring')
+      .getByRole('article')
       .nth(4)
-      .locator('.pat-demo')
+      .locator('[data-slot=pattern-demo]')
       .boundingBox();
     expect(viewBox).not.toBeNull();
     expect(demoBox).not.toBeNull();
