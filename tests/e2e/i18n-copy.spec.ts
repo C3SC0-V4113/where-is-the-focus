@@ -166,3 +166,35 @@ for (const { route, locale, other, mdn } of pages) {
     ).toHaveAttribute('href', mdn);
   });
 }
+
+for (const entry of [
+  {
+    route: '/missing-page/',
+    locale: 'es',
+    includeCode: false,
+    excluded: 'EN (English)',
+    patterns: [ENGLISH_WORDS],
+    clean: stripEnglishQuotes,
+  },
+  {
+    route: '/en/404/',
+    locale: 'en',
+    includeCode: true,
+    excluded: 'ES (Español)',
+    patterns: [SPANISH_CHARACTERS, SPANISH_WORDS],
+    clean: (text: string) => text,
+  },
+] as const) {
+  test(`${entry.locale} 404 has only same-language copy and accessible names`, async ({ page }) => {
+    await page.goto(entry.route);
+    await expect(page.locator('html')).toHaveAttribute('lang', entry.locale);
+    const { texts, attributes } = await collectCorpus(page, entry.includeCode);
+    const snapshot = await page.locator('body').ariaSnapshot();
+    const names = accessibleNames(snapshot, entry.excluded);
+    expect(texts.length).toBeGreaterThan(0);
+    expect(names.length).toBeGreaterThan(0);
+    expect(offenders(texts.map(entry.clean), entry.patterns)).toEqual([]);
+    expect(offenders(attributes.map(entry.clean), entry.patterns)).toEqual([]);
+    expect(offenders(names.map(entry.clean), entry.patterns)).toEqual([]);
+  });
+}

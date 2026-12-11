@@ -29,7 +29,7 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
     return match[1];
   });
   const stylesheetPath = new URL(stylesheetHref, wranglerOrigin).pathname;
-  const assets = ['/', '/en/', '/sitemap.xml', stylesheetPath];
+  const assets = ['/', '/en/', '/en/404/', '/sitemap.xml', stylesheetPath];
 
   for (const asset of assets) {
     const response = await request.get(asset);

@@ -25,6 +25,11 @@ export const es = {
   themeLabel: 'Tema',
   themeLight: 'Claro',
   themeDark: 'Oscuro',
+  notFound: {
+    title: 'Página no encontrada',
+    description: 'La página que buscas no existe. Vuelve al inicio para seguir leyendo.',
+    home: 'Ir al inicio',
+  },
   codeExample: {
     copy: 'Copiar',
     copied: 'Copiado',
@@ -437,6 +442,11 @@ export const en = {
   themeLabel: 'Theme',
   themeLight: 'Light',
   themeDark: 'Dark',
+  notFound: {
+    title: 'Page not found',
+    description: 'The page you requested does not exist. Return to the homepage to continue.',
+    home: 'Go to the homepage',
+  },
   codeExample: {
     copy: 'Copy',
     copied: 'Copied',
