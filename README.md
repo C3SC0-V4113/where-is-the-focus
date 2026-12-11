@@ -27,7 +27,7 @@ pnpm run check
 
 ## Routes and languages
 
-`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.mjs`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration. The static fallback is `404.html` in Spanish; `/en/404/` is an English page, but Astro's directory output does not create the `en/404.html` required for Cloudflare Pages to select an English fallback automatically. Astro preview serves the root fallback for unknown English paths.
+`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.mjs`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration. Workers Static Assets uses `not_found_handling: "404-page"` to serve the nearest localized `404.html`: Spanish at the root and English under `/en/`.
 
 ## Building sections and labs
 
