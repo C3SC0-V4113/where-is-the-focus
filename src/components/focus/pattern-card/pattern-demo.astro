@@ -1,0 +1,18 @@
+---
+import { cn } from '@/lib/utils';
+
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...props } = Astro.props;
+---
+
+<div
+  class={cn(
+    'pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5',
+    className
+  )}
+  {...props}
+>
+  <slot />
+</div>

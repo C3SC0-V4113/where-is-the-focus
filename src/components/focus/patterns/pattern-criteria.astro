@@ -1,0 +1,28 @@
+---
+import { ComplianceBadge } from '../../common/compliance-badge';
+
+type CriterionId = '2.4.7' | '2.4.11' | '1.4.11' | '2.4.13';
+type State = 'ok' | 'warn';
+interface Props {
+  criteria: readonly (readonly [CriterionId, string, State])[];
+  titles: Record<CriterionId, string | undefined>;
+  status: Record<State, string>;
+}
+const { criteria, titles, status } = Astro.props;
+const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
+---
+
+<div class="chips flex flex-wrap gap-1.5 pb-2.5">
+  {criteria.map(([id, page, state]) => (
+    <a
+      class="no-underline hover:underline hover:underline-offset-3"
+      href={`${criteriaBase}${page}`}
+    >
+      <ComplianceBadge state={state}>{id}</ComplianceBadge>
+      <span class="sr-only">
+        {' '}
+        {titles[id]}, {status[state]}
+      </span>
+    </a>
+  ))}
+</div>

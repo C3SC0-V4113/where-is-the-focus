@@ -1,9 +1,18 @@
 ---
+import { LabBody, LabHeader, LabTask, LabTitle, Lab } from './lab';
+import { LabFocusVisible } from './labs/lab-focus-visible';
+import {
+  SectionEyebrow,
+  SectionHeader,
+  SectionIntro,
+  SectionMore,
+  SectionTitle,
+  Section,
+} from './section';
 import { en, es, type Locale } from '../../i18n/messages';
 import { getSnippetCode, snippets } from '../../lib/focus/snippets';
 import { CodeExample } from '../common/code-example';
 import { RichText } from '../common/rich-text';
-import { LabFocusVisible } from './labs/lab-focus-visible';
 
 interface Props {
   locale: Locale;
@@ -21,23 +30,19 @@ const hrefs = [
 ];
 ---
 
-<section class="arg grid gap-6" aria-labelledby="h-fv" id="focus-visible">
-  <div class="head grid gap-3.5">
-    <span class="num font-mono text-xs font-medium tracking-wider text-muted-foreground">
-      {text.number}
-    </span>
-    <h2 class="m-0 font-display text-section font-stretch-66% text-balance uppercase" id="h-fv">
-      {text.title}
-    </h2>
-  </div>
-  <div class="intro grid max-w-prose gap-4 font-serif text-lg leading-relaxed">
+<Section aria-labelledby="h-fv" id="focus-visible">
+  <SectionHeader>
+    <SectionEyebrow>{text.number}</SectionEyebrow>
+    <SectionTitle id="h-fv">{text.title}</SectionTitle>
+  </SectionHeader>
+  <SectionIntro>
     {text.paragraphs.map((paragraph) => (
       <p>
         <RichText text={paragraph} />
       </p>
     ))}
-  </div>
-  <p class="more m-0 max-w-prose text-sm leading-normal text-muted-foreground">
+  </SectionIntro>
+  <SectionMore>
     {text.more.label}
     {text.more.links.map((link, index) => (
       <>
@@ -47,18 +52,15 @@ const hrefs = [
         </a>
       </>
     ))}
-  </p>
-  <div id="lab-fv" class="lab overflow-hidden rounded-md border border-border bg-card">
-    <div class="lab-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3.5">
-      <span class="lab-title flex items-center gap-2.5 font-mono text-xs font-semibold tracking-wider uppercase">
-        <span aria-hidden="true" class="size-2.5 rounded-sm border-2 border-brand-text"></span>
-        {text.lab1.title}
-      </span>
-      <div class="lab-task text-sm leading-relaxed text-muted-foreground">
+  </SectionMore>
+  <Lab id="lab-fv">
+    <LabHeader>
+      <LabTitle>{text.lab1.title}</LabTitle>
+      <LabTask>
         <RichText text={text.lab1.task} />
-      </div>
-    </div>
-    <div class="lab-body grid gap-4 p-4 sm:gap-5 sm:p-6">
+      </LabTask>
+    </LabHeader>
+    <LabBody>
       <LabFocusVisible locale={locale} client:visible />
       <CodeExample
         client:visible
@@ -66,6 +68,6 @@ const hrefs = [
         tailwind={tailwind}
         labels={(locale === 'en' ? en : es).codeExample}
       />
-    </div>
-  </div>
-</section>
+    </LabBody>
+  </Lab>
+</Section>

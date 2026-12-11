@@ -1,12 +1,21 @@
 ---
+import { PatternCard, PatternDemo, PatternInfo } from './pattern-card';
+import { PatternCode } from './patterns/pattern-code';
+import PatternCriteria from './patterns/pattern-criteria.astro';
+import {
+  SectionEyebrow,
+  SectionHeader,
+  SectionIntro,
+  SectionMore,
+  SectionTitle,
+  Section,
+} from './section';
 import { SpecimenButton } from './specimen-button';
 import ValleNevadoArtwork from '../../assets/focus/valle-nevado.svg';
 import { en, es, type Locale } from '../../i18n/messages';
-import { ComplianceBadge } from '../common/compliance-badge';
 import { RichText } from '../common/rich-text';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { PatternCode } from './patterns/pattern-code';
 
 interface Props {
   locale: Locale;
@@ -52,34 +61,29 @@ const criteria = [
     ['2.4.13', 'focus-appearance.html', 'ok'],
   ],
 ] as const;
-const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
 ---
 
-<section class="arg grid gap-6" aria-labelledby="h-sin" id="sin-anillo">
-  <div class="head grid gap-3.5">
-    <span class="num font-mono text-xs font-medium tracking-wider text-muted-foreground">
-      {text.number}
-    </span>
-    <h2 class="m-0 font-display text-section font-stretch-66% text-balance uppercase" id="h-sin">
-      {text.title}
-    </h2>
-  </div>
-  <div class="intro grid max-w-prose gap-4 font-serif text-lg leading-relaxed">
+<Section aria-labelledby="h-sin" id="sin-anillo">
+  <SectionHeader>
+    <SectionEyebrow>{text.number}</SectionEyebrow>
+    <SectionTitle id="h-sin">{text.title}</SectionTitle>
+  </SectionHeader>
+  <SectionIntro>
     {text.paragraphs.map((paragraph) => (
       <p>
         <RichText text={paragraph} />
       </p>
     ))}
-  </div>
-  <p class="more m-0 max-w-prose text-sm leading-normal text-muted-foreground">
+  </SectionIntro>
+  <SectionMore>
     {text.more.label}
     <a class="text-brand-text font-medium underline underline-offset-3" href={href}>
       {text.more.links[0]!.text}
     </a>
-  </p>
+  </SectionMore>
   <div class="gallery grid gap-4">
-    <article class="pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card">
-      <div class="pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5">
+    <PatternCard>
+      <PatternDemo>
         <div class="fld group relative grid w-full max-w-65 gap-1 font-sans">
           <Label htmlFor="g-mail" className="text-muted-foreground">
             {gallery.field.label}
@@ -95,27 +99,18 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
             aria-hidden="true"
           ></span>
         </div>
-      </div>
-      <div class="pat-info grid min-w-0 content-start gap-2 px-4.5 pt-4 pb-1.5 font-sans">
+      </PatternDemo>
+      <PatternInfo>
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">
           {gallery.field.title}
         </h3>
         <p class="gallery-description text-muted-foreground">{gallery.field.description}</p>
-        <div class="chips flex flex-wrap gap-1.5 pb-2.5">
-          {criteria[0].map(([id, page, state]) => (
-            <a
-              class="no-underline hover:underline hover:underline-offset-3"
-              href={`${criteriaBase}${page}`}
-            >
-              <ComplianceBadge state={state}>{id}</ComplianceBadge>
-              <span class="sr-only">
-                {' '}
-                {criterionTitleById[id]}, {criterionStatus[state]}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
+        <PatternCriteria
+          criteria={criteria[0]}
+          titles={criterionTitleById}
+          status={criterionStatus}
+        />
+      </PatternInfo>
       <PatternCode
         snippet="campo"
         locale={locale}
@@ -123,9 +118,9 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
         codeLabels={messages.codeExample}
         client:visible
       />
-    </article>
-    <article class="pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card">
-      <div class="pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5">
+    </PatternCard>
+    <PatternCard>
+      <PatternDemo>
         <SpecimenButton
           className="gallery-invert focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
           type="button"
@@ -133,27 +128,18 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
         >
           {gallery.button.label}
         </SpecimenButton>
-      </div>
-      <div class="pat-info grid min-w-0 content-start gap-2 px-4.5 pt-4 pb-1.5 font-sans">
+      </PatternDemo>
+      <PatternInfo>
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">
           {gallery.button.title}
         </h3>
         <p class="text-sm leading-normal text-muted-foreground">{gallery.button.description}</p>
-        <div class="chips flex flex-wrap gap-1.5 pb-2.5">
-          {criteria[1].map(([id, page, state]) => (
-            <a
-              class="no-underline hover:underline hover:underline-offset-3"
-              href={`${criteriaBase}${page}`}
-            >
-              <ComplianceBadge state={state}>{id}</ComplianceBadge>
-              <span class="sr-only">
-                {' '}
-                {criterionTitleById[id]}, {criterionStatus[state]}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
+        <PatternCriteria
+          criteria={criteria[1]}
+          titles={criterionTitleById}
+          status={criterionStatus}
+        />
+      </PatternInfo>
       <PatternCode
         snippet="invertir"
         locale={locale}
@@ -161,9 +147,9 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
         codeLabels={messages.codeExample}
         client:visible
       />
-    </article>
-    <article class="pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card">
-      <div class="pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5">
+    </PatternCard>
+    <PatternCard>
+      <PatternDemo>
         <nav
           class="gallery-nav flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-sans text-base font-medium"
           aria-label={gallery.nav.label}
@@ -177,25 +163,16 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
             </a>
           ))}
         </nav>
-      </div>
-      <div class="pat-info grid min-w-0 content-start gap-2 px-4.5 pt-4 pb-1.5 font-sans">
+      </PatternDemo>
+      <PatternInfo>
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">{gallery.nav.title}</h3>
         <p class="text-sm leading-normal text-muted-foreground">{gallery.nav.description}</p>
-        <div class="chips flex flex-wrap gap-1.5 pb-2.5">
-          {criteria[2].map(([id, page, state]) => (
-            <a
-              class="no-underline hover:underline hover:underline-offset-3"
-              href={`${criteriaBase}${page}`}
-            >
-              <ComplianceBadge state={state}>{id}</ComplianceBadge>
-              <span class="sr-only">
-                {' '}
-                {criterionTitleById[id]}, {criterionStatus[state]}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
+        <PatternCriteria
+          criteria={criteria[2]}
+          titles={criterionTitleById}
+          status={criterionStatus}
+        />
+      </PatternInfo>
       <PatternCode
         snippet="nav"
         locale={locale}
@@ -203,9 +180,9 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
         codeLabels={messages.codeExample}
         client:visible
       />
-    </article>
-    <article class="pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card">
-      <div class="pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5">
+    </PatternCard>
+    <PatternCard>
+      <PatternDemo>
         <p class="hl-p gallery-highlight m-0 max-w-80 font-serif text-base leading-relaxed text-foreground">
           {gallery.highlight.lead}
           <a
@@ -223,27 +200,18 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
           </a>
           {gallery.highlight.end}
         </p>
-      </div>
-      <div class="pat-info grid min-w-0 content-start gap-2 px-4.5 pt-4 pb-1.5 font-sans">
+      </PatternDemo>
+      <PatternInfo>
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">
           {gallery.highlight.title}
         </h3>
         <p class="text-sm leading-normal text-muted-foreground">{gallery.highlight.description}</p>
-        <div class="chips flex flex-wrap gap-1.5 pb-2.5">
-          {criteria[3].map(([id, page, state]) => (
-            <a
-              class="no-underline hover:underline hover:underline-offset-3"
-              href={`${criteriaBase}${page}`}
-            >
-              <ComplianceBadge state={state}>{id}</ComplianceBadge>
-              <span class="sr-only">
-                {' '}
-                {criterionTitleById[id]}, {criterionStatus[state]}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
+        <PatternCriteria
+          criteria={criteria[3]}
+          titles={criterionTitleById}
+          status={criterionStatus}
+        />
+      </PatternInfo>
       <PatternCode
         snippet="subrayador"
         locale={locale}
@@ -251,9 +219,9 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
         codeLabels={messages.codeExample}
         client:visible
       />
-    </article>
-    <article class="pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card">
-      <div class="pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5">
+    </PatternCard>
+    <PatternCard>
+      <PatternDemo>
         <a
           class="vis relative grid w-full max-w-62.5 gap-1 rounded-md border border-border bg-card px-5 py-4 font-sans text-foreground no-underline"
           href="#sin-anillo"
@@ -261,27 +229,18 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
           <strong class="text-base">{gallery.viewfinder.plan}</strong>
           <span class="text-sm text-muted-foreground">{gallery.viewfinder.details}</span>
         </a>
-      </div>
-      <div class="pat-info grid min-w-0 content-start gap-2 px-4.5 pt-4 pb-1.5 font-sans">
+      </PatternDemo>
+      <PatternInfo>
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">
           {gallery.viewfinder.title}
         </h3>
         <p class="text-sm leading-normal text-muted-foreground">{gallery.viewfinder.description}</p>
-        <div class="chips flex flex-wrap gap-1.5 pb-2.5">
-          {criteria[4].map(([id, page, state]) => (
-            <a
-              class="no-underline hover:underline hover:underline-offset-3"
-              href={`${criteriaBase}${page}`}
-            >
-              <ComplianceBadge state={state}>{id}</ComplianceBadge>
-              <span class="sr-only">
-                {' '}
-                {criterionTitleById[id]}, {criterionStatus[state]}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
+        <PatternCriteria
+          criteria={criteria[4]}
+          titles={criterionTitleById}
+          status={criterionStatus}
+        />
+      </PatternInfo>
       <PatternCode
         snippet="visor"
         locale={locale}
@@ -289,9 +248,9 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
         codeLabels={messages.codeExample}
         client:visible
       />
-    </article>
-    <article class="pat grid min-w-0 overflow-hidden rounded-sm border border-border bg-card">
-      <div class="pat-demo grid min-h-42.5 place-items-center border-b border-border bg-background px-4.5 py-7.5">
+    </PatternCard>
+    <PatternCard>
+      <PatternDemo>
         <a
           class="thumb group relative block aspect-4/3 w-full max-w-65 overflow-hidden rounded-md bg-muted no-underline"
           href="#sin-anillo"
@@ -309,27 +268,18 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
             {gallery.overlay.action}
           </span>
         </a>
-      </div>
-      <div class="pat-info grid min-w-0 content-start gap-2 px-4.5 pt-4 pb-1.5 font-sans">
+      </PatternDemo>
+      <PatternInfo>
         <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">
           {gallery.overlay.title}
         </h3>
         <p class="text-sm leading-normal text-muted-foreground">{gallery.overlay.description}</p>
-        <div class="chips flex flex-wrap gap-1.5 pb-2.5">
-          {criteria[5].map(([id, page, state]) => (
-            <a
-              class="no-underline hover:underline hover:underline-offset-3"
-              href={`${criteriaBase}${page}`}
-            >
-              <ComplianceBadge state={state}>{id}</ComplianceBadge>
-              <span class="sr-only">
-                {' '}
-                {criterionTitleById[id]}, {criterionStatus[state]}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
+        <PatternCriteria
+          criteria={criteria[5]}
+          titles={criterionTitleById}
+          status={criterionStatus}
+        />
+      </PatternInfo>
       <PatternCode
         snippet="capa"
         locale={locale}
@@ -337,6 +287,6 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
         codeLabels={messages.codeExample}
         client:visible
       />
-    </article>
+    </PatternCard>
   </div>
-</section>
+</Section>

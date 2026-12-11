@@ -1,0 +1,12 @@
+---
+import { cn } from '@/lib/utils';
+
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...props } = Astro.props;
+---
+
+<div class={cn('head grid gap-3.5', className)} {...props}>
+  <slot />
+</div>
