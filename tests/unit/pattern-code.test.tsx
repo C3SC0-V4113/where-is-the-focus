@@ -1,12 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { PatternCode } from '@/components/focus/patterns/pattern-code';
 import { en, es } from '@/i18n/messages';
 import { getSnippetCode, snippets } from '@/lib/focus/snippets';
-
-import { render } from './render-with-cleanup';
 
 const codeLabels = { ...es.codeExample };
 
