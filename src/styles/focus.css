@@ -304,7 +304,7 @@
     }
   }
 
-  @keyframes pulse {
+  @keyframes hint-pulse {
     50% {
       opacity: 0.25;
     }
@@ -323,7 +323,7 @@
 
     /* Decorative; two pulses (4s) so it never blinks past the 5s WCAG 2.2.2 limit. */
     [data-slot='hero-tab-hint-dot'] {
-      animation: pulse 2s ease-in-out 2;
+      animation: hint-pulse 2s ease-in-out 2;
     }
   }
 
@@ -337,12 +337,6 @@
         animation-timeline: view();
         animation-range: entry 0% entry 60%;
       }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-slot='switch-thumb'] {
-      transition-duration: 0s;
     }
   }
 }
@@ -440,5 +434,12 @@
   [data-faq] [data-slot='accordion-content'][data-open],
   [data-faq] [data-slot='accordion-content'][data-closed] {
     animation: none;
+  }
+
+  /* In utilities so it beats ui/switch's transition-transform utility, which sets the duration. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='switch-thumb'] {
+      transition-duration: 0s;
+    }
   }
 }

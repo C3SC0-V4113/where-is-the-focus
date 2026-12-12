@@ -72,7 +72,9 @@ for (const route of routes) {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(route);
       await whenViewTimeline(page, false, async () => {
-        for (const style of await headingStyles(page, titles)) {
+        const styles = await headingStyles(page, titles);
+        expect(styles.length).toBeGreaterThanOrEqual(7);
+        for (const style of styles) {
           expect(style.animationName).toBe('none');
           expect(style.transform).toBe('none');
           expect(style.opacity).toBe('1');
@@ -84,7 +86,9 @@ for (const route of routes) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(route);
 
-      for (const style of await headingStyles(page, titles)) {
+      const styles = await headingStyles(page, titles);
+      expect(styles.length).toBeGreaterThanOrEqual(7);
+      for (const style of styles) {
         expect(style.animationName).toBe('none');
         expect(style.transform).toBe('none');
         expect(style.opacity).toBe('1');
@@ -105,7 +109,44 @@ for (const route of routes) {
 
       const dot = page.locator('[data-slot=hero-tab-hint-dot]');
       await expect(dot).toHaveAttribute('aria-hidden', 'true');
-      expect(await dot.evaluate((el) => getComputedStyle(el).animationName)).toBe('pulse');
+      expect(await dot.evaluate((el) => getComputedStyle(el).animationName)).toBe('hint-pulse');
+    });
+
+    test('the hint pulse keyframes are unique and dim the dot to 0.25 mid-cycle', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(route);
+
+      const keyframeRules = await page.evaluate(() => {
+        const names: string[] = [];
+        const walk = (rules: CSSRuleList) => {
+          for (const rule of rules) {
+            if (rule instanceof CSSKeyframesRule) names.push(rule.name);
+            else if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules);
+          }
+        };
+        for (const sheet of document.styleSheets) walk(sheet.cssRules);
+        return names.filter((name) => name === 'hint-pulse').length;
+      });
+      expect(keyframeRules).toBe(1);
+
+      const midOpacity = await page.locator('[data-slot=hero-tab-hint-dot]').evaluate((dot) => {
+        const [animation] = dot.getAnimations();
+        animation?.pause();
+        if (animation) animation.currentTime = 1000;
+        return getComputedStyle(dot).opacity;
+      });
+      expect(midOpacity).toBe('0.25');
+    });
+
+    test('reduced motion stops the lab switch thumb from sliding', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(route);
+
+      const thumb = page.locator('#lab-scroll-padding [data-slot=switch-thumb]');
+      await expect(thumb).toHaveCount(1);
+      await expect(thumb).toHaveCSS('transition-duration', '0s');
     });
 
     test('the closing title and footer references title do not animate', async ({ page }) => {

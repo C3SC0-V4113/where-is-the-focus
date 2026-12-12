@@ -183,7 +183,7 @@ for (const locale of locales) {
     const dot = hint.locator('[aria-hidden="true"]');
     await expect(dot).toHaveCount(1);
     // Decorative pulse; heading-motion.spec.ts covers it being off under reduced motion.
-    await expect(dot).toHaveCSS('animation-name', 'pulse');
+    await expect(dot).toHaveCSS('animation-name', 'hint-pulse');
     await expect(page.locator('[data-slot=hero-meta-line]')).toHaveText(locale.meta);
 
     const accessibleHint = await hint.ariaSnapshot();
