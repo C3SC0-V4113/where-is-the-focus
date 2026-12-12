@@ -304,9 +304,39 @@
     }
   }
 
+  @keyframes pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes heading-rise {
+    from {
+      transform: translateY(18px);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     [data-slot='hero-ringed']::after {
       animation: draw 1.2s 0.35s cubic-bezier(0.6, 0, 0.2, 1) both;
+    }
+
+    /* Decorative; two pulses (4s) so it never blinks past the 5s WCAG 2.2.2 limit. */
+    [data-slot='hero-tab-hint-dot'] {
+      animation: pulse 2s ease-in-out 2;
+    }
+  }
+
+  /* Scrubbed by scroll, so it has no duration or easing. Longhands only: lightningcss folds a shorthand with view() into a value Chrome drops. Without support the title simply stays put. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      [data-slot='section'] h2[data-slot='section-title'] {
+        animation-name: heading-rise;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
     }
   }
 }

@@ -46,7 +46,11 @@ const hrefs = [
       data-slot="hero-tab-hint"
       class="inline-flex items-center gap-2 text-sm font-medium text-foreground"
     >
-      <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>
+      <span
+        aria-hidden="true"
+        data-slot="hero-tab-hint-dot"
+        class="size-2 rounded-full bg-brand"
+      ></span>
       <RichText text={messages.heroTabHint} />
     </span>
     <span data-slot="hero-meta-line">{messages.heroMeta}</span>
