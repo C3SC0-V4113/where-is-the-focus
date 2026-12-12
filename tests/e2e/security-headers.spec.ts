@@ -40,6 +40,14 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
     }
   }
 
+  for (const path of ['/x', '/en/x']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(404);
+    for (const [name, value] of Object.entries(expectedHeaders)) {
+      expect(response.headers()[name], `${name} on ${path}`).toBe(value);
+    }
+  }
+
   const crossOriginErrors: string[] = [];
   page.on('console', (message) => {
     if (

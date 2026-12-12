@@ -27,7 +27,11 @@ pnpm run check
 
 ## Routes and languages
 
-`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.mjs`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration.
+`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.mjs`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration. Workers Static Assets uses `not_found_handling: "404-page"` to serve the nearest localized `404.html`: Spanish at the root and English under `/en/`.
+
+## Building sections and labs
+
+Compose the Astro section and lab parts described in [DESIGN.md](DESIGN.md#sections-and-labs); existing examples include `premise-section.astro` and `ring-section.astro`. Keep product compositions under `src/components/focus/`, and put React islands inside the lab body. The decision and alternatives are recorded in [ADR 0001](docs/adr/0001-section-and-lab-composition.md).
 
 ## Tooling
 

@@ -25,6 +25,11 @@ export const es = {
   themeLabel: 'Tema',
   themeLight: 'Claro',
   themeDark: 'Oscuro',
+  notFound: {
+    title: 'Página no encontrada',
+    description: 'La página que buscas no existe. Vuelve al inicio para seguir leyendo.',
+    home: 'Ir al inicio',
+  },
   codeExample: {
     copy: 'Copiar',
     copied: 'Copiado',
@@ -32,7 +37,7 @@ export const es = {
     language: 'Lenguaje del ejemplo',
   },
   footerName: 'Francisco Valle',
-  footerRole: 'FrontEnd Web',
+  footerRole: 'Desarrollo web front-end',
   footer: {
     social: ['cescovalle.com', 'GitHub'],
     referencesTitle: 'Referencias',
@@ -437,6 +442,11 @@ export const en = {
   themeLabel: 'Theme',
   themeLight: 'Light',
   themeDark: 'Dark',
+  notFound: {
+    title: 'Page not found',
+    description: "This page doesn't exist. Go back to the homepage to keep reading.",
+    home: 'Go to the homepage',
+  },
   codeExample: {
     copy: 'Copy',
     copied: 'Copied',
@@ -444,7 +454,7 @@ export const en = {
     language: 'Example language',
   },
   footerName: 'Francisco Valle',
-  footerRole: 'FrontEnd Web',
+  footerRole: 'Front-end web developer',
   footer: {
     social: ['cescovalle.com', 'GitHub'],
     referencesTitle: 'References',

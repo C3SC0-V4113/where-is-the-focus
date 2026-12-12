@@ -23,6 +23,12 @@ This file is the UI/UX source of truth for this app.
 - Use tables for detailed records, cards for repeated metrics, and charts only when they answer a clear comparison question.
 - Do not nest cards inside cards.
 
+## Sections and labs
+
+Compose focus sections from the Astro parts in `src/components/focus/section/`: `Section` contains `SectionHeader`, `SectionEyebrow` and `SectionTitle`, followed by `SectionIntro` or `SectionMore` as needed. Give the title an ID and reference it with the section's `aria-labelledby`. Use `SectionTitle as="h1"` inside `SectionHeader` when the page needs a top-level heading.
+
+Compose each lab with `Lab`, `LabHeader`, `LabTitle`, `LabTask` and `LabBody` from `src/components/focus/lab/`. Place the task and interactive content in their respective slots; the title supplies its decorative indicator. Use semantic tokens and `src/styles/focus.css` with `[data-slot=…]` selectors for values outside the design scale. Add only nonconflicting classes through `class`; see [ADR 0001](docs/adr/0001-section-and-lab-composition.md) for the rationale.
+
 ## Lint Enforcement
 
 The `lint` script enforces these rules with `@shadcn/lint`, and each error points back to this file:

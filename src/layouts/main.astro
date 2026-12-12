@@ -7,11 +7,16 @@ import '../styles/global.css';
 
 interface Props {
   locale: Locale;
+  pageTitle?: string;
+  pageDescription?: string;
+  noindex?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, noindex = false } = Astro.props;
 const messages = locale === 'en' ? en : es;
-const site = Astro.site;
+const title = Astro.props.pageTitle ?? messages.title;
+const description = Astro.props.pageDescription ?? messages.description;
+const site = noindex ? undefined : Astro.site;
 const canonical = site ? new URL(locale === 'en' ? '/en/' : '/', site).href : undefined;
 const alternateUrls = site
   ? {
@@ -46,12 +51,13 @@ const ogImage = site
         document.documentElement.classList.toggle('dark', theme === 'dark');
       })();
     </script>
-    <title>{messages.title}</title>
+    <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="description" content={messages.description} />
+    <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
     {alternateUrls && (
       <>
@@ -60,8 +66,8 @@ const ogImage = site
         <link rel="alternate" hreflang="x-default" href={alternateUrls.es} />
       </>
     )}
-    <meta property="og:title" content={messages.title} />
-    <meta property="og:description" content={messages.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:locale:alternate" content={locale === 'en' ? 'es_ES' : 'en_US'} />
     <meta property="og:type" content="website" />
@@ -96,7 +102,7 @@ const ogImage = site
         {messages.title}
       </a>
       <div class="flex shrink-0 items-center gap-1.5">
-        <LangSwitch locale={locale} />
+        <LangSwitch locale={locale} current={noindex ? null : locale} />
         <ThemeToggle
           client:load
           label={messages.themeLabel}

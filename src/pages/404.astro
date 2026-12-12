@@ -1,0 +1,9 @@
+---
+import NotFound from '../components/focus/not-found/not-found.astro';
+import { es } from '../i18n/messages';
+import Layout from '../layouts/main.astro';
+---
+
+<Layout locale="es" pageTitle={es.notFound.title} pageDescription={es.notFound.description} noindex>
+  <NotFound locale="es" />
+</Layout>
