@@ -4,7 +4,6 @@ import { useId, useState, type MouseEvent } from 'react';
 
 import { CodeExample } from '@/components/common/code-example';
 import { ComplianceBadge } from '@/components/common/compliance-badge';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { en, es, type Locale } from '@/i18n/messages';
@@ -102,13 +101,16 @@ export function LabObscured({ locale }: Props) {
           ))}
         </ul>
         <div
-          className="sticky bottom-0 z-10 flex h-12 items-center justify-between gap-3 bg-brand px-4 text-sm text-brand-foreground"
+          className="sticky bottom-0 z-10 flex min-h-12 flex-wrap items-center justify-between gap-3 bg-brand px-4 py-2 text-sm text-brand-foreground"
           ref={bannerRef}
         >
-          <span>{copy.cookie}</span>
-          <Button size="sm" tabIndex={-1} type="button" variant="secondary">
+          <span className="min-w-0 flex-1 basis-32">{copy.cookie}</span>
+          <span
+            aria-hidden="true"
+            className="shrink-0 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium text-foreground"
+          >
             {copy.accept}
-          </Button>
+          </span>
         </div>
       </div>
 
