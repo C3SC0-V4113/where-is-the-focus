@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const baseUrl = 'http://127.0.0.1:3000';
-const wranglerBaseUrl = 'http://127.0.0.1:8787';
+const wranglerBaseUrl = 'https://127.0.0.1:8787';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL: baseUrl,
     trace: 'retain-on-failure',
+    ignoreHTTPSErrors: true,
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
@@ -33,9 +34,10 @@ export default defineConfig({
     },
     {
       command:
-        'attempt=0; until curl --fail --silent --max-time 1 http://127.0.0.1:3000/ --output /dev/null; do attempt=$((attempt + 1)); if [ "$attempt" -ge 180 ]; then echo "Astro preview did not become ready" >&2; exit 1; fi; sleep 1; done; exec pnpm exec wrangler dev --host 127.0.0.1 --port 8787',
+        'attempt=0; until curl --fail --silent --max-time 1 http://127.0.0.1:3000/ --output /dev/null; do attempt=$((attempt + 1)); if [ "$attempt" -ge 180 ]; then echo "Astro preview did not become ready" >&2; exit 1; fi; sleep 1; done; exec pnpm exec wrangler dev --host 127.0.0.1 --port 8787 --local-protocol https',
       env: { WRANGLER_SEND_METRICS: 'false', CI: '1' },
       url: wranglerBaseUrl,
+      ignoreHTTPSErrors: true,
       reuseExistingServer: false,
       timeout: 180_000,
     },

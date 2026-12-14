@@ -169,7 +169,7 @@ for (const { route, locale, other, mdn } of pages) {
 
 for (const entry of [
   {
-    route: 'http://127.0.0.1:8787/x',
+    route: 'https://127.0.0.1:8787/x',
     locale: 'es',
     includeCode: false,
     excluded: 'EN (English)',
@@ -177,7 +177,7 @@ for (const entry of [
     clean: stripEnglishQuotes,
   },
   {
-    route: 'http://127.0.0.1:8787/en/x',
+    route: 'https://127.0.0.1:8787/en/x',
     locale: 'en',
     includeCode: true,
     excluded: 'ES (Español)',

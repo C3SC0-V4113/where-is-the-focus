@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
 
+import { cspHeaders } from './scripts/csp-headers.mjs';
 import { normalizeSiteUrl } from './src/lib/site-url.ts';
 
 /** @type {import('astro').AstroIntegration} */
@@ -31,5 +32,5 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  integrations: [react(), siteUrlIntegration],
+  integrations: [react(), siteUrlIntegration, cspHeaders()],
 });

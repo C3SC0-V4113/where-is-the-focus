@@ -165,7 +165,7 @@ for (const route of routes) {
 for (const path of ['/x', '/en/x']) {
   test(`${path} h1 does not animate`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto(`http://127.0.0.1:8787${path}`);
+    await page.goto(`https://127.0.0.1:8787${path}`);
 
     const [style] = await headingStyles(page, 'h1');
     expect(style?.animationName).toBe('none');
