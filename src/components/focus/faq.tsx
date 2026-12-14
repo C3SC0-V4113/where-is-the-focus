@@ -44,7 +44,7 @@ export function FAQ({ locale }: Props) {
           value={`question-${index + 1}`}
         >
           <AccordionTrigger
-            className="w-full py-4.5 text-left font-sans text-lg leading-tight font-semibold group-data-[activation=keyboard]/faq:transition-none motion-reduce:transition-none"
+            className="w-full py-4.5 text-left font-sans text-lg leading-tight font-semibold wrap-anywhere group-data-[activation=keyboard]/faq:transition-none motion-reduce:transition-none"
             onPointerDown={(event) => {
               event.currentTarget.closest('[data-faq]')?.setAttribute('data-activation', 'pointer');
             }}

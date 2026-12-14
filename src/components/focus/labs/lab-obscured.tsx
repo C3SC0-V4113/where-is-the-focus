@@ -85,7 +85,7 @@ export function LabObscured({ locale }: Props) {
           <span>{copy.shop}</span>
           <span>{copy.cart}</span>
         </div>
-        <ul className="m-0 grid list-none gap-2 px-4 pt-2.5 pb-17.5" id="shop-products">
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 px-4 pt-2.5 pb-17.5" id="shop-products">
           {items.map((item) => (
             <li key={item.name}>
               <a

@@ -105,7 +105,7 @@ const RingStage = memo(function RingStage({
   }, [offset, width]);
   return (
     <div
-      className="grid min-h-64 place-items-center gap-4 p-8"
+      className="grid min-h-64 min-w-0 grid-cols-1 place-items-center gap-4 p-8"
       data-bg={background}
       data-lab-ring-stage
     >
@@ -170,8 +170,8 @@ export function LabRing({ locale }: { locale: Locale }) {
   const labels = (locale === 'en' ? en : es).codeExample;
   const code = (language: 'css' | 'tw') => getSnippetCode(snippet, language, locale);
   return (
-    <div className="grid gap-5">
-      <div className="grid overflow-hidden rounded-sm border border-border bg-background md:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-5">
+      <div className="grid min-w-0 grid-cols-1 overflow-hidden rounded-sm border border-border bg-background md:grid-cols-2">
         <RingStage
           background={background}
           color={color}
@@ -181,7 +181,7 @@ export function LabRing({ locale }: { locale: Locale }) {
           ringStyle={style}
           width={width}
         />
-        <div className="grid content-start gap-4 p-5">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-4 p-5">
           <ChoiceGroup
             labels={text.styles}
             onChange={setStyle}

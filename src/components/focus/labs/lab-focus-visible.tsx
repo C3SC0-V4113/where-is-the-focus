@@ -29,8 +29,8 @@ export function LabFocusVisible({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="grid justify-items-start gap-3 rounded-md border border-border bg-background p-5">
+    <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 justify-items-start gap-3 rounded-md border border-border bg-background p-5">
         <span className="font-mono text-xs text-muted-foreground">{text.tags[0]}</span>
         <SpecimenButton
           className="focus:shadow-none focus:outline-3 focus:outline-offset-3 focus:outline-destructive-text focus-visible:border-transparent"
@@ -40,7 +40,7 @@ export function LabFocusVisible({ locale }: { locale: Locale }) {
           {text.save}
         </SpecimenButton>
       </div>
-      <div className="grid justify-items-start gap-3 rounded-md border border-border bg-background p-5">
+      <div className="grid min-w-0 grid-cols-1 justify-items-start gap-3 rounded-md border border-border bg-background p-5">
         <span className="font-mono text-xs text-muted-foreground">{text.tags[1]}</span>
         <SpecimenButton
           className="focus:shadow-none focus:outline-none focus-visible:border-transparent focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid"

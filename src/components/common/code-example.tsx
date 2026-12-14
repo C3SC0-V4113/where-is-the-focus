@@ -157,12 +157,12 @@ export function CodeExample({ css, tailwind, labels }: Props) {
         data-testid="code-example-block"
         className="rounded-sm border-code-fg/10 bg-code-bg text-code-fg dark:bg-code-bg"
       >
-        <CodeBlockHeader className="min-h-12 items-center border-b border-code-fg/10 px-3 py-2">
+        <CodeBlockHeader className="min-h-12 flex-wrap items-center border-b border-code-fg/10 px-3 py-2">
           <TabsList
             aria-label={labels.language}
             activateOnFocus
             variant="default"
-            className="h-8 gap-1 rounded-md bg-code-bg p-0.5 font-mono text-code-dim"
+            className="h-8 max-w-full gap-1 overflow-x-auto rounded-md bg-code-bg p-0.5 font-mono text-code-dim"
           >
             <TabsTrigger
               value="css"

@@ -102,11 +102,11 @@ const ogImage = site
     >
       {messages.skipLink}
     </a>
-    <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 border-b border-border px-4 py-4">
+    <header class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-4">
       <a href="#content" class="min-w-0 font-semibold text-foreground hover:underline">
         {messages.title}
       </a>
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex max-w-full flex-wrap items-center gap-1.5">
         <LangSwitch locale={locale} current={noindex ? null : locale} />
         <ThemeToggle
           client:load
@@ -117,7 +117,11 @@ const ogImage = site
       </div>
     </header>
     <slot name="before-main" />
-    <main id="content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-16">
+    <main
+      id="content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-5xl flex-1 wrap-break-word px-4 py-16"
+    >
       <slot />
     </main>
     <slot name="after-main" />
