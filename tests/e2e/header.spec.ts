@@ -378,3 +378,21 @@ for (const locale of locales) {
     await expect(page.getByRole('button', { name: locale.dark })).toBeFocused();
   });
 }
+
+for (const locale of locales) {
+  test('sizes the brand link to its text at ' + locale.route, async ({ page }) => {
+    for (const width of [1280, 768, 375]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(locale.route);
+      const sizes = await page.locator('header > a').evaluate((link) => {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        return {
+          link: link.getBoundingClientRect().width,
+          text: range.getBoundingClientRect().width,
+        };
+      });
+      expect(Math.abs(sizes.link - sizes.text)).toBeLessThanOrEqual(1);
+    }
+  });
+}
