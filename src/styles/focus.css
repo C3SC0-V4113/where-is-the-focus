@@ -120,6 +120,13 @@
     overflow-wrap: anywhere;
   }
 
+  @media (min-width: 40rem) {
+    [data-slot='section'] :not(pre) > code {
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+  }
+
   [data-slot='section'] {
     padding-block: clamp(48px, 8vw, 96px) 0;
   }
