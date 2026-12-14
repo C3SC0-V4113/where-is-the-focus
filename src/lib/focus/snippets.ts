@@ -164,7 +164,7 @@ nav a:focus-visible::after { transform: scaleX(1); }`,
 /* Fallback: instant fill, no layers. */
 a:focus-visible {
   outline: 2px solid transparent;
-  background: var(--focus-color);
+  background-color: var(--focus-color);
   color: #fff;
 }
 @supports (background-clip: text) {
