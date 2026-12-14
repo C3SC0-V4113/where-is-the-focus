@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useReducer, useRef, type FocusEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  type FocusEvent,
+} from 'react';
 
 import { nextFrame } from '@/lib/focus/next-frame';
 import { getObscuredCoverage, getSafeScrollTop } from '@/lib/focus/obscured-geometry';
@@ -43,6 +50,23 @@ export function useObscuredCoverage({ scrollPadding }: Options) {
   const [state, dispatch] = useReducer(obscuredLabReducer, initialObscuredLabState);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
+
+  // Keep the scroll padding equal to the measured sticky bars (plus 8px), so larger text cannot hide targets.
+  useLayoutEffect(() => {
+    const shop = shopRef.current;
+    const header = headerRef.current;
+    const banner = bannerRef.current;
+    if (!shop || !header || !banner) return;
+    const update = () => {
+      shop.style.setProperty('--header-h', `${header.offsetHeight + 8}px`);
+      shop.style.setProperty('--banner-h', `${banner.offsetHeight + 8}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    observer.observe(banner);
+    return () => observer.disconnect();
+  }, []);
 
   const handleFocus = useCallback(
     async (event: FocusEvent<HTMLAnchorElement>, name: string) => {

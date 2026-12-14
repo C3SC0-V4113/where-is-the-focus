@@ -73,7 +73,7 @@ export function LabObscured({ locale }: Props) {
       <div
         className={cn(
           'h-75 overflow-auto rounded-md border border-border bg-background',
-          scrollPadding && 'scroll-pt-15 scroll-pb-14'
+          scrollPadding && 'scroll-pt-(--header-h) scroll-pb-(--banner-h)'
         )}
         data-coverage-fallback={fallbackUsed ? 'true' : 'false'}
         ref={shopRef}
