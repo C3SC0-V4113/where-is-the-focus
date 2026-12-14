@@ -37,10 +37,16 @@ it('hashes inline scripts, styles and exact attribute values without duplicates'
 
 it.each([
   ['wrong scope', '/private/*\n  Content-Security-Policy: old\n'],
+  ['indented rule changes scope', '/*\n  /private/*\n  Content-Security-Policy: old\n'],
   ['duplicate CSP', '/*\n  Content-Security-Policy: one\n  Content-Security-Policy: two\n'],
   [
     'too many rules',
     Array.from({ length: 100 }, (_, i) => `/path${i}\n  X-Test: ok\n`).join('') +
+      '/*\n  Content-Security-Policy: old\n',
+  ],
+  [
+    'too many indented rules',
+    Array.from({ length: 100 }, (_, i) => `  /path${i}\n  X-Test: ok\n`).join('') +
       '/*\n  Content-Security-Policy: old\n',
   ],
   ['line too long', `/*\n  X-Test: ${'x'.repeat(2000)}\n  Content-Security-Policy: old\n`],
