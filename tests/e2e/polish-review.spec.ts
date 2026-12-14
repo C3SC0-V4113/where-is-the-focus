@@ -50,3 +50,58 @@ for (const path of ['/', '/en/']) {
     ).toBe(true);
   });
 }
+
+for (const path of ['/', '/en/']) {
+  test(`${path} code tabs list contains its wrapped tabs at 320px with 200% text`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.addInitScript(() =>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.style.fontSize = '200%';
+      })
+    );
+    await page.goto(path);
+    const block = page.locator('#lab-fv [data-testid="code-example-block"]').first();
+    await block.scrollIntoViewIfNeeded();
+    await expect(block.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr');
+    const result = await block.evaluate((element) => {
+      const list = element.querySelector('[data-slot="tabs-list"]')!;
+      const area = list.getBoundingClientRect();
+      const inside = (box: DOMRect, outer: DOMRect) =>
+        box.left >= outer.left - 0.5 &&
+        box.right <= outer.right + 0.5 &&
+        box.top >= outer.top - 0.5 &&
+        box.bottom <= outer.bottom + 0.5;
+      const overlaps = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+      const others = Array.from(element.querySelectorAll('button')).filter(
+        (button) => !list.contains(button)
+      );
+      const code = element.querySelector('[data-slot="code-block-content"]');
+      return {
+        tabsInside: tabs.map((tab) => inside(tab.getBoundingClientRect(), area)),
+        grows: list.scrollHeight <= list.clientHeight,
+        crossesOthers: others.some((button) => overlaps(area, button.getBoundingClientRect())),
+        crossesCode: code ? overlaps(area, code.getBoundingClientRect()) : false,
+      };
+    });
+    expect(result.tabsInside).toEqual([true, true]);
+    expect(result.grows).toBe(true);
+    expect(result.crossesOthers).toBe(false);
+    expect(result.crossesCode).toBe(false);
+  });
+
+  test(`${path} code tabs list keeps its 32px height at 1280px`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(path);
+    const block = page.locator('#lab-fv [data-testid="code-example-block"]').first();
+    await block.scrollIntoViewIfNeeded();
+    await expect(block.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr');
+    const height = await block
+      .locator('[data-slot="tabs-list"]')
+      .evaluate((element) => element.getBoundingClientRect().height);
+    expect(height).toBeCloseTo(32, 0);
+  });
+}
