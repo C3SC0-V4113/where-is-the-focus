@@ -119,29 +119,95 @@ for (const locale of [
     await expect(link).toHaveCSS('background-image', 'none');
   });
 
-  test(`${locale.path} highlighter keeps text visible when background-clip: text is unsupported`, async ({
+  test(`${locale.path} highlighter layers and transparent text live only inside @supports`, async ({
     page,
   }) => {
     await page.goto(locale.path);
-    const link = page.locator('[data-slot="pattern-highlight"] a').first();
-    const supported = await page.evaluate(() => CSS.supports('background-clip', 'text'));
-    const rule = await link.evaluate((element) => ({
-      transparent: getComputedStyle(element).color === 'rgba(0, 0, 0, 0)',
-    }));
-    // The transparent color only applies inside @supports, so it can never hide text without the clip.
-    expect(rule.transparent).toBe(supported);
-    const guarded = await page.evaluate(() => {
-      const walk = (rules: CSSRuleList): boolean =>
-        Array.from(rules).some(
-          (rule) =>
-            (rule instanceof CSSSupportsRule &&
-              rule.conditionText.includes('background-clip') &&
-              rule.cssText.includes('pattern-highlight') &&
-              rule.cssText.includes('color')) ||
-            ('cssRules' in rule && walk(rule.cssRules as CSSRuleList))
-        );
-      return Array.from(document.styleSheets).some((sheet) => walk(sheet.cssRules));
+    const outside = await page.evaluate(() => {
+      const found: string[] = [];
+      const walk = (rules: CSSRuleList, inSupports: boolean) => {
+        for (const rule of Array.from(rules)) {
+          if (rule instanceof CSSStyleRule && rule.selectorText.includes('pattern-highlight')) {
+            const { style } = rule;
+            const layered =
+              !['', 'none'].includes(style.backgroundImage) ||
+              style.backgroundClip.includes('text');
+            const hidden = style.color === 'transparent' || style.color === 'rgba(0, 0, 0, 0)';
+            if (!inSupports && (layered || hidden)) found.push(rule.cssText);
+          }
+          if ('cssRules' in rule) {
+            const nested =
+              inSupports ||
+              (rule instanceof CSSSupportsRule && /background-clip/.test(rule.conditionText));
+            walk(rule.cssRules as CSSRuleList, nested);
+          }
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules, false);
+      return found;
     });
-    expect(guarded).toBe(true);
+    expect(outside).toEqual([]);
   });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`${locale.path} highlighter fallback stays legible without background-clip: text in ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
+      // Force the unsupported path: make every background-clip @supports condition false.
+      await page.route('**/*.css', async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(
+          /@supports[^{]*background-clip[^{]*\{/g,
+          '@supports (not (display:block)){'
+        );
+        await route.fulfill({ response, body });
+      });
+      await page.goto(locale.path);
+      const link = page.locator('[data-slot="pattern-highlight"] a').first();
+      await link.scrollIntoViewIfNeeded();
+      const measure = () =>
+        link.evaluate((element) => {
+          const context = document.createElement('canvas').getContext('2d', {
+            willReadFrequently: true,
+          })!;
+          const rgb = (value: string) => {
+            context.clearRect(0, 0, 1, 1);
+            context.fillStyle = '#000';
+            context.fillStyle = value;
+            context.fillRect(0, 0, 1, 1);
+            return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+          };
+          const luminance = (color: number[]) => {
+            const [r, g, b] = color.map((channel) => {
+              const unit = channel / 255;
+              return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+          };
+          const style = getComputedStyle(element);
+          const hasFill = style.backgroundColor !== 'rgba(0, 0, 0, 0)';
+          const surface = rgb(
+            hasFill ? style.backgroundColor : getComputedStyle(document.body).backgroundColor
+          );
+          const [hi, lo] = [luminance(rgb(style.color)), luminance(surface)].sort((x, y) => y - x);
+          return {
+            image: style.backgroundImage,
+            transparent: style.color === 'rgba(0, 0, 0, 0)',
+            hasFill,
+            ratio: (hi! + 0.05) / (lo! + 0.05),
+          };
+        });
+      const rest = await measure();
+      expect(rest.image).toBe('none');
+      expect(rest.transparent).toBe(false);
+      expect(rest.ratio).toBeGreaterThanOrEqual(4.5);
+      await link.focus();
+      const focused = await measure();
+      expect(focused.image).toBe('none');
+      expect(focused.transparent).toBe(false);
+      expect(focused.hasFill).toBe(true);
+      expect(focused.ratio).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 }
