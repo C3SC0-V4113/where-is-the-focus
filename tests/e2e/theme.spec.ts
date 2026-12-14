@@ -5,6 +5,7 @@ type ThemeFrame = {
   isDark: boolean;
   bodyBackground: string | null;
   tokenBackground: string | null;
+  themeColor: string | null;
 };
 
 const locales = [
@@ -90,6 +91,8 @@ for (const scenario of firstFrameCases) {
               isDark: document.documentElement.classList.contains('dark'),
               bodyBackground: null,
               tokenBackground: null,
+              themeColor:
+                document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
             });
             return;
           }
@@ -104,6 +107,8 @@ for (const scenario of firstFrameCases) {
             isDark: document.documentElement.classList.contains('dark'),
             bodyBackground,
             tokenBackground,
+            themeColor:
+              document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
           });
         });
       });
@@ -114,6 +119,7 @@ for (const scenario of firstFrameCases) {
     const firstFrame = await getFirstFrameTheme(page);
 
     expect(firstFrame.isDark).toBe(scenario.expectedDark);
+    expect(firstFrame.themeColor).toBe(scenario.expectedDark ? '#0a0a0a' : '#ffffff');
     expect(firstFrame.bodyBackground).toBe(firstFrame.tokenBackground);
   });
 }
@@ -165,6 +171,7 @@ for (const locale of locales) {
 
     await page.getByRole('button', { name: locale.light, exact: true }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
     await expect(page.getByRole('button', { name: locale.light, exact: true })).toHaveAttribute(
       'aria-pressed',
       'true'

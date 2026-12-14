@@ -49,6 +49,7 @@ test('touch icon and browser theme color follow the current theme without CSP er
     'href',
     '/apple-touch-icon.png'
   );
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('sizes', '180x180');
   const icon = await request.get('/apple-touch-icon.png');
   expect(icon.status()).toBe(200);
   expect(icon.headers()['content-type']).toContain('image/png');
