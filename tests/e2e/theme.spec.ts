@@ -215,9 +215,7 @@ for (const locale of locales) {
   });
 }
 
-test('theme changes update gallery highlight color without a transition smear', async ({
-  page,
-}) => {
+test('theme changes update gallery button color without a transition smear', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -233,9 +231,9 @@ test('theme changes update gallery highlight color without a transition smear', 
       if (!(button instanceof HTMLElement)) {
         throw new Error('Theme toggle button is unavailable.');
       }
-      const link = document.querySelector('[data-slot=pattern-highlight] a');
+      const link = document.querySelector('[data-pattern-invert]');
       if (!link) {
-        throw new Error('Gallery highlight link is unavailable.');
+        throw new Error('Gallery invert button is unavailable.');
       }
 
       const colorBefore = getComputedStyle(link).color;
