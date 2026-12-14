@@ -371,19 +371,34 @@ async function expectNavFocus(page: Page, locator: Locator) {
   expect(underline).toBe('matrix(1, 0, 0, 1, 0, 0)');
 }
 
+const gradientLayerColor = (image: string, layer: number) => {
+  const body = image.split('linear-gradient(')[layer + 1] ?? '';
+  let depth = 0;
+  for (let index = 0; index < body.length; index += 1) {
+    if (body[index] === '(') depth += 1;
+    if (body[index] === ')') depth -= 1;
+    if (depth === 0 && (body[index] === ',' || body[index] === ')')) return body.slice(0, index);
+  }
+  return body;
+};
+
+const restingInk = (color: string, image: string) =>
+  color === 'rgba(0, 0, 0, 0)' ? gradientLayerColor(image, 1) : color;
+
 async function expectHighlighterFocus(page: Page, locator: Locator) {
   await expectTransparentOutline(locator);
-  const [color, size] = await locator.evaluate((node) => [
-    getComputedStyle(node).color,
+  const [image, size] = await locator.evaluate((node) => [
+    getComputedStyle(node).backgroundImage,
     getComputedStyle(node).backgroundSize,
   ]);
+  const color = gradientLayerColor(image!, 0);
   const brandForeground = await page
     .locator('html')
     .evaluate((node) => getComputedStyle(node).getPropertyValue('--brand-foreground').trim());
   expect(await colorPixels(page, [color!, brandForeground])).toEqual(
     await colorPixels(page, [brandForeground, brandForeground])
   );
-  expect(size).toBe('100% 100%');
+  expect(size).toMatch(/^100% 100%(, 100% 100%){0,2}$/);
 }
 
 async function expectViewfinderFocus(page: Page, locator: Locator) {
@@ -453,7 +468,7 @@ async function expectHoverState(page: Page, buttonName: string) {
         .getByRole('link')
         .first();
       await highlighter.hover();
-      await expect(highlighter).toHaveCSS('background-size', '0% 100%');
+      await expect(highlighter).toHaveCSS('background-size', '0% 100%, 100% 100%, 0% 100%');
       const viewfinder = page
         .locator('#beyond-ring')
         .getByRole('article')
@@ -773,9 +788,14 @@ for (const item of cases) {
       });
       for (let index = 0; index < 4; index += 1) {
         const card = cards.nth(index);
-        const demoInk = await demoLocators[index]!(card)
+        const demoStyle = await demoLocators[index]!(card)
           .first()
-          .evaluate((node) => getComputedStyle(node).color);
+          .evaluate((node) => [
+            getComputedStyle(node).color,
+            getComputedStyle(node).backgroundImage,
+          ]);
+        // The highlighter paints its text through background-clip, so its resting ink is the second layer.
+        const demoInk = restingInk(demoStyle[0]!, demoStyle[1]!);
         expect(await contrast(page, demoInk, surfaces[0]!)).toBeGreaterThanOrEqual(4.5);
         const [heading] = await colors(card.locator('h3'));
         const [description] = await colors(card.locator('[data-slot=pattern-info] > p'));

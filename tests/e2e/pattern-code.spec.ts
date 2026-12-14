@@ -110,7 +110,7 @@ for (const route of routes) {
         route.firstCode,
         'border: 2px solid currentColor',
         'nav a { position: relative; }',
-        'background: linear-gradient',
+        'background-clip: text',
         '.card { position: relative; }',
         '.thumb { position: relative; display: block; }',
       ];
