@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test.use({ ignoreHTTPSErrors: true });
+
 const cases = [
   {
     path: '/x',

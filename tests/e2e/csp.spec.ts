@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test.use({ baseURL: 'https://127.0.0.1:8787' });
+import { expectCsp } from './csp-contract';
+
+test.use({ baseURL: 'https://127.0.0.1:8787', ignoreHTTPSErrors: true });
 // This test visits every island and code block in both locales and themes.
 test.setTimeout(90_000);
 
@@ -28,7 +30,9 @@ for (const path of ['/', '/en/']) {
           requestAnimationFrame(() => resolve(document.documentElement.classList.contains('dark')));
         });
       }, theme);
-      await page.goto(path);
+      const response = await page.goto(path);
+      expect(response).not.toBeNull();
+      await expectCsp(response!, page);
       expect(
         await page.evaluate(
           () => (window as unknown as Window & { firstTheme: Promise<boolean> }).firstTheme
@@ -69,18 +73,32 @@ for (const path of ['/', '/en/']) {
         await lab.scrollIntoViewIfNeeded();
         await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
       }
+      const focusStatus = page.locator('#lab-fv [aria-live]');
+      const initialFocusStatus = await focusStatus.textContent();
       await page.locator('#lab-fv button').first().focus();
+      await expect(focusStatus).not.toHaveText(initialFocusStatus ?? '');
       const slider = page.locator('#lab-ring').getByRole('slider').first();
       const sliderValue = await slider.getAttribute('aria-valuenow');
       await slider.focus();
       await page.keyboard.press('ArrowRight');
       await expect(slider).not.toHaveAttribute('aria-valuenow', sliderValue ?? '');
-      await page.locator('#lab-scroll-padding [role="switch"]').click();
-      await page.locator('#lab-forced-colors [role="switch"]').click();
+      for (const id of ['lab-scroll-padding', 'lab-forced-colors']) {
+        const control = page.locator(`#${id} [role="switch"]`);
+        const initial = await control.getAttribute('aria-checked');
+        await control.click();
+        await expect(control).not.toHaveAttribute('aria-checked', initial ?? '');
+      }
       await page.locator('#lab-modal [aria-haspopup="dialog"]').first().click();
+      await expect(page.getByRole('alertdialog')).toBeVisible();
       await page.keyboard.press('Escape');
-      await page.locator('#lab-tabs [role="tab"]').nth(1).click();
-      await page.locator('#lab-checklist [role="checkbox"]').first().click();
+      await expect(page.getByRole('alertdialog')).toHaveCount(0);
+      const tab = page.locator('#lab-tabs [role="tab"]').nth(1);
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const checkbox = page.locator('#lab-checklist [role="checkbox"]').first();
+      const initialCheck = await checkbox.getAttribute('aria-checked');
+      await checkbox.click();
+      await expect(checkbox).not.toHaveAttribute('aria-checked', initialCheck ?? '');
       const faq = page.locator('#questions [data-slot="accordion-trigger"]').first();
       await faq.scrollIntoViewIfNeeded();
       await expect(page.locator('#questions astro-island[ssr]')).toHaveCount(0);
@@ -98,13 +116,15 @@ for (const path of ['/', '/en/']) {
       }
       const blocks = page.locator('[data-testid="code-example-block"]');
       const count = await blocks.count();
-      expect(count).toBeGreaterThan(0);
+      await expect(blocks).toHaveCount(13);
+      await blocks.first().getByRole('tab').last().click();
       for (let i = 0; i < count; i++) {
         const block = blocks.nth(i);
         await block.scrollIntoViewIfNeeded();
         const tabs = block.getByRole('tab');
         await expect(tabs).toHaveCount(2);
-        await tabs.last().click();
+        await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
+        await expect(block.getByRole('tabpanel').locator('.text-code-hi').first()).toBeVisible();
       }
       await expect(
         page.locator('[data-testid="code-example-content"]:visible .text-code-hi').first()
@@ -134,7 +154,21 @@ test('404 pages have no CSP violations', async ({ page }) => {
     );
   });
   for (const path of ['/missing', '/en/missing']) {
-    expect((await page.goto(path))?.status()).toBe(404);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expectCsp(response!, page);
+    await expect(page.locator('html')).toHaveAttribute(
+      'lang',
+      path.startsWith('/en/') ? 'en' : 'es'
+    );
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: path.startsWith('/en/') ? 'Page not found' : 'Página no encontrada',
+      })
+    ).toBeVisible();
+    await expect(page.locator('header astro-island[ssr]')).toHaveCount(0);
+    await expect(page.locator('header [data-slot="toggle-group-item"]')).toHaveCount(2);
     expect(
       await page.evaluate(
         () => (window as unknown as Window & { cspViolations: string[] }).cspViolations

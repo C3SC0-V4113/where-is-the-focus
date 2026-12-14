@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -36,41 +35,22 @@ it('hashes inline scripts, styles and exact attribute values without duplicates'
   }
 });
 
-it.skipIf(!existsSync('dist/_headers'))(
-  'matches the generated hashes to every built page',
-  async () => {
-    const headers = await readFile('dist/_headers', 'utf8');
-    const line = headers.split(/\r?\n/).find((value) => value.includes('Content-Security-Policy:'));
-    expect(line).toBeDefined();
-    const directive = (name: string) =>
-      line?.split('; ').find((part) => part.trimStart().startsWith(`${name} `)) ?? '';
-    const digest = (value: string) =>
-      `'sha256-${createHash('sha256').update(value).digest('base64')}'`;
-    const expected = {
-      'script-src': new Set<string>(),
-      'style-src': new Set<string>(),
-      'style-src-attr': new Set<string>(),
-    };
-    for (const file of [
-      'dist/index.html',
-      'dist/en/index.html',
-      'dist/404.html',
-      'dist/en/404.html',
-    ]) {
-      const document = new DOMParser().parseFromString(await readFile(file, 'utf8'), 'text/html');
-      for (const element of document.querySelectorAll('script:not([src])'))
-        expected['script-src'].add(digest(element.textContent ?? ''));
-      for (const element of document.querySelectorAll('style'))
-        expected['style-src'].add(digest(element.textContent ?? ''));
-      for (const element of document.querySelectorAll('[style]'))
-        expected['style-src-attr'].add(digest(element.getAttribute('style') ?? ''));
-    }
-    for (const [name, hashes] of Object.entries(expected)) {
-      const actual = directive(name).match(/'sha256-[^']+'/g) ?? [];
-      expect(actual).toEqual([...hashes].sort());
-      expect(new Set(actual).size).toBe(actual.length);
-    }
-    expect(headers.split(/\r?\n/).every((value) => value.length <= 2000)).toBe(true);
-    expect(headers.match(/Content-Security-Policy:/g)).toHaveLength(1);
+it.each([
+  ['wrong scope', '/private/*\n  Content-Security-Policy: old\n'],
+  ['duplicate CSP', '/*\n  Content-Security-Policy: one\n  Content-Security-Policy: two\n'],
+  [
+    'too many rules',
+    Array.from({ length: 100 }, (_, i) => `/path${i}\n  X-Test: ok\n`).join('') +
+      '/*\n  Content-Security-Policy: old\n',
+  ],
+  ['line too long', `/*\n  X-Test: ${'x'.repeat(2000)}\n  Content-Security-Policy: old\n`],
+])('rejects invalid _headers: %s', async (_name, template) => {
+  const directory = await mkdtemp(join(tmpdir(), 'csp-headers-'));
+  try {
+    await writeFile(join(directory, '_headers'), template);
+    await writeFile(join(directory, 'index.html'), '<p>hello</p>');
+    await expect(generateHeaders(directory)).rejects.toThrow();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
-);
+});

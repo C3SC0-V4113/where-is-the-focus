@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { expectCsp } from './csp-contract';
+
 const wranglerOrigin = 'https://127.0.0.1:8787';
 const expectedHeaders = {
   'cross-origin-opener-policy': 'same-origin',
@@ -14,7 +16,7 @@ const expectedHeaders = {
   'x-frame-options': 'DENY',
 };
 
-test.use({ baseURL: wranglerOrigin });
+test.use({ baseURL: wranglerOrigin, ignoreHTTPSErrors: true });
 
 test('Wrangler applies every planned security header to HTML, XML, and CSS assets', async ({
   request,
@@ -34,8 +36,7 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
     const response = await request.get(asset);
     expect(response.status(), `${asset} should be served successfully`).toBe(200);
     const headers = response.headers();
-    expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
-    expect(headers['content-security-policy']).toContain("style-src-attr 'unsafe-hashes'");
+    await expectCsp(response, page);
     for (const [name, value] of Object.entries(expectedHeaders)) {
       expect(headers[name], `${name} on ${asset}`).toBe(value);
     }
@@ -44,9 +45,7 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
   for (const path of ['/x', '/en/x']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
-    expect(response.headers()['content-security-policy']).toContain(
-      "style-src-attr 'unsafe-hashes'"
-    );
+    await expectCsp(response, page);
     for (const [name, value] of Object.entries(expectedHeaders)) {
       expect(response.headers()[name], `${name} on ${path}`).toBe(value);
     }
