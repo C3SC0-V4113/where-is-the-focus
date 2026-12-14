@@ -3,6 +3,50 @@ import { expect, test } from '@playwright/test';
 
 test.use({ baseURL: 'https://127.0.0.1:8787', ignoreHTTPSErrors: true });
 
+const editorialHeadings: Record<string, string[]> = {
+  '/': [
+    'El foco también es diseño',
+    'El problema no es el foco. Es el anillo que nadie diseñó.',
+    'Visible, sin tapar y con contraste',
+    'Mostrarlo solo cuando hace falta',
+    'Un anillo pensado para el fondo donde vive',
+    'Cualquier cambio claro sirve',
+    'Visible también significa a la vista',
+    'Cuando cambia la pantalla, decide tú a dónde va el foco',
+    'Lo que suele preguntarse en el equipo',
+    '¿Sabes dónde está el foco en tu interfaz ahora mismo?',
+    'Referencias',
+  ],
+  '/en/': [
+    'Focus is design too',
+    'The problem isn’t focus. It’s the ring nobody designed.',
+    'Visible, uncovered, with enough contrast',
+    'Show it only when it’s needed',
+    'A ring designed for the background it lives on',
+    'Any clear change works',
+    'Visible also means in view',
+    'When the screen changes, decide where focus goes',
+    'What teams usually ask',
+    'Do you know where focus is in your interface right now?',
+    'References',
+  ],
+  '/missing': ['Página no encontrada', 'Referencias'],
+  '/en/missing': ['Page not found', 'References'],
+};
+
+const navigations: Record<string, string[]> = {
+  '/': ['Idioma', 'Contenido', 'Ejemplo de navegación'],
+  '/en/': ['Language', 'Contents', 'Navigation example'],
+  '/missing': ['Idioma'],
+  '/en/missing': ['Language'],
+};
+const regionNames: Record<string, string[]> = {
+  '/': editorialHeadings['/']!.slice(1, -1),
+  '/en/': editorialHeadings['/en/']!.slice(1, -1),
+  '/missing': [editorialHeadings['/missing']![0]!],
+  '/en/missing': [editorialHeadings['/en/missing']![0]!],
+};
+
 for (const path of ['/', '/en/', '/missing', '/en/missing']) {
   test(`${path} exposes named landmarks, controls and a coherent heading hierarchy`, async ({
     page,
@@ -12,6 +56,16 @@ for (const path of ['/', '/en/', '/missing', '/en/missing']) {
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.getByRole('banner')).toHaveCount(1);
     await expect(page.getByRole('contentinfo')).toHaveCount(1);
+    await expect(page.locator('h1,h2')).toHaveText(editorialHeadings[path]!);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(editorialHeadings[path]![0]!);
+    const navigation = navigations[path]!;
+    await expect(page.getByRole('navigation')).toHaveCount(navigation.length);
+    for (const name of navigation)
+      await expect(page.getByRole('navigation', { name, exact: true })).toHaveCount(1);
+    const regions = regionNames[path]!;
+    await expect(page.getByRole('region')).toHaveCount(regions.length);
+    for (const name of regions)
+      await expect(page.getByRole('region', { name, exact: true })).toHaveCount(1);
     const headings = await page
       .locator('h1,h2,h3,h4,h5,h6')
       .evaluateAll((elements) => elements.map((element) => Number(element.tagName.slice(1))));
@@ -73,3 +127,54 @@ test('touch icon and browser theme color follow the current theme without CSP er
   ).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+for (const path of ['/', '/en/']) {
+  test(`${path} gives island controls accessible names in expanded states`, async ({ page }) => {
+    await page.goto(path);
+    for (const id of [
+      'lab-fv',
+      'lab-ring',
+      'lab-scroll-padding',
+      'lab-forced-colors',
+      'lab-modal',
+      'lab-tabs',
+      'lab-checklist',
+    ]) {
+      const lab = page.locator(`#${id}`);
+      await lab.scrollIntoViewIfNeeded();
+      await expect(lab.locator('astro-island[ssr]')).toHaveCount(0);
+    }
+    const faq = page.locator('#questions [data-slot="accordion-trigger"]').first();
+    await faq.scrollIntoViewIfNeeded();
+    await expect(page.locator('#questions astro-island[ssr]')).toHaveCount(0);
+    await faq.click();
+    await expect(faq).toHaveAttribute('aria-expanded', 'true');
+    for (const trigger of await page.locator('[data-pattern-code-trigger]').all()) {
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    }
+    for (const role of [
+      'tab',
+      'switch',
+      'slider',
+      'radiogroup',
+      'checkbox',
+      'progressbar',
+    ] as const) {
+      const controls = page.getByRole(role);
+      await expect(controls.first()).toBeAttached();
+      for (const control of await controls.all()) await expect(control).toHaveAccessibleName(/\S/);
+    }
+    await page.locator('#lab-modal [aria-haspopup="dialog"]').first().click();
+    await expect(page.getByRole('alertdialog')).toHaveAccessibleName(/\S/);
+    await expect(page.getByRole('alertdialog').getByRole('button').first()).toHaveAccessibleName(
+      /\S/
+    );
+    await page.keyboard.press('Escape');
+    const results = await new AxeBuilder({ page })
+      .withRules(['button-name', 'link-name', 'aria-allowed-attr', 'aria-valid-attr-value'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
