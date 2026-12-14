@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test.use({ baseURL: 'https://127.0.0.1:8787' });
+// This test visits every island and code block in both locales and themes.
+test.setTimeout(90_000);
 
 for (const path of ['/', '/en/']) {
   for (const theme of ['light', 'dark']) {
