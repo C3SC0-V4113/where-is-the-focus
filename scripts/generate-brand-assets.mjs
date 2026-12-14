@@ -147,9 +147,26 @@ try {
   const faviconPng = await faviconPage.screenshot({ type: 'png', omitBackground: true });
   await writeFile(new URL('favicon.ico', publicDirectory), makeIco(faviconPng));
   await faviconPage.close();
+
+  const touchPage = await browser.newPage({
+    viewport: { width: 180, height: 180 },
+    deviceScaleFactor: 1,
+    colorScheme: 'light',
+  });
+  await touchPage.setContent(
+    `<html><body style="margin:0;width:180px;height:180px;background:white;display:grid;place-items:center"><img alt="" width="132" height="132" src="data:image/svg+xml;base64,${svgData}"></body></html>`
+  );
+  await touchPage.locator('img').evaluate((image) => image.decode());
+  await writeFile(
+    new URL('apple-touch-icon.png', publicDirectory),
+    await touchPage.screenshot({ type: 'png' })
+  );
+  await touchPage.close();
 } finally {
   await browser.close();
 }
 
 process.stdout.write(`Generated public/og/og-es.png and public/og/og-en.png in ${projectRoot}.\n`);
-process.stdout.write('Replaced public/favicon.svg and public/favicon.ico.\n');
+process.stdout.write(
+  'Replaced public/favicon.svg, public/favicon.ico and public/apple-touch-icon.png.\n'
+);
