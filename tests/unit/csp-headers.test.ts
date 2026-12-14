@@ -60,3 +60,18 @@ it.each([
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+it('accepts 100 rules with a URL-like comment', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'csp-headers-'));
+  try {
+    const rules = Array.from({ length: 99 }, (_, i) => `/path${i}\n  X-Test: ok\n`).join('');
+    await writeFile(
+      join(directory, '_headers'),
+      `${rules}#https://example.com/docs\n/*\n  Content-Security-Policy: old\n`
+    );
+    await writeFile(join(directory, 'index.html'), '<p>hello</p>');
+    await expect(generateHeaders(directory)).resolves.toBeUndefined();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

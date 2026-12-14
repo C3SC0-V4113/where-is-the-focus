@@ -50,17 +50,18 @@ export async function generateHeaders(directory) {
     'upgrade-insecure-requests',
   ].join('; ');
   const template = await readFile(join(directory, '_headers'), 'utf8');
-  const lines = template.split(/\r?\n/);
+  const lines = template
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
   const isRule = (line) => /^(?:[^\s]+:\/\/|\/)/.test(line);
-  const rules = lines.map((line) => line.trim()).filter(isRule);
+  const rules = lines.filter(isRule);
   if (rules.length > 100) throw new Error('Cloudflare _headers exceeds 100 rules');
   let currentRule;
   let cspRule;
   for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    if (isRule(trimmed)) currentRule = trimmed;
-    else if (/^Content-Security-Policy:/i.test(trimmed)) cspRule = currentRule;
+    if (isRule(line)) currentRule = line;
+    else if (/^Content-Security-Policy:/i.test(line)) cspRule = currentRule;
   }
   if (rules.filter((rule) => rule === '/*').length !== 1 || cspRule !== '/*')
     throw new Error('Expected CSP under a single global /* rule');
