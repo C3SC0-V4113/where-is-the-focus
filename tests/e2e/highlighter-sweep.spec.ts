@@ -130,8 +130,7 @@ for (const locale of [
           if (rule instanceof CSSStyleRule && rule.selectorText.includes('pattern-highlight')) {
             const { style } = rule;
             const layered =
-              !['', 'none'].includes(style.backgroundImage) ||
-              style.backgroundClip.includes('text');
+              rule.cssText.includes('gradient') || style.backgroundClip.includes('text');
             const hidden = style.color === 'transparent' || style.color === 'rgba(0, 0, 0, 0)';
             if (!inSupports && (layered || hidden)) found.push(rule.cssText);
           }
@@ -196,6 +195,14 @@ for (const locale of [
             transparent: style.color === 'rgba(0, 0, 0, 0)',
             hasFill,
             ratio: (hi! + 0.05) / (lo! + 0.05),
+            outlineStyle: style.outlineStyle,
+            outlineWidth: style.outlineWidth,
+            outlineRatio: (() => {
+              const [top, bottom] = [luminance(rgb(style.outlineColor)), luminance(surface)].sort(
+                (x, y) => y - x
+              );
+              return (top! + 0.05) / (bottom! + 0.05);
+            })(),
           };
         });
       const rest = await measure();
@@ -206,8 +213,12 @@ for (const locale of [
       const focused = await measure();
       expect(focused.image).toBe('none');
       expect(focused.transparent).toBe(false);
-      expect(focused.hasFill).toBe(true);
+      expect(focused.hasFill).toBe(false);
       expect(focused.ratio).toBeGreaterThanOrEqual(4.5);
+      // Without the sweep, focus is shown by a solid outline with enough contrast.
+      expect(focused.outlineStyle).toBe('solid');
+      expect(focused.outlineWidth).toBe('2px');
+      expect(focused.outlineRatio).toBeGreaterThanOrEqual(3);
     });
   }
 }

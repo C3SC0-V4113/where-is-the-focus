@@ -187,7 +187,6 @@
 
   [data-pattern-invert]:focus-visible,
   [data-slot='pattern-navigation'] a:focus-visible,
-  [data-slot='pattern-highlight'] a:focus-visible,
   [data-slot='pattern-viewfinder']:focus-visible,
   [data-slot='pattern-overlay']:focus-visible {
     outline: 2px solid transparent;
@@ -195,41 +194,32 @@
     box-shadow: none;
   }
 
-  /* Fallback without background-clip: text. The fill and light text appear at once, with no layers. */
+  /* Without background-clip: text the link keeps its color and gets a plain outline. */
   [data-slot='pattern-highlight'] a:focus-visible {
-    background-color: var(--brand);
-    color: var(--brand-foreground);
+    outline: 2px solid var(--brand-text);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   /* Three layers share one background-size, so the fill and both text colors sweep in lockstep. */
   @supports (background-clip: text) {
     [data-slot='pattern-highlight'] a {
-      background-image:
-        linear-gradient(var(--brand-foreground), var(--brand-foreground)),
-        linear-gradient(var(--foreground), var(--foreground)),
-        linear-gradient(var(--brand), var(--brand));
-      background-repeat: no-repeat;
-      background-position: 0 100%;
-      background-size:
-        0% 100%,
-        100% 100%,
-        0% 100%;
-      background-clip: text, text, border-box;
+      background:
+        linear-gradient(var(--brand-foreground) 0 0) 0 0 / 0% 100% no-repeat text,
+        linear-gradient(var(--foreground) 0 0) 0 0 / 100% 100% no-repeat text,
+        linear-gradient(var(--brand) 0 0) 0 0 / 0% 100% no-repeat;
       color: transparent;
     }
 
     [data-slot='pattern-highlight'] a:focus-visible {
-      background-color: transparent;
+      outline-color: transparent;
       background-size: 100% 100%;
-      color: transparent;
     }
   }
 
   @media (forced-colors: active) {
-    [data-slot='pattern-highlight'] a,
-    [data-slot='pattern-highlight'] a:focus-visible {
-      background-color: transparent;
-      background-image: none;
+    [data-slot='pattern-highlight'] a {
+      background: none;
       color: LinkText;
     }
   }

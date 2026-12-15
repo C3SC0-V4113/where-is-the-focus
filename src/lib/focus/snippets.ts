@@ -159,42 +159,44 @@ nav a:focus-visible::after { transform: scaleX(1); }`,
   },
   subrayador: {
     css: `a {
-  color: #111;
+  color: #171717;
 }
-/* Fallback: instant fill, no layers. */
 a:focus-visible {
-  outline: 2px solid transparent;
-  background-color: var(--focus-color);
-  color: #fff;
+  outline: 2px solid var(--focus-color); /* without background-clip: text */
 }
 @supports (background-clip: text) {
   a {
     color: transparent;
-    background-image:
-      linear-gradient(#fff 0 0),
-      linear-gradient(#111 0 0),
-      linear-gradient(var(--focus-color) 0 0);
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 0% 100%, 100% 100%, 0% 100%;
-    background-clip: text, text, border-box;
+    background:
+      linear-gradient(#fff 0 0) 0 0 / 0% 100% no-repeat text,
+      linear-gradient(#171717 0 0) 0 0 / 100% 100% no-repeat text,
+      linear-gradient(var(--focus-color) 0 0) 0 0 / 0% 100% no-repeat;
   }
   a:focus-visible {
-    background-color: transparent;
+    outline-color: transparent;
     background-size: 100% 100%;
-    color: transparent;
   }
   @media (prefers-reduced-motion: no-preference) {
     a { transition: background-size .25s; }
   }
 }
 @media (forced-colors: active) {
-  a, a:focus-visible {
-    background: none;
-    color: LinkText;
-  }
+  a { color: LinkText; background: none; }
 }`,
-    tw: `<a class="text-neutral-900 underline decoration-blue-700 focus-visible:bg-blue-700 focus-visible:text-white focus-visible:decoration-transparent focus-visible:outline-hidden supports-[background-clip:text]:bg-[linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(#1d4ed8,#1d4ed8)] supports-[background-clip:text]:bg-no-repeat supports-[background-clip:text]:bg-position-[0_100%] supports-[background-clip:text]:bg-size-[0%_100%,100%_100%,0%_100%] supports-[background-clip:text]:[background-clip:text,text,border-box] supports-[background-clip:text]:text-transparent supports-[background-clip:text]:motion-safe:transition-[background-size] supports-[background-clip:text]:focus-visible:bg-transparent supports-[background-clip:text]:focus-visible:text-transparent supports-[background-clip:text]:focus-visible:bg-size-[100%_100%] forced-colors:bg-none forced-colors:text-[LinkText]">
+    tw: `<a class="
+  [--sweep:linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(var(--color-blue-700),var(--color-blue-700))]
+  text-neutral-900 underline
+  focus-visible:outline-2 focus-visible:outline-blue-700
+  supports-[background-clip:text]:text-transparent
+  supports-[background-clip:text]:bg-(image:--sweep)
+  supports-[background-clip:text]:bg-size-[0%_100%,100%_100%,0%_100%]
+  supports-[background-clip:text]:bg-no-repeat
+  supports-[background-clip:text]:[background-clip:text,text,border-box]
+  supports-[background-clip:text]:focus-visible:bg-size-[100%_100%]
+  supports-[background-clip:text]:focus-visible:outline-transparent
+  supports-[background-clip:text]:motion-safe:transition-[background-size]
+  forced-colors:bg-none forced-colors:text-[LinkText]
+">
   términos de envío
 </a>`,
   },

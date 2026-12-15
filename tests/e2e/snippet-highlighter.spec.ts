@@ -38,15 +38,39 @@ test('the copied highlighter snippet keeps its layers and sweep when focused', a
   await expect(link).toHaveCSS('background-size', /^100% 100%(, 100% 100%){0,2}$/);
 });
 
-test('the copied highlighter snippet fallback shows light text on the fill', async ({
+test('the copied highlighter snippet fallback keeps dark text and a visible outline', async ({
   page: browserPage,
 }) => {
   await browserPage.setContent(page(fallbackCss));
   const link = browserPage.locator('a');
-  await expect(link).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)');
   await expect(link).toHaveCSS('background-image', 'none');
+  await expect(link).toHaveCSS('color', 'rgb(23, 23, 23)');
   await link.focus();
   await expect(link).toHaveCSS('background-image', 'none');
-  await expect(link).toHaveCSS('background-color', 'rgb(29, 78, 216)');
-  await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(link).toHaveCSS('color', 'rgb(23, 23, 23)');
+  await expect(link).toHaveCSS('outline-style', 'solid');
+  await expect(link).toHaveCSS('outline-width', '2px');
+  await expect(link).toHaveCSS('outline-color', 'rgb(29, 78, 216)');
+});
+
+test('the copied highlighter snippet never makes the text transparent in forced colors', async ({
+  page: browserPage,
+}) => {
+  await browserPage.emulateMedia({ forcedColors: 'active' });
+  await browserPage.setContent(page(css));
+  const link = browserPage.locator('a');
+  await link.focus();
+  await expect(link).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+  await expect(link).toHaveCSS('background-image', 'none');
+});
+
+test('the copied highlighter snippet does not animate with reduced motion', async ({
+  page: browserPage,
+}) => {
+  await browserPage.emulateMedia({ reducedMotion: 'reduce' });
+  await browserPage.setContent(page(css));
+  const link = browserPage.locator('a');
+  await link.focus();
+  expect(await link.evaluate((element) => element.getAnimations().length)).toBe(0);
+  await expect(link).toHaveCSS('background-size', /^100% 100%(, 100% 100%){0,2}$/);
 });
