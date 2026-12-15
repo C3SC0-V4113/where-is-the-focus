@@ -27,7 +27,7 @@ pnpm run check
 
 ## Routes and languages
 
-`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.mjs`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration. Workers Static Assets uses `not_found_handling: "404-page"` to serve the nearest localized `404.html`: Spanish at the root and English under `/en/`.
+`/` is the unprefixed Spanish default and `/en/` serves English (`astro.config.ts`). Shared strings live in `src/i18n/messages.ts`, with English matching the Spanish dictionary shape; route chrome uses Astro without client hydration. Workers Static Assets uses `not_found_handling: "404-page"` to serve the nearest localized `404.html`: Spanish at the root and English under `/en/`.
 
 ## Building sections and labs
 

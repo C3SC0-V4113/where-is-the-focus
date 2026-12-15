@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
 
-import { generateHeaders } from '../../scripts/csp-headers.mjs';
+import { generateHeaders } from '../../scripts/csp-headers.ts';
 
 it('hashes inline scripts, styles and exact attribute values without duplicates', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'csp-headers-'));
