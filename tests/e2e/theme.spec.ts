@@ -146,7 +146,7 @@ for (const scenario of firstFrameCases) {
 
     expect(firstFrame.isDark).toBe(scenario.expectedDark);
     expect(expandHex(firstFrame.themeColor)).toBe(scenario.expectedDark ? '#0a0a0a' : '#ffffff');
-    expect(firstFrame.themeColor).toBe(await readThemeColorToken(page));
+    expect(expandHex(firstFrame.themeColor)).toBe(expandHex(await readThemeColorToken(page)));
     expect(firstFrame.bodyBackground).toBe(firstFrame.tokenBackground);
   });
 }

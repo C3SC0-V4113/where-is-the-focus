@@ -14,8 +14,9 @@ interface Props {
 }
 
 const { locale, noindex = false } = Astro.props;
-// Build-time value from the global.css token: valid HTML and a theme color even without JS.
-const themeColor = readThemeColors().light;
+// Build-time values from the global.css tokens: valid HTML without JS, and the head script picks the active one.
+const themeColors = readThemeColors();
+const themeColor = themeColors.light;
 const messages = locale === 'en' ? en : es;
 const title = Astro.props.pageTitle ?? messages.title;
 const description = Astro.props.pageDescription ?? messages.description;
@@ -37,7 +38,7 @@ const ogImage = site
   <head>
     <meta charset="utf-8" />
     <meta name="theme-color" content={themeColor} />
-    <script is:inline>
+    <script is:inline define:vars={{ themeColors }}>
       (() => {
         let theme = null;
         try {
@@ -54,6 +55,10 @@ const ogImage = site
         }
 
         document.documentElement.classList.toggle('dark', theme === 'dark');
+        // Same synchronous step as the class, so the first frame already has the right bar color.
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', themeColors[theme]);
       })();
     </script>
     <title>{title}</title>
@@ -96,17 +101,6 @@ const ogImage = site
     <slot name="head" />
   </head>
   <body class="flex min-h-svh flex-col">
-    <!-- Runs once the render-blocking stylesheet is loaded, so the theme-color token resolves before first paint. -->
-    <script is:inline>
-      (() => {
-        const color = getComputedStyle(document.documentElement)
-          .getPropertyValue('--theme-color')
-          .trim();
-        if (color) {
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
-        }
-      })();
-    </script>
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:text-foreground"
