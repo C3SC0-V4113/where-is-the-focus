@@ -119,7 +119,7 @@ test('touch icon and browser theme color follow the current theme without CSP er
   });
   expect(loaded).toEqual([180, 180]);
   const color = page.locator('meta[name="theme-color"]');
-  await expect(color).toHaveAttribute('content', '#ffffff');
+  await expect(color).toHaveAttribute('content', /^#(fff|ffffff)$/);
   await page.locator('header [data-slot="toggle-group-item"]').last().click();
   await expect(color).toHaveAttribute('content', '#0a0a0a');
   expect(

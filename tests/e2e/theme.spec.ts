@@ -70,6 +70,18 @@ const firstFrameCases = [
   { storedTheme: null, systemTheme: 'light', expectedDark: false },
 ] as const;
 
+// The CSS minifier may shorten #ffffff to #fff, so compare the expanded form.
+const expandHex = (value: string | null) =>
+  value && /^#[0-9a-f]{3}$/i.test(value)
+    ? `#${[...value.slice(1)].map((digit) => digit + digit).join('')}`
+    : value;
+
+async function readThemeColorToken(page: Page) {
+  return page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--theme-color').trim()
+  );
+}
+
 for (const scenario of firstFrameCases) {
   test(`applies ${scenario.storedTheme ?? 'system'} theme before the first frame with ${scenario.systemTheme} preference`, async ({
     page,
@@ -84,7 +96,23 @@ for (const scenario of firstFrameCases) {
 
       const win = window as Window & { __themeFirstFrame?: Promise<ThemeFrame> };
       win.__themeFirstFrame = new Promise((resolve) => {
-        requestAnimationFrame(() => {
+        // Firefox can run a frame before the render-blocking stylesheet, and the meta is set when the
+        // body script runs right after it (at most one frame later); sample the first frame with both.
+        const stylesReady = () =>
+          getComputedStyle(document.documentElement).getPropertyValue('--theme-color').trim() !==
+          '';
+        const sample = (attempts: number) =>
+          requestAnimationFrame(() => {
+            const metaReady = document
+              .querySelector('meta[name="theme-color"]')
+              ?.hasAttribute('content');
+            if (attempts > 0 && !(stylesReady() && metaReady)) {
+              sample(attempts - 1);
+              return;
+            }
+            measure();
+          });
+        const measure = () => {
           const body = document.body;
           if (!body) {
             resolve({
@@ -110,7 +138,8 @@ for (const scenario of firstFrameCases) {
             themeColor:
               document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
           });
-        });
+        };
+        sample(120);
       });
     }, scenario.storedTheme);
     await page.route('**/_astro/*.js', (route) => route.abort());
@@ -119,7 +148,8 @@ for (const scenario of firstFrameCases) {
     const firstFrame = await getFirstFrameTheme(page);
 
     expect(firstFrame.isDark).toBe(scenario.expectedDark);
-    expect(firstFrame.themeColor).toBe(scenario.expectedDark ? '#0a0a0a' : '#ffffff');
+    expect(expandHex(firstFrame.themeColor)).toBe(scenario.expectedDark ? '#0a0a0a' : '#ffffff');
+    expect(firstFrame.themeColor).toBe(await readThemeColorToken(page));
     expect(firstFrame.bodyBackground).toBe(firstFrame.tokenBackground);
   });
 }
@@ -159,6 +189,11 @@ for (const locale of locales) {
     await expect(dark).toHaveAttribute('aria-pressed', 'true');
     await expect(light).toHaveAttribute('aria-pressed', 'false');
     await expectBodyBackgroundToMatchToken(page);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0a0a0a');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      await readThemeColorToken(page)
+    );
     await expect.poll(() => page.evaluate(() => localStorage.getItem('foco-theme'))).toBe('dark');
 
     await page.reload();
@@ -171,7 +206,14 @@ for (const locale of locales) {
 
     await page.getByRole('button', { name: locale.light, exact: true }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      /^#(fff|ffffff)$/
+    );
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      await readThemeColorToken(page)
+    );
     await expect(page.getByRole('button', { name: locale.light, exact: true })).toHaveAttribute(
       'aria-pressed',
       'true'

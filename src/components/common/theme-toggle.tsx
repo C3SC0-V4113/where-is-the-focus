@@ -45,13 +45,14 @@ export function ThemeToggle({ label, light, dark }: Props) {
     const root = document.documentElement;
     root.classList.add('theme-switching');
     root.classList.toggle('dark', selectedTheme === 'dark');
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', selectedTheme === 'dark' ? '#0a0a0a' : '#ffffff');
     setStoredTheme(selectedTheme);
     window.dispatchEvent(new Event(themeChangeEvent));
     requestAnimationFrame(() => {
-      void getComputedStyle(root).color;
+      // Read the token in the same style flush that settles the theme, so no extra flush starts transitions.
+      const themeColor = getComputedStyle(root).getPropertyValue('--theme-color').trim();
+      if (themeColor) {
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
+      }
       root.classList.remove('theme-switching');
     });
   }
