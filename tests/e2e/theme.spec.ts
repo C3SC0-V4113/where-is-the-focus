@@ -5,6 +5,7 @@ type ThemeFrame = {
   isDark: boolean;
   bodyBackground: string | null;
   tokenBackground: string | null;
+  themeColor: string | null;
 };
 
 const locales = [
@@ -69,6 +70,18 @@ const firstFrameCases = [
   { storedTheme: null, systemTheme: 'light', expectedDark: false },
 ] as const;
 
+// The CSS minifier may shorten #ffffff to #fff, so compare the expanded form.
+const expandHex = (value: string | null) =>
+  value && /^#[0-9a-f]{3}$/i.test(value)
+    ? `#${[...value.slice(1)].map((digit) => digit + digit).join('')}`
+    : value;
+
+async function readThemeColorToken(page: Page) {
+  return page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--theme-color').trim()
+  );
+}
+
 for (const scenario of firstFrameCases) {
   test(`applies ${scenario.storedTheme ?? 'system'} theme before the first frame with ${scenario.systemTheme} preference`, async ({
     page,
@@ -83,13 +96,28 @@ for (const scenario of firstFrameCases) {
 
       const win = window as Window & { __themeFirstFrame?: Promise<ThemeFrame> };
       win.__themeFirstFrame = new Promise((resolve) => {
-        requestAnimationFrame(() => {
+        // Firefox can run a frame before the render-blocking stylesheet. Retry only until the
+        // stylesheet applies; the meta must already be correct in that very frame.
+        const stylesReady = () =>
+          getComputedStyle(document.documentElement).getPropertyValue('--theme-color').trim() !==
+          '';
+        const sample = (attempts: number) =>
+          requestAnimationFrame(() => {
+            if (attempts > 0 && !stylesReady()) {
+              sample(attempts - 1);
+              return;
+            }
+            measure();
+          });
+        const measure = () => {
           const body = document.body;
           if (!body) {
             resolve({
               isDark: document.documentElement.classList.contains('dark'),
               bodyBackground: null,
               tokenBackground: null,
+              themeColor:
+                document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
             });
             return;
           }
@@ -104,8 +132,11 @@ for (const scenario of firstFrameCases) {
             isDark: document.documentElement.classList.contains('dark'),
             bodyBackground,
             tokenBackground,
+            themeColor:
+              document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
           });
-        });
+        };
+        sample(120);
       });
     }, scenario.storedTheme);
     await page.route('**/_astro/*.js', (route) => route.abort());
@@ -114,6 +145,8 @@ for (const scenario of firstFrameCases) {
     const firstFrame = await getFirstFrameTheme(page);
 
     expect(firstFrame.isDark).toBe(scenario.expectedDark);
+    expect(expandHex(firstFrame.themeColor)).toBe(scenario.expectedDark ? '#0a0a0a' : '#ffffff');
+    expect(expandHex(firstFrame.themeColor)).toBe(expandHex(await readThemeColorToken(page)));
     expect(firstFrame.bodyBackground).toBe(firstFrame.tokenBackground);
   });
 }
@@ -153,6 +186,11 @@ for (const locale of locales) {
     await expect(dark).toHaveAttribute('aria-pressed', 'true');
     await expect(light).toHaveAttribute('aria-pressed', 'false');
     await expectBodyBackgroundToMatchToken(page);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0a0a0a');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      await readThemeColorToken(page)
+    );
     await expect.poll(() => page.evaluate(() => localStorage.getItem('foco-theme'))).toBe('dark');
 
     await page.reload();
@@ -165,6 +203,14 @@ for (const locale of locales) {
 
     await page.getByRole('button', { name: locale.light, exact: true }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      /^#(fff|ffffff)$/
+    );
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      await readThemeColorToken(page)
+    );
     await expect(page.getByRole('button', { name: locale.light, exact: true })).toHaveAttribute(
       'aria-pressed',
       'true'
@@ -208,9 +254,7 @@ for (const locale of locales) {
   });
 }
 
-test('theme changes update gallery highlight color without a transition smear', async ({
-  page,
-}) => {
+test('theme changes update gallery button color without a transition smear', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -226,9 +270,9 @@ test('theme changes update gallery highlight color without a transition smear', 
       if (!(button instanceof HTMLElement)) {
         throw new Error('Theme toggle button is unavailable.');
       }
-      const link = document.querySelector('[data-slot=pattern-highlight] a');
+      const link = document.querySelector('[data-pattern-invert]');
       if (!link) {
-        throw new Error('Gallery highlight link is unavailable.');
+        throw new Error('Gallery invert button is unavailable.');
       }
 
       const colorBefore = getComputedStyle(link).color;

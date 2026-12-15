@@ -4,7 +4,6 @@ import { useId, useState, type MouseEvent } from 'react';
 
 import { CodeExample } from '@/components/common/code-example';
 import { ComplianceBadge } from '@/components/common/compliance-badge';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { en, es, type Locale } from '@/i18n/messages';
@@ -74,7 +73,7 @@ export function LabObscured({ locale }: Props) {
       <div
         className={cn(
           'h-75 overflow-auto rounded-md border border-border bg-background',
-          scrollPadding && 'scroll-pt-15 scroll-pb-14'
+          scrollPadding && 'scroll-pt-(--header-h) scroll-pb-(--banner-h)'
         )}
         data-coverage-fallback={fallbackUsed ? 'true' : 'false'}
         ref={shopRef}
@@ -86,7 +85,7 @@ export function LabObscured({ locale }: Props) {
           <span>{copy.shop}</span>
           <span>{copy.cart}</span>
         </div>
-        <ul className="m-0 grid list-none gap-2 px-4 pt-2.5 pb-17.5" id="shop-products">
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 px-4 pt-2.5 pb-17.5" id="shop-products">
           {items.map((item) => (
             <li key={item.name}>
               <a
@@ -102,13 +101,16 @@ export function LabObscured({ locale }: Props) {
           ))}
         </ul>
         <div
-          className="sticky bottom-0 z-10 flex h-12 items-center justify-between gap-3 bg-brand px-4 text-sm text-brand-foreground"
+          className="sticky bottom-0 z-10 flex min-h-12 flex-wrap items-center justify-between gap-3 bg-brand px-4 py-2 text-sm text-brand-foreground"
           ref={bannerRef}
         >
-          <span>{copy.cookie}</span>
-          <Button size="sm" tabIndex={-1} type="button" variant="secondary">
+          <span className="min-w-0 flex-1 basis-32">{copy.cookie}</span>
+          <span
+            aria-hidden="true"
+            className="shrink-0 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium text-foreground"
+          >
             {copy.accept}
-          </Button>
+          </span>
         </div>
       </div>
 

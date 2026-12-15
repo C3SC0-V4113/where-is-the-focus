@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-const wranglerOrigin = 'http://127.0.0.1:8787';
+import { expectCsp } from './csp-contract';
+
+const wranglerOrigin = 'https://127.0.0.1:8787';
 const expectedHeaders = {
   'cross-origin-opener-policy': 'same-origin',
   'cross-origin-resource-policy': 'same-origin',
@@ -12,10 +14,9 @@ const expectedHeaders = {
   'x-content-type-options': 'nosniff',
   'x-xss-protection': '0',
   'x-frame-options': 'DENY',
-  'content-security-policy': "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
 };
 
-test.use({ baseURL: wranglerOrigin });
+test.use({ baseURL: wranglerOrigin, ignoreHTTPSErrors: true });
 
 test('Wrangler applies every planned security header to HTML, XML, and CSS assets', async ({
   request,
@@ -35,6 +36,7 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
     const response = await request.get(asset);
     expect(response.status(), `${asset} should be served successfully`).toBe(200);
     const headers = response.headers();
+    await expectCsp(response, page);
     for (const [name, value] of Object.entries(expectedHeaders)) {
       expect(headers[name], `${name} on ${asset}`).toBe(value);
     }
@@ -43,6 +45,7 @@ test('Wrangler applies every planned security header to HTML, XML, and CSS asset
   for (const path of ['/x', '/en/x']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
+    await expectCsp(response, page);
     for (const [name, value] of Object.entries(expectedHeaders)) {
       expect(response.headers()[name], `${name} on ${path}`).toBe(value);
     }

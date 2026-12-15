@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react';
+
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 
@@ -22,10 +24,18 @@ export function RangeField({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const sliderRef = useRef<HTMLDivElement>(null);
+  // The thumb lives in ui/ and has no getAriaValueText hook, so the unit is written on the input here.
+  useLayoutEffect(() => {
+    sliderRef.current
+      ?.querySelector('input[type="range"]')
+      ?.setAttribute('aria-valuetext', `${value}px`);
+  }, [value]);
   return (
     <div className="grid items-center gap-3 text-sm" data-lab-ring-range>
       <Label id={id}>{label}</Label>
       <Slider
+        ref={sliderRef}
         aria-labelledby={id}
         max={max}
         min={min}
@@ -33,7 +43,9 @@ export function RangeField({
         step={step}
         value={[value]}
       />
-      <output className="text-right font-mono text-xs">{value}px</output>
+      <span aria-hidden="true" className="text-right font-mono text-xs">
+        {value}px
+      </span>
     </div>
   );
 }

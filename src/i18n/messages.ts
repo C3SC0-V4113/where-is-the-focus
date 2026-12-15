@@ -306,6 +306,7 @@ export const es = {
       lab6: {
         title: 'Laboratorio 6',
         task: 'Llega a las pestañas con [[Tab]], muévete con [[←]] [[→]] y mira cómo cambia el tabindex.',
+        arrowInstructions: 'Usa las flechas izquierda y derecha.',
         tablist: 'Detalles del producto',
         tabs: ['Descripción', 'Medidas', 'Envío', 'Opiniones'],
         panels: [
@@ -723,6 +724,7 @@ export const en = {
       lab6: {
         title: 'Lab 6',
         task: 'Reach the tabs with [[Tab]], move with [[←]] [[→]] and watch the tabindex change.',
+        arrowInstructions: 'Use the left and right arrow keys.',
         tablist: 'Product details',
         tabs: ['Description', 'Dimensions', 'Shipping', 'Reviews'],
         panels: [

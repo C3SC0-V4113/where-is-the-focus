@@ -86,7 +86,10 @@ const states = ['ok', 'warn', 'bad'] as const;
     aria-label={text.legend}
   >
     {states.map((state, index) => (
-      <span data-slot="criteria-legend-item" class="inline-flex items-center gap-2">
+      <span
+        data-slot="criteria-legend-item"
+        class="inline-flex max-w-full items-center gap-2 wrap-anywhere"
+      >
         <ComplianceBadge state={state}>{labels[index]}</ComplianceBadge>
         {stateText[index]}
       </span>

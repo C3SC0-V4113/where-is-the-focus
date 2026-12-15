@@ -157,24 +157,24 @@ export function CodeExample({ css, tailwind, labels }: Props) {
         data-testid="code-example-block"
         className="rounded-sm border-code-fg/10 bg-code-bg text-code-fg dark:bg-code-bg"
       >
-        <CodeBlockHeader className="min-h-12 items-center border-b border-code-fg/10 px-3 py-2">
+        <CodeBlockHeader className="min-h-12 flex-wrap items-center border-b border-code-fg/10 px-3 py-2">
           <TabsList
             aria-label={labels.language}
             activateOnFocus
             variant="default"
-            className="h-8 gap-1 rounded-md bg-code-bg p-0.5 font-mono text-code-dim"
+            className="max-w-full gap-1 rounded-md bg-code-bg p-0.5 font-mono text-code-dim group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-8 max-sm:flex-wrap"
           >
             <TabsTrigger
               value="css"
               {...(!isHydrated && language === 'css' ? { tabIndex: 0 } : {})}
-              className="flex-none rounded-sm px-3 font-mono text-code-dim dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
+              className="flex-none rounded-sm px-3 font-mono text-code-dim max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
             >
               CSS
             </TabsTrigger>
             <TabsTrigger
               value="tw"
               {...(!isHydrated && language === 'tw' ? { tabIndex: 0 } : {})}
-              className="flex-none rounded-sm px-3 font-mono text-code-dim dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
+              className="flex-none rounded-sm px-3 font-mono text-code-dim max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
             >
               Tailwind
             </TabsTrigger>

@@ -125,10 +125,11 @@ for (const locale of locales) {
     await expect(control).toHaveAttribute('aria-checked', 'true');
     await label.click();
     await expect(control).toHaveAttribute('aria-checked', 'false');
-    const accept = lab.getByRole('button', { name: locale.accept, exact: true });
-    await expect(accept).toHaveAttribute('data-slot', 'button');
-    await expect(accept).toHaveAttribute('tabindex', '-1');
-    await expect(accept).toHaveAttribute('type', 'button');
+    await expect(lab.getByRole('button', { name: locale.accept, exact: true })).toHaveCount(0);
+    await expect(lab.getByText(locale.accept, { exact: true })).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
     await expect(
       lab.locator(
         '[data-shop], [data-shop-header], [data-shop-product], [data-product-name], [data-cookie-banner], [data-scroll-padding]'

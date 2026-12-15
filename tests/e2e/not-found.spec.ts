@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test.use({ ignoreHTTPSErrors: true });
+
 const cases = [
   {
     path: '/x',
@@ -24,7 +26,7 @@ const cases = [
 
 for (const entry of cases) {
   test(`${entry.path} offers an accessible way home`, async ({ page }) => {
-    const response = await page.goto(`http://127.0.0.1:8787${entry.path}`);
+    const response = await page.goto(`https://127.0.0.1:8787${entry.path}`);
     expect(response?.status()).toBe(entry.status);
     await expect(page.locator('html')).toHaveAttribute('lang', entry.locale);
     const heading = page.getByRole('heading', { level: 1, name: entry.heading });

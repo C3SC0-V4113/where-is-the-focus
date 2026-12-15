@@ -159,16 +159,46 @@ nav a:focus-visible::after { transform: scaleX(1); }`,
   },
   subrayador: {
     css: `a {
-  background: linear-gradient(var(--focus-color) 0 0)
-              no-repeat 0 100% / 0% 100%;
-  transition: background-size .25s, color .25s;
+  color: #171717;
+  text-decoration-color: var(--focus-color);
 }
 a:focus-visible {
-  outline: 2px solid transparent;
-  background-size: 100% 100%;
-  color: #fff;
+  outline: 2px solid var(--focus-color); /* without text-clipped backgrounds */
+}
+@supports (background: linear-gradient(#000 0 0) text) {
+  a {
+    color: transparent;
+    background:
+      linear-gradient(#fff 0 0) 0 0 / 0% 100% no-repeat text,
+      linear-gradient(#171717 0 0) 0 0 / 100% 100% no-repeat text,
+      linear-gradient(var(--focus-color) 0 0) 0 0 / 0% 100% no-repeat;
+  }
+  a:focus-visible {
+    outline-color: transparent;
+    background-size: 100% 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a { transition: background-size .25s; }
+  }
+}
+@media (forced-colors: active) {
+  a { color: LinkText; background: none; }
 }`,
-    tw: `<a class="bg-linear-to-r from-blue-700 to-blue-700 bg-no-repeat bg-size-[0%_100%] bg-left-bottom underline decoration-blue-700 transition-[background-size,color] focus-visible:bg-size-[100%_100%] focus-visible:text-white focus-visible:outline-hidden">
+    tw: `<a class="
+  [--sweep:linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(var(--color-blue-700),var(--color-blue-700))]
+  text-neutral-900 underline decoration-blue-700
+  focus-visible:outline-2 focus-visible:outline-blue-700
+  supports-[background:linear-gradient(#000_0_0)_text]:text-transparent
+  supports-[background:linear-gradient(#000_0_0)_text]:bg-(image:--sweep)
+  supports-[background:linear-gradient(#000_0_0)_text]:bg-size-[0%_100%,100%_100%,0%_100%]
+  supports-[background:linear-gradient(#000_0_0)_text]:bg-no-repeat
+  supports-[background:linear-gradient(#000_0_0)_text]:[background-clip:text,text,border-box]
+  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:bg-size-[100%_100%]
+  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:outline-transparent
+  supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:transition-[background-size]
+  supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:duration-250
+  forced-colors:bg-none forced-colors:text-[LinkText]
+">
   términos de envío
 </a>`,
   },

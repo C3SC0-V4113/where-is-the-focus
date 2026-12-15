@@ -1,14 +1,14 @@
-// @ts-check
-
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
 
+import { cspHeaders } from './scripts/csp-headers.ts';
 import { normalizeSiteUrl } from './src/lib/site-url.ts';
 
-/** @type {import('astro').AstroIntegration} */
-const siteUrlIntegration = {
+import type { AstroIntegration } from 'astro';
+
+const siteUrlIntegration: AstroIntegration = {
   name: 'site-url',
   hooks: {
     'astro:config:setup': ({ command, updateConfig }) => {
@@ -31,5 +31,5 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  integrations: [react(), siteUrlIntegration],
+  integrations: [react(), siteUrlIntegration, cspHeaders()],
 });

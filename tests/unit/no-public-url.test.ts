@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const sourceFiles = [
-  'astro.config.mjs',
+  'astro.config.ts',
   'playwright.config.ts',
   '.env.example',
   ...filesInDirectory('src/lib'),

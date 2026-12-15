@@ -3,6 +3,7 @@ import LangSwitch from '../components/common/lang-switch.astro';
 import { ThemeToggle } from '../components/common/theme-toggle';
 import SiteFooter from '../components/focus/site-footer.astro';
 import { en, es, type Locale } from '../i18n/messages';
+import { readThemeColors } from '../lib/theme-color';
 import '../styles/global.css';
 
 interface Props {
@@ -13,6 +14,9 @@ interface Props {
 }
 
 const { locale, noindex = false } = Astro.props;
+// Build-time values from the global.css tokens: valid HTML without JS, and the head script picks the active one.
+const themeColors = readThemeColors();
+const themeColor = themeColors.light;
 const messages = locale === 'en' ? en : es;
 const title = Astro.props.pageTitle ?? messages.title;
 const description = Astro.props.pageDescription ?? messages.description;
@@ -32,7 +36,9 @@ const ogImage = site
 
 <html lang={locale}>
   <head>
-    <script is:inline>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content={themeColor} />
+    <script is:inline define:vars={{ themeColors }}>
       (() => {
         let theme = null;
         try {
@@ -49,14 +55,18 @@ const ogImage = site
         }
 
         document.documentElement.classList.toggle('dark', theme === 'dark');
+        // Same synchronous step as the class, so the first frame already has the right bar color.
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', themeColors[theme]);
       })();
     </script>
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex" />}
-    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
     {alternateUrls && (
@@ -97,11 +107,14 @@ const ogImage = site
     >
       {messages.skipLink}
     </a>
-    <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 border-b border-border px-4 py-4">
-      <a href="#content" class="min-w-0 font-semibold text-foreground hover:underline">
+    <header class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-4">
+      <a
+        href="#content"
+        class="min-w-0 max-w-fit flex-1 font-semibold text-foreground hover:underline"
+      >
         {messages.title}
       </a>
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex max-w-full flex-wrap items-center gap-1.5">
         <LangSwitch locale={locale} current={noindex ? null : locale} />
         <ThemeToggle
           client:load
@@ -112,7 +125,11 @@ const ogImage = site
       </div>
     </header>
     <slot name="before-main" />
-    <main id="content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-16">
+    <main
+      id="content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-5xl flex-1 wrap-break-word px-4 py-16"
+    >
       <slot />
     </main>
     <slot name="after-main" />
