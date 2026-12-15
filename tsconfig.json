@@ -3,6 +3,7 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "playwright-report", "test-results", "blob-report"],
   "compilerOptions": {
+    "erasableSyntaxOnly": true,
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "baseUrl": ".",

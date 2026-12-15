@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
-import { en, es } from '../src/i18n/messages.ts';
+import { en, es, type Locale } from '../src/i18n/messages.ts';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 const publicDirectory = new URL('../public/', import.meta.url);
@@ -25,11 +25,11 @@ const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">
 </svg>
 `;
 
-function escapeHtml(value) {
+function escapeHtml(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-function titleLines(title, locale) {
+function titleLines(title: string, locale: Locale): string[] {
   const separator = locale === 'es' ? ' el ' : ' the ';
   const splitAt = title.toLocaleLowerCase(locale).lastIndexOf(separator);
   if (splitAt === -1) throw new Error(`Unable to split the localized title for ${locale}.`);
@@ -40,7 +40,7 @@ function titleLines(title, locale) {
   ];
 }
 
-function openGraphHtml(title, locale) {
+function openGraphHtml(title: string, locale: Locale): string {
   const lines = titleLines(title, locale)
     .map((line) => `<span>${escapeHtml(line)}</span>`)
     .join('');
@@ -97,7 +97,7 @@ function openGraphHtml(title, locale) {
 </html>`;
 }
 
-function makeIco(png) {
+function makeIco(png: Buffer): Buffer {
   const header = Buffer.alloc(22);
   header.writeUInt16LE(1, 2);
   header.writeUInt16LE(1, 4);
@@ -122,7 +122,7 @@ try {
   for (const [locale, messages] of [
     ['es', es],
     ['en', en],
-  ]) {
+  ] as const) {
     await page.setContent(openGraphHtml(messages.title, locale), { waitUntil: 'load' });
     const fontLoaded = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -143,7 +143,7 @@ try {
   await faviconPage.setContent(
     `<html><body style="margin:0;width:32px;height:32px"><img alt="" width="32" height="32" src="data:image/svg+xml;base64,${svgData}"></body></html>`
   );
-  await faviconPage.locator('img').evaluate((image) => image.decode());
+  await faviconPage.locator('img').evaluate((image) => (image as HTMLImageElement).decode());
   const faviconPng = await faviconPage.screenshot({ type: 'png', omitBackground: true });
   await writeFile(new URL('favicon.ico', publicDirectory), makeIco(faviconPng));
   await faviconPage.close();
@@ -156,7 +156,7 @@ try {
   await touchPage.setContent(
     `<html><body style="margin:0;width:180px;height:180px;background:white;display:grid;place-items:center"><img alt="" width="132" height="132" src="data:image/svg+xml;base64,${svgData}"></body></html>`
   );
-  await touchPage.locator('img').evaluate((image) => image.decode());
+  await touchPage.locator('img').evaluate((image) => (image as HTMLImageElement).decode());
   await writeFile(
     new URL('apple-touch-icon.png', publicDirectory),
     await touchPage.screenshot({ type: 'png' })
