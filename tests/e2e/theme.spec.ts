@@ -96,17 +96,14 @@ for (const scenario of firstFrameCases) {
 
       const win = window as Window & { __themeFirstFrame?: Promise<ThemeFrame> };
       win.__themeFirstFrame = new Promise((resolve) => {
-        // Firefox can run a frame before the render-blocking stylesheet, and the meta is set when the
-        // body script runs right after it (at most one frame later); sample the first frame with both.
+        // Firefox can run a frame before the render-blocking stylesheet. Retry only until the
+        // stylesheet applies; the meta must already be correct in that very frame.
         const stylesReady = () =>
           getComputedStyle(document.documentElement).getPropertyValue('--theme-color').trim() !==
           '';
         const sample = (attempts: number) =>
           requestAnimationFrame(() => {
-            const metaReady = document
-              .querySelector('meta[name="theme-color"]')
-              ?.hasAttribute('content');
-            if (attempts > 0 && !(stylesReady() && metaReady)) {
+            if (attempts > 0 && !stylesReady()) {
               sample(attempts - 1);
               return;
             }
