@@ -143,7 +143,9 @@ try {
   await faviconPage.setContent(
     `<html><body style="margin:0;width:32px;height:32px"><img alt="" width="32" height="32" src="data:image/svg+xml;base64,${svgData}"></body></html>`
   );
-  await faviconPage.locator('img').evaluate((image) => (image as HTMLImageElement).decode());
+  await faviconPage
+    .locator('img')
+    .evaluate<void, void, HTMLImageElement>((image) => image.decode());
   const faviconPng = await faviconPage.screenshot({ type: 'png', omitBackground: true });
   await writeFile(new URL('favicon.ico', publicDirectory), makeIco(faviconPng));
   await faviconPage.close();
@@ -156,7 +158,7 @@ try {
   await touchPage.setContent(
     `<html><body style="margin:0;width:180px;height:180px;background:white;display:grid;place-items:center"><img alt="" width="132" height="132" src="data:image/svg+xml;base64,${svgData}"></body></html>`
   );
-  await touchPage.locator('img').evaluate((image) => (image as HTMLImageElement).decode());
+  await touchPage.locator('img').evaluate<void, void, HTMLImageElement>((image) => image.decode());
   await writeFile(
     new URL('apple-touch-icon.png', publicDirectory),
     await touchPage.screenshot({ type: 'png' })
