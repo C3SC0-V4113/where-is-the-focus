@@ -3,6 +3,7 @@ import LangSwitch from '../components/common/lang-switch.astro';
 import { ThemeToggle } from '../components/common/theme-toggle';
 import SiteFooter from '../components/focus/site-footer.astro';
 import { en, es, type Locale } from '../i18n/messages';
+import { readThemeColors } from '../lib/theme-color';
 import '../styles/global.css';
 
 interface Props {
@@ -13,6 +14,8 @@ interface Props {
 }
 
 const { locale, noindex = false } = Astro.props;
+// Build-time value from the global.css token: valid HTML and a theme color even without JS.
+const themeColor = readThemeColors().light;
 const messages = locale === 'en' ? en : es;
 const title = Astro.props.pageTitle ?? messages.title;
 const description = Astro.props.pageDescription ?? messages.description;
@@ -33,7 +36,7 @@ const ogImage = site
 <html lang={locale}>
   <head>
     <meta charset="utf-8" />
-    <meta name="theme-color" />
+    <meta name="theme-color" content={themeColor} />
     <script is:inline>
       (() => {
         let theme = null;
