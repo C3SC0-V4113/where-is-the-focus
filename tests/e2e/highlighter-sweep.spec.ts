@@ -137,7 +137,7 @@ for (const locale of [
           if ('cssRules' in rule) {
             const nested =
               inSupports ||
-              (rule instanceof CSSSupportsRule && /background-clip/.test(rule.conditionText));
+              (rule instanceof CSSSupportsRule && /background:.*\btext\b/.test(rule.conditionText));
             walk(rule.cssRules as CSSRuleList, nested);
           }
         }
@@ -157,7 +157,7 @@ for (const locale of [
       await page.route('**/*.css', async (route) => {
         const response = await route.fetch();
         const body = (await response.text()).replace(
-          /@supports[^{]*background-clip[^{]*\{/g,
+          /@supports[^{]*background[^{]*\{/g,
           '@supports (not (display:block)){'
         );
         await route.fulfill({ response, body });

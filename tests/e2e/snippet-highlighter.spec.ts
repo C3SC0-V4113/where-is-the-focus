@@ -4,7 +4,7 @@ import { getSnippetCode, snippets } from '@/lib/focus/snippets';
 
 const css = getSnippetCode(snippets.subrayador, 'css', 'en');
 const fallbackCss = css.replaceAll(
-  '@supports (background-clip: text)',
+  '@supports (background: linear-gradient(#000 0 0) text)',
   '@supports (not (display: block))'
 );
 

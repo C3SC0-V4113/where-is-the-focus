@@ -160,11 +160,12 @@ nav a:focus-visible::after { transform: scaleX(1); }`,
   subrayador: {
     css: `a {
   color: #171717;
+  text-decoration-color: var(--focus-color);
 }
 a:focus-visible {
-  outline: 2px solid var(--focus-color); /* without background-clip: text */
+  outline: 2px solid var(--focus-color); /* without text-clipped backgrounds */
 }
-@supports (background-clip: text) {
+@supports (background: linear-gradient(#000 0 0) text) {
   a {
     color: transparent;
     background:
@@ -185,16 +186,17 @@ a:focus-visible {
 }`,
     tw: `<a class="
   [--sweep:linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(var(--color-blue-700),var(--color-blue-700))]
-  text-neutral-900 underline
+  text-neutral-900 underline decoration-blue-700
   focus-visible:outline-2 focus-visible:outline-blue-700
-  supports-[background-clip:text]:text-transparent
-  supports-[background-clip:text]:bg-(image:--sweep)
-  supports-[background-clip:text]:bg-size-[0%_100%,100%_100%,0%_100%]
-  supports-[background-clip:text]:bg-no-repeat
-  supports-[background-clip:text]:[background-clip:text,text,border-box]
-  supports-[background-clip:text]:focus-visible:bg-size-[100%_100%]
-  supports-[background-clip:text]:focus-visible:outline-transparent
-  supports-[background-clip:text]:motion-safe:transition-[background-size]
+  supports-[background:linear-gradient(#000_0_0)_text]:text-transparent
+  supports-[background:linear-gradient(#000_0_0)_text]:bg-(image:--sweep)
+  supports-[background:linear-gradient(#000_0_0)_text]:bg-size-[0%_100%,100%_100%,0%_100%]
+  supports-[background:linear-gradient(#000_0_0)_text]:bg-no-repeat
+  supports-[background:linear-gradient(#000_0_0)_text]:[background-clip:text,text,border-box]
+  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:bg-size-[100%_100%]
+  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:outline-transparent
+  supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:transition-[background-size]
+  supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:duration-250
   forced-colors:bg-none forced-colors:text-[LinkText]
 ">
   términos de envío
