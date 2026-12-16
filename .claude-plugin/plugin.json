@@ -1,0 +1,9 @@
+{
+  "name": "focus",
+  "description": "Skills for visible, accessible focus states under WCAG 2.2: indicator, high contrast, covered focus, focus management, composite components, creative patterns, design system and review. CSS, Tailwind and shadcn/ui.",
+  "version": "0.1.0",
+  "author": { "name": "Francisco Valle" },
+  "homepage": "https://where-is-the-focus.cescovalledev.workers.dev",
+  "repository": "https://github.com/C3SC0-V4113/where-is-the-focus",
+  "license": "MIT"
+}

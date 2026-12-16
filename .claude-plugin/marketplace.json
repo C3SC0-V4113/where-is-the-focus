@@ -1,0 +1,12 @@
+{
+  "name": "focus",
+  "description": "Skills for visible and accessible focus states under WCAG 2.2.",
+  "owner": { "name": "Francisco Valle" },
+  "plugins": [
+    {
+      "name": "focus",
+      "source": "./",
+      "description": "Focus states: indicator, high contrast, covered focus, focus management, composite components, creative patterns, design system and review."
+    }
+  ]
+}
