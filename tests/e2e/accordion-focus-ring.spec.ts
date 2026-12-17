@@ -467,6 +467,62 @@ for (const route of routes) {
       await expectFocusRingNotClipped(trigger);
     });
 
+    test(`FAQ accordion at ${route.path} in ${theme} mode keeps focus corners off the open answer text`, async ({
+      page,
+    }) => {
+      const { trigger } = await loadFaq(page, route.path, theme);
+      await tabToTrigger(page, trigger);
+      await page.keyboard.press('Enter');
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await expect(trigger).toBeFocused();
+      const panel = page.locator('#questions [data-slot="accordion-content"]').first();
+      await expect(panel).toBeVisible();
+      await expect
+        .poll(() =>
+          panel.evaluate(
+            (element) =>
+              element.getAnimations({ subtree: true }).length === 0 &&
+              element.getBoundingClientRect().height > 0
+          )
+        )
+        .toBe(true);
+
+      const overlaps = await trigger.evaluate((element) => {
+        const panelElement = element
+          .closest('[data-slot="accordion-item"]')!
+          .querySelector('[data-slot="accordion-content"]')!;
+        const textBoxes: DOMRect[] = [];
+        const walker = document.createTreeWalker(panelElement, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!node.textContent?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          textBoxes.push(...[...range.getClientRects()].filter((box) => box.width > 0));
+        }
+        const corners = [
+          ...element.querySelectorAll<HTMLElement>('[data-slot="accordion-focus-corner"]'),
+        ].map((corner) => corner.getBoundingClientRect());
+        return {
+          textCount: textBoxes.length,
+          cornerCount: corners.length,
+          hits: corners.flatMap(
+            (corner) =>
+              textBoxes.filter(
+                (box) =>
+                  corner.left < box.right &&
+                  corner.right > box.left &&
+                  corner.top < box.bottom &&
+                  corner.bottom > box.top
+              ).length
+          ),
+        };
+      });
+
+      expect(overlaps.textCount).toBeGreaterThan(0);
+      expect(overlaps.cornerCount).toBe(4);
+      expect(overlaps.hits.filter((hit) => hit > 0)).toEqual([]);
+    });
+
     test(`FAQ accordion at ${route.path} in ${theme} mode has no tagged axe violations while open and focused`, async ({
       page,
     }) => {
