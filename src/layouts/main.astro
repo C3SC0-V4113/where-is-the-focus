@@ -61,6 +61,46 @@ const ogImage = site
           ?.setAttribute('content', themeColors[theme]);
       })();
     </script>
+    <script is:inline>
+      // Preserve fragment focus, but let pointer clicks establish their own Tab start point.
+      document.addEventListener('pointerdown', (event) => {
+        const main = document.getElementById('content');
+        if (main && event.target instanceof Node && main.contains(event.target)) {
+          if (document.activeElement === main) main.blur();
+          main.removeAttribute('tabindex');
+          const containers = [];
+          for (
+            let element =
+              event.target instanceof Element ? event.target : event.target.parentElement;
+            element && element !== main;
+            element = element.parentElement
+          ) {
+            if (
+              element.getAttribute('tabindex') === '-1' &&
+              !element.matches('a[href], button, input, select, textarea')
+            ) {
+              element.removeAttribute('tabindex');
+              containers.push(element);
+            }
+          }
+          // Preserve programmatic focus for widgets after the pointer's default action.
+          setTimeout(() => {
+            for (const element of containers) {
+              if (!element.hasAttribute('tabindex')) element.setAttribute('tabindex', '-1');
+            }
+          }, 0);
+        }
+      });
+      document.addEventListener('click', (event) => {
+        const link = event.target instanceof Element && event.target.closest('a[href="#content"]');
+        if (link) document.getElementById('content')?.setAttribute('tabindex', '-1');
+      });
+      document.addEventListener('focusout', (event) => {
+        if (event.target instanceof HTMLElement && event.target.id === 'content') {
+          event.target.removeAttribute('tabindex');
+        }
+      });
+    </script>
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="viewport" content="width=device-width" />
