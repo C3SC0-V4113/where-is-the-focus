@@ -1,4 +1,7 @@
 ---
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import literataFont from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
+
 import LangSwitch from '../components/common/lang-switch.astro';
 import { ThemeToggle } from '../components/common/theme-toggle';
 import SiteFooter from '../components/focus/site-footer.astro';
@@ -104,6 +107,8 @@ const ogImage = site
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="viewport" content="width=device-width" />
+    <link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={literataFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />

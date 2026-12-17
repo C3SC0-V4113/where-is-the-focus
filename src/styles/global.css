@@ -16,6 +16,24 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Local fallbacks are adjusted to keep the hero's line breaks close while fonts load. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  font-style: normal;
+  font-weight: 700 900;
+  font-stretch: 62% 125%;
+  size-adjust: 80%;
+}
+
+@font-face {
+  font-family: 'Literata Fallback';
+  src: local('Georgia'), local('DejaVu Serif');
+  font-style: normal;
+  font-weight: 200 900;
+  size-adjust: 95%;
+}
+
 @font-face {
   font-family: 'Literata Variable';
   font-style: normal;
@@ -77,8 +95,8 @@
   --color-destructive-text: var(--destructive-text);
   --color-destructive-muted: var(--destructive-muted);
   --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
-  --font-display: 'Archivo Variable', 'Arial Narrow', Impact, sans-serif;
+  --font-serif: 'Literata Variable', 'Literata Fallback', Georgia, 'Times New Roman', serif;
+  --font-display: 'Archivo Variable', 'Archivo Fallback', 'Arial Narrow', Impact, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   --font-heading: var(--font-display);
   --color-code-bg: var(--code-bg);
