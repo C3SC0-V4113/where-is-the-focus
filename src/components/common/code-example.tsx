@@ -52,7 +52,12 @@ const HighlightedContent = memo(function HighlightedContent({
     return { key: `${text}:${occurrence}`, text };
   });
   return (
-    <CodeBlockContent ref={contentRef} tabIndex={tabIndex} data-testid="code-example-content">
+    <CodeBlockContent
+      ref={contentRef}
+      tabIndex={tabIndex}
+      data-focus-release
+      data-testid="code-example-content"
+    >
       {lines.map(({ key, text }, lineNumber) => (
         <span className="block min-h-lh" key={key}>
           <CodeHighlight code={text} />
@@ -201,6 +206,7 @@ export function CodeExample({ css, tailwind, labels }: Props) {
             keepMounted
             hidden={false}
             tabIndex={-1}
+            data-focus-release
             aria-hidden={language !== 'css'}
             className="col-start-1 row-start-1 m-0 aria-hidden:invisible"
           >
@@ -215,6 +221,7 @@ export function CodeExample({ css, tailwind, labels }: Props) {
             keepMounted
             hidden={false}
             tabIndex={-1}
+            data-focus-release
             aria-hidden={language !== 'tw'}
             className="col-start-1 row-start-1 m-0 aria-hidden:invisible"
           >
