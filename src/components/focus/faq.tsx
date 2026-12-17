@@ -58,7 +58,7 @@ export function FAQ({ locale }: Props) {
           >
             {question}
           </AccordionTrigger>
-          <AccordionContent className="max-w-prose pt-2 pb-5 font-serif text-base">
+          <AccordionContent className="max-w-prose pt-3 pb-5 font-serif text-base">
             <p className="m-0">
               <Answer text={answer} linkText={answerLink} />
             </p>

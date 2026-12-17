@@ -467,7 +467,7 @@ for (const route of routes) {
       await expectFocusRingNotClipped(trigger);
     });
 
-    test(`FAQ accordion at ${route.path} in ${theme} mode keeps focus corners off the open answer text`, async ({
+    test(`FAQ accordion at ${route.path} in ${theme} mode keeps focus corners at least 1px off the open answer text`, async ({
       page,
     }) => {
       const { trigger } = await loadFaq(page, route.path, theme);
@@ -509,10 +509,10 @@ for (const route of routes) {
             (corner) =>
               textBoxes.filter(
                 (box) =>
-                  corner.left < box.right &&
-                  corner.right > box.left &&
-                  corner.top < box.bottom &&
-                  corner.bottom > box.top
+                  corner.left < box.right + 1 &&
+                  corner.right > box.left - 1 &&
+                  corner.top < box.bottom + 1 &&
+                  corner.bottom > box.top - 1
               ).length
           ),
         };
