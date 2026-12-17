@@ -1,0 +1,68 @@
+---
+name: focus-indicator
+description: 'Designs the focus indicator. Shows focus for keyboard users only (:focus-visible), chooses between a single and a double ring, reaches 3:1 on any background and fixes broken rings on linked images. Use it when the focus ring shows after a click, when outline: none removes focus, or when the ring is hard to see or broken.'
+---
+
+# Focus indicator
+
+What focus looks like: the selector, the shape of the ring and its contrast. High contrast mode lives in `focus-forced-colors`, whatever covers focus in `focus-not-obscured` and the alternatives to the ring in `focus-creative`.
+
+Load the reference for the stack `focus` detected:
+
+| Stack            | Reference                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| CSS              | [references/css.md](references/css.md)                                                            |
+| Tailwind v4 / v3 | [references/tailwind.md](references/tailwind.md)                                                  |
+| shadcn/ui        | [references/tailwind.md](references/tailwind.md) and [references/shadcn.md](references/shadcn.md) |
+
+## Keyboard, not click
+
+`:focus` matches any focus, including after a click. `:focus-visible` matches only when the browser thinks the user needs to see it: when using the keyboard, or when a script moves focus after the keyboard was used. It works in every current browser since 2022. This one selector swap settles almost every complaint: mouse users stop seeing rings and keyboard users keep them.
+
+In text fields, `:focus` is correct.
+
+If a component library applies focus with `:focus` or with its own class (`.Mui-focusVisible`), adjust its theme tokens instead of overriding it with global CSS.
+
+## A ring built for its background
+
+A one-color ring works on one background and vanishes on another: on the brand color it can drop to 1:1. A **double ring**, with one light band and one dark band, always has a band that contrasts. Use it when focus appears on dark, brand, photo or gradient backgrounds. On white the two look almost identical, which is why the difference is easy to miss in review.
+
+Dashed and dotted rings are fine on a flat color. On a photo their gaps let the image through and the outline fragments.
+
+Measure the contrast of the band that stands out most against **each** background where it appears. A token or `currentColor` only passes if that measurement passes.
+
+## A ring that sits outside the control
+
+Brackets, corners, frames and large offsets are drawn outside the element. Whatever is drawn there lands on top of the neighbor: an open accordion panel, the next card, the next row. Check the indicator with the neighbor open:
+
+- Keep the extension small (8 px past the control at most) and `pointer-events: none`, so it never steals clicks.
+- The drawn part must not hide or reduce the contrast of neighboring text. A thin stroke is fine; a filled veil is not.
+- Give the control `scroll-margin` equal to the extension, or the viewport edge will clip it after Tab (see `focus-not-obscured`).
+- If it still collides, draw it inside (`outline-offset` negative, `inset-ring`).
+
+The where-is-the-focus site draws four 18 px viewfinder corners 8 px outside every accordion trigger. They are `aria-hidden`, `pointer-events-none`, hidden under `forced-colors` (where the transparent outline takes over) and sit on a trigger with `scroll-margin` of 8 px.
+
+## Elements that wrap images
+
+An inline `<a>` around an `<img>` produces a box shorter than the image, with a gap underneath, and the ring looks broken. The link must be `display: block` with the same `border-radius` as the image. Separate the ring from the photo by 4-6 px with `outline-offset`, or draw it inside if an `overflow: hidden` or a neighboring card would clip it.
+
+## Starting values
+
+3 px width, 3 px offset and a focus color with at least 3:1 against the surface. For 2.4.13 (AAA), a solid 2 px perimeter with 3:1 of change already passes.
+
+Name the tokens the same everywhere (`--focus-color`, `--focus-gap`, `--focus-width`, `--focus-offset`, plus `--focus-color-on-dark` for dark or brand surfaces). `focus-design-system` defines them.
+
+## Animation
+
+If the ring appears with a transition or a bounce, switch it off under `prefers-reduced-motion: reduce`. The end state must look the same.
+
+## What to look for in a review
+
+| Pattern                                    | Fix                                           |
+| ------------------------------------------ | --------------------------------------------- |
+| `:focus` / `focus:` on buttons and links   | `:focus-visible` / `focus-visible:`           |
+| `outline: none` with no replacement        | Restore the ring with the token               |
+| One-color ring on brand, dark or photo     | Double ring                                   |
+| Ring with opacity                          | Opaque color with 3:1                         |
+| Inline `<a>` wrapping `<img>`              | `display: block` and inherited radius         |
+| Brackets or a large offset over a neighbor | Shrink it, `scroll-margin`, or draw it inside |
