@@ -102,10 +102,11 @@ a:focus-visible {
 @supports (background: linear-gradient(#000 0 0) text) {
   a {
     color: transparent;
+    /* Layers, top to bottom: light text (swept in), dark text (underneath), the fill. */
     background:
       linear-gradient(#fff 0 0) 0 0 / 0% 100% no-repeat text,
-      /* light text, swept in */ linear-gradient(var(--text) 0 0) 0 0 / 100% 100% no-repeat text,
-      /* dark text underneath */ linear-gradient(var(--focus-color) 0 0) 0 0 / 0% 100% no-repeat; /* the fill */
+      linear-gradient(var(--text) 0 0) 0 0 / 100% 100% no-repeat text,
+      linear-gradient(var(--focus-color) 0 0) 0 0 / 0% 100% no-repeat;
   }
   a:focus-visible {
     outline-color: transparent; /* the fill replaces the plain outline */
@@ -239,7 +240,8 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
   text-underline-offset: 4px;
 }
 .card:focus-visible .title::after {
-  content: ' →';
+  content: ' →'; /* fallback */
+  content: ' →' / ''; /* empty alt text: screen readers skip the arrow */
 }
 ```
 
@@ -253,7 +255,8 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
   font-weight: 700;
 }
 .menu button:focus-visible::before {
-  content: '›';
+  content: '›'; /* fallback */
+  content: '›' / '';
 }
 ```
 

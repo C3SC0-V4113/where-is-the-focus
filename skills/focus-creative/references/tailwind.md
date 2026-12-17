@@ -1,6 +1,6 @@
 # Creative focus · Tailwind
 
-Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the project's token. All of them keep `outline-hidden` (a transparent outline for high contrast mode). In Tailwind v3, use `outline-none` instead, and see the v3 table in `focus-indicator` for the values that need arbitrary syntax (`border-b-[3px]`, `bg-[length:…]`, `bg-gradient-to-r`).
+Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the project's token. All of them keep `focus-visible:outline-hidden` (or `focus:outline-hidden` on text fields), which leaves a transparent outline for high contrast mode. In Tailwind v3, use `outline-none` instead, and see the v3 table in `focus-indicator` for the values that need arbitrary syntax (`border-b-[3px]`, `bg-[length:…]`, `bg-gradient-to-r`).
 
 ## 1. Growing line under the field
 
@@ -44,7 +44,7 @@ Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the proj
 
 ## 5. Highlighter
 
-Three layers sweep together; the `supports-[…]` variant guards the exact syntax in use (the `text` keyword in the `background` shorthand), and `forced-colors:` brings the text back.
+Three layers sweep together. The `supports-[…]` variant uses the same guard as the CSS reference, the `text` keyword in the `background` shorthand. That is the stricter test: the class list sets the layers with `bg-(image:…)` and the clip with a longhand, but only browsers that parse the shorthand form get the transparent text. `forced-colors:` brings the text back.
 
 ```html
 <a
@@ -135,7 +135,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
     class="grayscale transition-[filter] group-hover:grayscale-0 group-focus-visible:grayscale-0"
   />
   <span
-    class="decoration-blue-700 decoration-3 underline-offset-4 group-focus-visible:underline group-focus-visible:after:content-['_→']"
+    class="decoration-blue-700 decoration-3 underline-offset-4 group-focus-visible:underline group-focus-visible:after:content-['_→'_/_'']"
   >
     Destinations
   </span>
@@ -146,7 +146,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 
 ```html
 <button
-  class="w-full px-3 py-2 text-left focus-visible:bg-blue-50 focus-visible:font-bold focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden focus-visible:before:content-['›']"
+  class="w-full px-3 py-2 text-left focus-visible:bg-blue-50 focus-visible:font-bold focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden focus-visible:before:content-['›'_/_'']"
 >
   Move to folder
 </button>
@@ -194,4 +194,4 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 
 ## shadcn/ui
 
-shadcn components already draw a global ring from `--ring`. To use a creative pattern on one component, cancel the ring on that component (`focus-visible:ring-0`, `focus-visible:shadow-none` if the project applies it as a shadow) and keep `outline-hidden` (or `not-forced-colors:outline-hidden` when a global `forced-colors` rule paints the outline). Do not edit `components/ui/` for a one-off pattern: pass it through `className`.
+shadcn components already draw a global ring from `--ring`. To use a creative pattern on one component, cancel the ring on that component (`focus-visible:ring-0`, `focus-visible:shadow-none` if the project applies it as a shadow) and keep `focus-visible:outline-hidden`. When a global `:focus-visible` rule supplies the outline (as in a project that applies one `focus-ring` utility to every focusable element), use `not-forced-colors:outline-hidden` so forced colors fall to that rule. Do not edit `components/ui/` for a one-off pattern: pass it through `className`.

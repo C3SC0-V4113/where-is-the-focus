@@ -15,7 +15,7 @@ The JS is the same as in this skill's CSS reference.
 </button>
 ```
 
-`outline-hidden` (not `outline-none`) leaves the transparent outline that high contrast mode repaints. In Tailwind v3, use `outline-none` and `ring-2 ring-inset` in place of `inset-ring-2`, and `border-b-[3px]`.
+`focus-visible:outline-hidden` (not `outline-none`) leaves the transparent outline that high contrast mode repaints. In Tailwind v3, use `outline-none` and `ring-2 ring-inset` in place of `inset-ring-2`, and `border-b-[3px]`.
 
 ## Virtual focus
 

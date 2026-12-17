@@ -22,7 +22,7 @@ Load the reference for the stack:
 2. **Optional reinforcement** with a system color (`Highlight`, `CanvasText`) inside `@media (forced-colors: active)`.
 3. **Virtual focus** (an `.is-active` class, the option of an `aria-activedescendant`, an element marked by JS) has no `:focus-visible` of its own. It needs its own `outline` under `forced-colors`.
 4. **Avoid `forced-color-adjust: none`** except on logos or color swatches. It switches off the system's adaptation and the contrast becomes your responsibility.
-5. **Borders, yes.** A `border-color` change survives (in a system color). A `background` change does not.
+5. **Border width and style survive; border color does not.** In forced colors both states get the same system color, so a change that only alters `border-color` disappears. Signal state with border width or style, an underline or the outline. A `background` change does not survive either.
 6. **Text hidden to make an effect work must come back.** Effects that set `color: transparent` and paint the text through `background-clip: text` lose their background in forced colors, so the text becomes invisible. Restore it inside `@media (forced-colors: active)` with `color: LinkText` (or `CanvasText`) and `background: none`. See `focus-creative`.
 7. **Decorations can hide.** Drawn extras (corners, frames, veils) can be `display: none` under `forced-colors` when the transparent outline already gives focus, so system colors never fight them.
 

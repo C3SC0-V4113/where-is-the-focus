@@ -2,7 +2,7 @@
 
 Examples in Tailwind v4. The differences from v3 are at the end.
 
-## Keyboard yes, click no
+## Keyboard, not click
 
 ```html
 <!-- Before: also shows after every click -->
@@ -36,7 +36,7 @@ Examples in Tailwind v4. The differences from v3 are at the end.
 
 ## Double ring
 
-`ring-*` and `ring-offset-*` use `box-shadow`. Underneath goes `outline-hidden`, which leaves a transparent outline for high contrast mode.
+`ring-*` and `ring-offset-*` use `box-shadow`. Underneath goes `focus-visible:outline-hidden`, which removes the outline in normal mode and, under `forced-colors: active`, leaves a transparent outline that the system repaints.
 
 ```html
 <button
@@ -78,7 +78,7 @@ Inside, if the parent has `overflow-hidden`:
 ## Indicators drawn outside the control
 
 ```html
-<button class="group relative scroll-my-2 outline-hidden">
+<button class="group relative scroll-my-2 focus-visible:outline-hidden">
   Question
   <span
     aria-hidden="true"
@@ -87,7 +87,7 @@ Inside, if the parent has `overflow-hidden`:
 </button>
 ```
 
-`forced-colors:hidden` hides the decoration in high contrast mode. The transparent outline from `outline-hidden` is what the system repaints there, so the control keeps a visible indicator.
+`forced-colors:hidden` hides the decoration in high contrast mode. The transparent outline from `focus-visible:outline-hidden` is what the system repaints there, so the control keeps a visible indicator. Keep `outline-hidden` behind `focus-visible:`: on its own it paints a system outline on every control at rest in forced colors, and the focused one can no longer be told apart.
 
 ## Motion
 
