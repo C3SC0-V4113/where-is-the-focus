@@ -1,6 +1,6 @@
 ---
 name: focus-indicator
-description: Designs the focus indicator. Shows focus for keyboard users only (:focus-visible), chooses between a single and a double ring, reaches 3:1 on any background and fixes broken rings on linked images.
+description: 'Designs the focus indicator. Shows focus for keyboard users only (:focus-visible), chooses between a single and a double ring, reaches 3:1 on any background and fixes broken rings on linked images. Use it when the focus ring shows after a click, when outline: none removes focus, or when the ring is hard to see or broken.'
 ---
 
 # Focus indicator
@@ -15,7 +15,7 @@ Load the reference for the stack `focus` detected:
 | Tailwind v4 / v3 | [references/tailwind.md](references/tailwind.md)                                                  |
 | shadcn/ui        | [references/tailwind.md](references/tailwind.md) and [references/shadcn.md](references/shadcn.md) |
 
-## Keyboard yes, click no
+## Keyboard, not click
 
 `:focus` matches any focus, including after a click. `:focus-visible` matches only when the browser thinks the user needs to see it: when using the keyboard, or when a script moves focus after the keyboard was used. It works in every current browser since 2022. This one selector swap settles almost every complaint: mouse users stop seeing rings and keyboard users keep them.
 

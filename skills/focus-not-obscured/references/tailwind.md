@@ -2,12 +2,18 @@
 
 ## Reserve the space of what is fixed
 
+On the document root: 72px at the top, 56px at the bottom.
+
 ```html
-<!-- On the document root: 72px at the top, 56px at the bottom -->
 <html class="scroll-pt-18 scroll-pb-14">
-  <!-- Or on the container that scrolls -->
-  <div class="h-80 scroll-pt-15 scroll-pb-14 overflow-auto">…</div>
+  …
 </html>
+```
+
+Or on the container that scrolls:
+
+```html
+<div class="h-80 scroll-pt-15 scroll-pb-14 overflow-auto">…</div>
 ```
 
 Give each focusable its own margin for the ring:

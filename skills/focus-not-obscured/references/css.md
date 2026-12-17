@@ -24,17 +24,20 @@ html {
 ```js
 // The header grows when the window narrows or a notice appears,
 // and larger text makes both taller: measure instead of guessing.
-const measure = (el, prop, extra = 8) => {
-  const update = () => el.parentElement.style.setProperty(prop, `${el.offsetHeight + extra}px`);
+const measure = (el, prop, { root = document.documentElement, extra = 8 } = {}) => {
+  if (!el) return null;
+  const update = () => root.style.setProperty(prop, `${el.offsetHeight + extra}px`);
   update();
-  return new ResizeObserver(update).observe(el);
+  const observer = new ResizeObserver(update);
+  observer.observe(el);
+  return observer; // call observer.disconnect() on teardown
 };
 
 measure(document.querySelector('.site-header'), '--header-h');
 measure(document.querySelector('.cookie-banner'), '--banner-h');
 ```
 
-Set the variable on the element that owns the scroll (the root for a page, the container for a panel) so `scroll-padding` can read it. Disconnect the observer when the component is removed.
+Write the variable on the element that owns the scroll: the root for a page (the default above), or the container for a panel (`{ root: panel }`). Custom properties inherit downward, so a value written on a child never reaches `scroll-padding` on `html`. Disconnect the observer when the component is removed.
 
 ## Carousel or scrolling list: leave room for the ring
 

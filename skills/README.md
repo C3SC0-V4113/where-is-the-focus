@@ -49,7 +49,7 @@ In Claude Code, as a plugin:
 /plugin install focus@focus
 ```
 
-Or copy the folders in `skills/` into your project's `.claude/skills/`. All of them can be invoked with a slash (`/focus`, `/focus-creative`, and so on).
+Or copy the folders in `skills/` into your project's `.claude/skills/`. Installed with the skills CLI or copied, they are invoked as `/focus`, `/focus-review` and so on; installed as a plugin, they are namespaced (`/focus:focus-review`).
 
 ## Tailwind versions
 

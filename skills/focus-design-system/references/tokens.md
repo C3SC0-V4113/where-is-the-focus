@@ -34,16 +34,16 @@ A double ring is two shadows built from the tokens, plus the transparent outline
       "$value": [
         {
           "color": "{focus.gap}",
-          "offsetX": "0",
-          "offsetY": "0",
-          "blur": "0",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "0px",
           "spread": "{focus.offset}"
         },
         {
           "color": "{focus.color}",
-          "offsetX": "0",
-          "offsetY": "0",
-          "blur": "0",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "0px",
           "spread": "6px"
         }
       ]
@@ -52,7 +52,7 @@ A double ring is two shadows built from the tokens, plus the transparent outline
 }
 ```
 
-The second spread is the sum of `focus.offset` and `focus.width` (3 px + 3 px = 6 px). DTCG has no arithmetic, so compute it in the build step and keep it in sync with the two tokens. The outline is not part of the shadow: keep `outline: 2px solid transparent` as a documented rule next to the token.
+The second spread is the sum of `focus.offset` and `focus.width` (3 px + 3 px = 6 px). DTCG has no arithmetic, so compute it in the build step and keep it in sync with the two tokens. The values in this file use the string form of the earlier DTCG drafts; newer versions of the spec use structured values (an object with a number and a unit), so check which version your token tool reads. The outline is not part of the shadow: keep `outline: 2px solid transparent` as a documented rule next to the token.
 
 ## Modes
 

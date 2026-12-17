@@ -21,7 +21,7 @@ This skill has no component code. To implement it, use `focus-indicator` or `foc
 - **Three core tokens and one global rule.** Color, width and offset, plus the inner band color (and an on-dark color) if you use a double ring. Defining them once costs less than fixing screen by screen after an audit.
 - **One color per surface.** The focus color needs 3:1 against every surface where it appears. If the brand is dark, you need a variant for dark surfaces (`focus.color-on-dark`).
 - **Every interactive component has its documented Focus variant**, even if it is identical to the base ring.
-- **Focus is not hover.** They can look alike, but they have to be told apart. See `focus-creative`.
+- **Focus is not hover.** They can look alike, but they have to be distinguishable. See `focus-creative`.
 - **A transparent outline is part of the spec.** Any focus drawn as a shadow, fill or pseudo-element ships with a transparent outline for high contrast mode (`focus-forced-colors`). Put it in the token documentation, not only in the code.
 - **Name the tokens once.** Design, code and docs use the same names: `focus.color` becomes `--focus-color` in CSS and `--color-focus` in a Tailwind v4 `@theme`. `focus-indicator` and `tokens.md` use these.
 - **Solve the aesthetic complaint first** and keep the norm as backup. "It is for accessibility" is true, but it does not answer what bothers people.

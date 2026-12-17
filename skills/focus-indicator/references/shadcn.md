@@ -10,7 +10,7 @@ shadcn/ui components draw focus with the `--ring` token. Two problems come up of
 ```css
 /* globals.css */
 :root {
-  --ring: oklch(0.47 0.25 266); /* ~6.5:1 on white */
+  --ring: oklch(0.47 0.25 266); /* well above 4.5:1 on white */
 }
 .dark {
   --ring: oklch(0.78 0.11 272);
