@@ -1,12 +1,21 @@
 import { expect, test } from '@playwright/test';
 
+// Budgets sit between the measured result and the pre-fix result for the same harness
+// (320x568: 0.077 and 0.080 before, 0.006 and 0.026 after; 412x823, PageSpeed's mobile
+// viewport: 0.020 and 0.040 before, 0.004 and 0.004 after), so a regression of the
+// fallback metrics fails. Both are far below the 0.1 "good" limit.
+const viewports = [
+  { width: 320, height: 568, budget: 0.05 },
+  { width: 412, height: 823, budget: 0.015 },
+];
+
 for (const route of ['/', '/en/']) {
-  for (const width of [320, 390]) {
-    test(`${route} keeps load CLS below 0.1 on a slow mobile connection at ${width}px`, async ({
+  for (const { width, height, budget } of viewports) {
+    test(`${route} keeps load CLS below ${budget} on a slow mobile connection at ${width}x${height}`, async ({
       page,
       context,
       browserName,
-    }) => {
+    }, testInfo) => {
       // CDP network emulation is available only for Chromium projects.
       // eslint-disable-next-line playwright/no-skipped-test
       test.skip(
@@ -14,7 +23,7 @@ for (const route of ['/', '/en/']) {
         'Network throttling uses the Chromium DevTools Protocol'
       );
       test.setTimeout(120_000);
-      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+      await page.setViewportSize({ width, height });
       const cdp = await context.newCDPSession(page);
       await cdp.send('Network.enable');
       await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -66,9 +75,25 @@ for (const route of ['/', '/en/']) {
             .clsEntries
       );
       const cls = entries.reduce((sum, entry) => sum + entry.value, 0);
-      console.warn(`CLS ${route}: ${cls.toFixed(6)} ${JSON.stringify(entries)}`);
-      expect(cls).toBeLessThan(0.1);
-      await cdp.detach();
+      await testInfo.attach('layout-shifts', {
+        body: JSON.stringify({ cls, entries }, null, 2),
+        contentType: 'application/json',
+      });
+      // The result relies on the local() fallback faces; fail loudly if the machine lacks
+      // those system fonts instead of silently measuring a different fallback.
+      const loadedFallbacks = await page.evaluate(() =>
+        [
+          ...new Set(
+            [...document.fonts]
+              .filter((face) => face.status === 'loaded')
+              .map((face) => face.family)
+          ),
+        ].filter((family) => family.includes('Fallback'))
+      );
+      expect(loadedFallbacks.some((family) => family.startsWith('Archivo Fallback'))).toBe(true);
+      expect(loadedFallbacks.some((family) => family.startsWith('Literata Fallback'))).toBe(true);
+      expect(loadedFallbacks.some((family) => family.startsWith('Geist Fallback'))).toBe(true);
+      expect(cls).toBeLessThan(budget);
     });
   }
 }
