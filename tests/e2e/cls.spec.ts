@@ -62,7 +62,32 @@ for (const route of ['/', '/en/']) {
           }
         }).observe({ type: 'layout-shift', buffered: true });
       });
-      await page.goto(route);
+      await page.goto(route, { waitUntil: 'commit' });
+      await page.locator('h1').waitFor({ state: 'attached' });
+      // While the web fonts are still delayed, record which local font each fallback family
+      // really resolved to. The size-adjust values are tuned for Liberation Sans and DejaVu
+      // Serif only; a runner with Arial, Roboto, Georgia, etc. must fail instead of measuring
+      // with untuned values.
+      await cdp.send('DOM.enable');
+      await cdp.send('CSS.enable');
+      const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+      const platformFonts: Record<string, string[]> = {};
+      for (const [label, selector] of [
+        ['sans', '[data-slot="hero-meta-line"]'],
+        ['display', 'h1'],
+        ['serif', '[data-slot="hero-lede"]'],
+      ] as const) {
+        const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+        platformFonts[label] = fonts.map((font) => font.familyName);
+      }
+      await testInfo.attach('platform-fonts', {
+        body: JSON.stringify(platformFonts, null, 2),
+        contentType: 'application/json',
+      });
+      expect(platformFonts.sans).toEqual(['Liberation Sans']);
+      expect(platformFonts.display).toEqual(['Liberation Sans']);
+      expect(platformFonts.serif).toEqual(['DejaVu Serif']);
       await page.evaluate(async () => {
         await document.fonts.ready;
         await new Promise<void>((resolve) =>
@@ -79,20 +104,6 @@ for (const route of ['/', '/en/']) {
         body: JSON.stringify({ cls, entries }, null, 2),
         contentType: 'application/json',
       });
-      // The result relies on the local() fallback faces; fail loudly if the machine lacks
-      // those system fonts instead of silently measuring a different fallback.
-      const loadedFallbacks = await page.evaluate(() =>
-        [
-          ...new Set(
-            [...document.fonts]
-              .filter((face) => face.status === 'loaded')
-              .map((face) => face.family)
-          ),
-        ].filter((family) => family.includes('Fallback'))
-      );
-      expect(loadedFallbacks.some((family) => family.startsWith('Archivo Fallback'))).toBe(true);
-      expect(loadedFallbacks.some((family) => family.startsWith('Literata Fallback'))).toBe(true);
-      expect(loadedFallbacks.some((family) => family.startsWith('Geist Fallback'))).toBe(true);
       expect(cls).toBeLessThan(budget);
     });
   }

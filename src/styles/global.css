@@ -22,8 +22,7 @@
  * own size-adjust, because the fonts are not metric-compatible with each other. A family
  * whose local() sources are missing is skipped and the next one in the stack applies.
  * size-adjust values for Liberation Sans and DejaVu were tuned in Chromium so the hero heading,
- * lede and meta line wrap like the real fonts from 320 to 1280px in both languages; the Roboto,
- * Georgia and Noto Serif values are estimates derived from them (those fonts are not installed
+ * lede and meta line wrap like the real fonts from 320 to 1280px in both languages; the Roboto and Georgia values are estimates derived from them (those fonts are not installed
  * where the project is built). ascent/descent/line-gap overrides
  * are omitted on purpose: every affected text has an explicit unitless line-height.
  * Declared weights match the local face, so the browser does not skip synthetic bold or
@@ -88,22 +87,6 @@
 @font-face {
   font-family: 'Literata Fallback Georgia';
   src: local('Georgia Bold'), local('Georgia-Bold');
-  font-style: normal;
-  font-weight: 600 900;
-  size-adjust: 103%;
-}
-
-@font-face {
-  font-family: 'Literata Fallback Noto';
-  src: local('Noto Serif'), local('NotoSerif');
-  font-style: normal;
-  font-weight: 100 599;
-  size-adjust: 103%;
-}
-
-@font-face {
-  font-family: 'Literata Fallback Noto';
-  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
   font-style: normal;
   font-weight: 600 900;
   size-adjust: 103%;
@@ -205,8 +188,8 @@
     'Geist Variable', 'Geist Fallback Arial', 'Geist Fallback Roboto', 'Segoe UI', system-ui,
     sans-serif;
   --font-serif:
-    'Literata Variable', 'Literata Fallback Georgia', 'Literata Fallback DejaVu',
-    'Literata Fallback Noto', Georgia, 'Times New Roman', serif;
+    'Literata Variable', 'Literata Fallback Georgia', 'Literata Fallback DejaVu', Georgia,
+    'Times New Roman', serif;
   --font-display:
     'Archivo Variable', 'Archivo Fallback Arial', 'Archivo Fallback Roboto', 'Arial Narrow', Impact,
     sans-serif;
