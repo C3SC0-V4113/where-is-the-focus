@@ -1,6 +1,6 @@
 ---
 name: focus-management
-description: Decides where focus goes when modals open or close, views change in an SPA or items are deleted, and adds skip links and focusable scrolling regions (WCAG 2.4.3, 2.4.1, 2.1.1).
+description: 'Decides where focus goes when modals open or close, views change in an SPA or items are deleted, and adds skip links and focusable scrolling regions (WCAG 2.4.3, 2.4.1, 2.1.1). Use it for a skip link, focus lost after closing a modal or deleting an item, or a tabindex on a large container.'
 ---
 
 # Focus management
@@ -45,23 +45,22 @@ The first focusable element, hidden until it receives focus.
 - Design it like a system button; it is the first thing a keyboard user sees.
 - With a sticky header, the target ends up underneath: apply `focus-not-obscured`.
 
-### Do not make a large container focusable
+### Do not leave a large container focusable
 
-The old advice was `tabindex="-1"` on `<main>` so the link could focus it. That has a cost: a focusable container also takes focus when you **click anywhere inside it** on non-focusable content. Sequential navigation then starts from the container, and in Chromium the next Tab can jump back to the beginning of the page instead of continuing from where the user clicked. The bigger the container (`<main>`, a wrapper `<div>`, a whole section), the more clicks it hijacks.
+The old advice was a permanent `tabindex="-1"` on `<main>` so the skip link could focus it. That has a cost. A click on non-focusable content focuses the nearest focusable ancestor, so a permanent `tabindex="-1"` makes the whole container take focus whenever someone clicks inside it. What the next Tab does then depends on the browser. In Chromium it goes to the first focusable element inside the clicked container (Shift+Tab leaves the container backwards) instead of continuing from the click. Firefox and WebKit continue from the click point. The bigger the container (`<main>`, a wrapper `<div>`, a whole section), the more clicks it affects. Nested regions with `tabindex="-1"`, such as code panels, have the same problem.
 
 Rules:
 
-1. Do not put `tabindex="-1"` on `<main>`, wrappers or sections that people click inside.
-2. A skip link to a plain `href="#content"` already moves the browser's sequential navigation starting point to the target: the next Tab continues inside the content, with no `tabindex`.
-3. `tabindex="-1"` is for small, deliberate targets: a heading, a status message, a dialog title.
-4. If the target must receive real focus (so screen readers announce it), give it the tabindex only for the jump and take it away afterwards (see the CSS reference).
-5. Test it: click on empty text inside the content, then press Tab. Focus should land on the next control after the click, not at the top of the page.
-
-<!-- TODO(phase 26): confirm the final fix adopted by the where-is-the-focus site for its `<main>` skip-link target and update rules 2 and 4 and the CSS reference to match. -->
+1. Do not leave a permanent `tabindex="-1"` on `<main>`, wrappers or sections that people click inside.
+2. Make such a container focusable only for programmatic focus, such as a skip link or a fragment jump, and remove the `tabindex` on blur and on pointer interaction (a `pointerdown` inside it), so a later click cannot focus it. Restore it before the next programmatic jump.
+3. A plain `href="#content"` link needs no focusable target to be useful: per the HTML standard, following a fragment sets the sequential focus navigation starting point to the target, so the next Tab continues from there in browsers that implement it.
+4. `tabindex="-1"` is for small, deliberate targets: a heading, a status message, a dialog title.
+5. Keep a no-JavaScript path: a skip link that is a plain fragment link works without scripts.
+6. Test it in several engines: click on text inside the content, then press Tab and Shift+Tab. Focus should continue from where you clicked, not from the first focusable element of the container.
 
 ## Scrollable regions (2.1.1)
 
-A wide table, a code block or a fixed-height panel only scrolls with the keyboard if it can receive focus. Chrome (130+) and Firefox make them focusable when nothing focusable is inside; Safari does not. What works everywhere: `tabindex="0"`, `role="region"`, an accessible name and a ring that the scroll itself cannot clip (outside, with `outline-offset`).
+A wide table, a code block or a fixed-height panel only scrolls with the keyboard if it can receive focus. Some browsers (Chrome 130+, Firefox) make them keyboard-focusable on their own when nothing focusable is inside, but do not rely on that. What works everywhere: `tabindex="0"`, `role="region"`, an accessible name and a ring that the scroll itself cannot clip (outside, with `outline-offset`).
 
 ## tabindex
 
@@ -76,5 +75,5 @@ A wide table, a code block or a fixed-height panel only scrolls with the keyboar
 - [ ] When the view changes, focus goes to the new heading and `document.title` changes.
 - [ ] When something is deleted, focus goes to the next item, the previous one or the heading, and it is announced.
 - [ ] There is a skip link that shows when it receives focus.
-- [ ] Clicking inside the content and pressing Tab continues from the click (no `tabindex` on a large container).
+- [ ] Clicking inside the content and pressing Tab continues from the click (no permanent `tabindex` on a large container).
 - [ ] Every scrollable region can be focused and has a name.

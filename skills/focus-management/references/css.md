@@ -18,8 +18,9 @@
 
 ```js
 open.addEventListener('click', () => dlg.showModal());
-// showModal() returns focus on close. If your modal is not a <dialog>:
-dlg.addEventListener('close', () => open.focus());
+// showModal() returns focus to the trigger when the dialog closes.
+// For a custom overlay (not a <dialog>), return it yourself in your own close handler:
+// closeOverlay(() => open.focus());
 ```
 
 ## Silent return (only if needed)
@@ -119,17 +120,27 @@ function remove(row, name) {
 }
 ```
 
-Clicking or activating the link scrolls to `#content` and moves the sequential navigation starting point there, so the next Tab lands on the first control in the content.
+Following the link scrolls to `#content` and, per the HTML standard, moves the sequential focus navigation starting point there, so the next Tab continues from the content. This needs no JavaScript and no `tabindex`.
 
-If the target must take real focus (for example so a screen reader announces it), make it focusable only for the jump:
+If the target must take real focus (for example so a screen reader announces it), make it focusable only for programmatic focus and take the `tabindex` away on blur and on pointer interaction:
 
 ```js
+const main = document.getElementById('content');
+
+// Focusable only for the jump.
 document.querySelector('.skip').addEventListener('click', () => {
-  const target = document.getElementById('content');
-  target.tabIndex = -1;
-  target.focus({ preventScroll: true });
-  // Give the tabindex back as soon as focus leaves, so a later click inside does not hijack navigation.
-  target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+  main.tabIndex = -1;
+});
+
+// Give it back as soon as focus leaves...
+main.addEventListener('blur', () => main.removeAttribute('tabindex'));
+
+// ...and before a click inside can focus the container.
+document.addEventListener('pointerdown', (event) => {
+  if (main.contains(event.target)) {
+    if (document.activeElement === main) main.blur();
+    main.removeAttribute('tabindex');
+  }
 });
 ```
 
@@ -139,7 +150,7 @@ document.querySelector('.skip').addEventListener('click', () => {
 }
 ```
 
-This leaves a window in which `main` is focusable: a click in that window is the same trap. Prefer the plain anchor when you can, and when you must focus something, point the link at a small element such as the page's first heading.
+If the page must also work without scripts, you can ship the `tabindex="-1"` in the HTML and let this script remove it on `pointerdown` and blur. Nested regions that carry `tabindex="-1"` (code panels, widgets) behave the same way: a click on their text focuses them. Remove or avoid their `tabindex` unless something calls `focus()` on them, and restore it after the pointer's default action if a script still needs it.
 
 ## Focusable scrollable region
 

@@ -26,7 +26,7 @@ That is the only option that fails outright. With `:focus-visible` the visual re
 Only if the change reaches 3:1 against the previous state and does not depend on hue alone. A 10% tint or a soft shadow does not get there.
 
 **"Our `<main>` needs a tabindex for the skip link."**
-It does not, and it costs something: a click inside a focusable `<main>` hijacks keyboard navigation. A plain `#content` anchor already moves the starting point. See `focus-management`.
+It does not need a permanent one, and that costs something: a click inside a permanently focusable `<main>` focuses it, and in Chromium the next Tab then goes to its first focusable element. A plain `#content` anchor already moves the sequential navigation starting point. If the target must take focus, make it focusable only for the jump. See `focus-management`.
 
 **"The corners / the frame overlaps the next element."**
 Then shrink it or draw it inside. A decoration outside the control has to be checked against its neighbors; it is a design bug, not a reason to remove focus.

@@ -86,4 +86,4 @@ If the project already uses `sr-only focus:not-sr-only` for the link, that works
 
 ## shadcn/ui
 
-`Dialog`, `AlertDialog`, `Sheet` and `Popover` (Radix or Base UI) trap focus and return it to the trigger; do not rebuild that. Check two things: that the destructive `AlertDialog` opens on the safe button (set `autoFocus` on Cancel), and that the page's `<main>` is not given a `tabindex`. For `ScrollArea` content that scrolls, make the viewport focusable (`tabIndex={0}` with a name) and keep the ring outside.
+`Dialog`, `AlertDialog` and `Sheet` (Radix or Base UI) manage initial focus and return it to the trigger; do not rebuild that. Check two things: that the destructive `AlertDialog` opens on the safe button (set `autoFocus` on Cancel), and that the page's `<main>` is not given a `tabindex`. For `ScrollArea` content that scrolls, make the viewport focusable (`tabIndex={0}` with a name) and keep the ring outside.

@@ -11,27 +11,27 @@ The idea behind all of it: the problem is not focus, it is the generic ring. Nea
 
 ## 1. Identify the stack
 
-| Signal in the project                                                           | Stack       | Reference each skill loads                                            |
-| ------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------- |
-| Only `.css`, `.scss`, CSS Modules or `<style>`                                  | CSS         | `references/css.md`                                                   |
-| `tailwindcss` in `package.json`, `@import "tailwindcss"` or `@theme` in the CSS | Tailwind v4 | `references/tailwind.md`                                              |
-| `tailwind.config.js` with `@tailwind base;` and no `@import "tailwindcss"`      | Tailwind v3 | `references/tailwind.md`, section "Tailwind v3"                       |
-| `components.json` or `components/ui/*.tsx` that call `cn(`                      | shadcn/ui   | `references/tailwind.md` and, where it exists, `references/shadcn.md` |
+| Signal in the project                                                           | Stack       | Reference each skill loads                                                  |
+| ------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| Only `.css`, `.scss`, CSS Modules or `<style>`                                  | CSS         | `references/css.md`                                                         |
+| `tailwindcss` in `package.json`, `@import "tailwindcss"` or `@theme` in the CSS | Tailwind v4 | `references/tailwind.md`                                                    |
+| `tailwind.config.js` with `@tailwind base;` and no `@import "tailwindcss"`      | Tailwind v3 | `references/tailwind.md`, v3 notes (the full table is in `focus-indicator`) |
+| `components.json` or `components/ui/*.tsx` that call `cn(`                      | shadcn/ui   | `references/tailwind.md` and, where it exists, `references/shadcn.md`       |
 
 If the project mixes stacks, write each fix in the language of the file you are touching. Never propose switching stacks to fix focus. State which stack you detected.
 
 ## 2. Pick the skill by task
 
-| Task                                                                                                                 | Skill                                          |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Focus should not show after a click, design the ring, contrast, linked images                                        | `focus-indicator`                              |
-| Focus vanishes in Windows high contrast mode                                                                         | `focus-forced-colors`                          |
-| A sticky header, a banner or an `overflow` covers or clips the focus                                                 | `focus-not-obscured`                           |
-| Where focus goes when a modal opens or closes, the view changes or an item is deleted; skip link; scrollable regions | `focus-management`                             |
-| Tabs, menus, listboxes, toolbars: one Tab stop and arrow keys inside                                                 | `focus-composite`                              |
-| The ring does not fit the brand; focus built into the design                                                         | `focus-creative`                               |
-| Tokens, a Focus variant in Figma, convincing the team                                                                | `focus-design-system`                          |
-| Audit a whole screen or component                                                                                    | `focus-review` (user-invoked: `/focus-review`) |
+| Task                                                                                                                 | Skill                                                                                |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Focus should not show after a click, design the ring, contrast, linked images                                        | `focus-indicator`                                                                    |
+| Focus vanishes in Windows high contrast mode                                                                         | `focus-forced-colors`                                                                |
+| A sticky header, a banner or an `overflow` covers or clips the focus                                                 | `focus-not-obscured`                                                                 |
+| Where focus goes when a modal opens or closes, the view changes or an item is deleted; skip link; scrollable regions | `focus-management`                                                                   |
+| Tabs, menus, listboxes, toolbars: one Tab stop and arrow keys inside                                                 | `focus-composite`                                                                    |
+| The ring does not fit the brand; focus built into the design                                                         | `focus-creative`                                                                     |
+| Tokens, a Focus variant in Figma, convincing the team                                                                | `focus-design-system`                                                                |
+| Audit a whole screen or component                                                                                    | `focus-review` (user-invoked: `/focus-review`, or `/focus:focus-review` as a plugin) |
 
 Load only the skills the task needs. If one is not installed, say so and do not rebuild its rules from memory.
 
@@ -43,7 +43,7 @@ Load only the skills the task needs. If one is not installed, say so and do not 
 4. **A transparent outline under any focus that is not an `outline`** (shadows, rings, fills, pseudo-elements). High contrast mode erases everything else.
 5. **Nothing covers it, nothing clips it** (2.4.11).
 6. **Moving focus is mandatory; whether it shows is up to `:focus-visible`** (2.4.3). Closing a modal returns focus to its trigger.
-7. **Do not make a large container focusable** (`tabindex="-1"` on `<main>`, a wrapper `<div>`). A click inside it focuses the container and hijacks the starting point of sequential navigation. See `focus-management`.
+7. **Do not leave a large container focusable** (a permanent `tabindex="-1"` on `<main>` or a wrapper `<div>`). A click inside it focuses the container, and in Chromium the next Tab then goes to the container's first focusable element instead of continuing from the click. See `focus-management`.
 
 ## Criteria
 

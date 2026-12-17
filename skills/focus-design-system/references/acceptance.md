@@ -8,7 +8,7 @@ A component is done when every line is true. Use it as a pull request checklist 
 - [ ] The indicator uses the focus tokens (no literal color, width or offset).
 - [ ] The indicator has 3:1 against every surface where the component appears, in light and dark (1.4.11).
 - [ ] The change between focused and unfocused has 3:1 and does not depend on hue alone.
-- [ ] It is told apart from hover.
+- [ ] It is distinguishable from hover.
 - [ ] Text that changes color keeps 4.5:1, including halfway through a transition.
 
 ## Shown only when needed
@@ -30,7 +30,7 @@ A component is done when every line is true. Use it as a pull request checklist 
 
 - [ ] The component takes one Tab stop (composite components) or the right number.
 - [ ] Focus goes where the pattern says when it opens, closes or deletes.
-- [ ] No large container carries a `tabindex`.
+- [ ] No large container keeps a permanent `tabindex`.
 - [ ] Animations stop under `prefers-reduced-motion`.
 
 ## Evidence
