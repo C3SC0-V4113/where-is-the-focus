@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -28,15 +29,21 @@ function markdownFiles(directory: string): string[] {
   });
 }
 
-function parseFrontmatter(source: string) {
+// js-yaml is the parser the skills CLI uses (via gray-matter). It is not a direct dependency of this
+// project, so it is resolved through eslint, which depends on it.
+const requireFromEslint = createRequire(
+  createRequire(import.meta.url).resolve('eslint/package.json')
+);
+const { load: loadYaml } = createRequire(
+  requireFromEslint.resolve('@eslint/eslintrc/package.json')
+)('js-yaml') as { load: (source: string) => unknown };
+
+function parseFrontmatter(source: string): Map<string, unknown> | null {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(source);
   if (!match) return null;
-  const fields = new Map<string, string>();
-  for (const line of match[1]!.split('\n')) {
-    const field = /^([a-z][a-z0-9-]*):\s*(.*)$/.exec(line);
-    if (field) fields.set(field[1]!, field[2]!.trim());
-  }
-  return fields;
+  const data = loadYaml(match[1]!);
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return null;
+  return new Map(Object.entries(data));
 }
 
 function stripCode(source: string) {
@@ -58,15 +65,16 @@ describe('published focus skills', () => {
       expect(fields!.get('name')).toBe(name);
       expect(name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
       expect(name.length).toBeLessThanOrEqual(64);
-      const description = fields!.get('description') ?? '';
-      expect(description.length).toBeGreaterThan(0);
-      expect(description.length).toBeLessThanOrEqual(1024);
+      const description = fields!.get('description');
+      expect(typeof description).toBe('string');
+      expect((description as string).length).toBeGreaterThan(0);
+      expect((description as string).length).toBeLessThanOrEqual(1024);
     });
 
     it('keeps focus-review user-invoked only', () => {
       const fields = parseFrontmatter(readFileSync(skillFile, 'utf8'))!;
       expect(fields.get('disable-model-invocation')).toBe(
-        name === 'focus-review' ? 'true' : undefined
+        name === 'focus-review' ? true : undefined
       );
     });
   });
@@ -110,22 +118,41 @@ describe('published focus skills', () => {
     expect(unknown).toEqual([]);
   });
 
-  it('contains no leftover Spanish prose', () => {
-    // Accented letters and inverted punctuation that English text never uses, plus common function words.
-    const spanishCharacters = /[áéíóúñ¿¡]/i;
+  it('contains no leftover Spanish, in prose or in code', () => {
+    // Accented letters and inverted punctuation never appear in the English text or its examples.
+    const spanishCharacters = /[áéíóúñü¿¡]/i;
     const spanishWords =
-      /\b(el|la|los|las|una|unos|del|con|para|por|sin|que|como|cuando|donde|más|solo|también|está|están|tiene|desde|entre|sobre|hasta|cada)\b/;
+      /\b(el|la|los|las|una|unos|del|con|para|por|sin|que|como|cuando|donde|más|solo|también|está|están|tiene|desde|entre|sobre|hasta|cada|de|en|es|se|al|lo|su|y)\b/;
     const offenders: string[] = [];
     for (const file of markdownFiles(skillsRoot)) {
-      stripCode(readFileSync(file, 'utf8'))
+      const source = readFileSync(file, 'utf8');
+      source.split('\n').forEach((line, index) => {
+        if (spanishCharacters.test(line))
+          offenders.push(`${file}:${index + 1}: ${line.trim().slice(0, 80)}`);
+      });
+      // Prose and inline code: fenced blocks are only checked for accents above, because identifiers there are free-form.
+      source
+        .replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, ''))
         .split('\n')
         .forEach((line, index) => {
           const text = line.replace(/https?:\/\/\S+/g, '');
-          // Only whole lines of prose are checked: the arrow and typographic symbols are allowed.
-          if (spanishCharacters.test(text) || spanishWords.test(text)) {
+          if (spanishWords.test(text))
             offenders.push(`${file}:${index + 1}: ${line.trim().slice(0, 80)}`);
-          }
         });
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('ships no internal notes or unprefixed outline-hidden examples', () => {
+    const offenders: string[] = [];
+    for (const file of markdownFiles(skillsRoot)) {
+      const source = readFileSync(file, 'utf8');
+      if (/TODO|FIXME|phase \d+/i.test(source)) offenders.push(`${file}: internal note`);
+      // A bare outline-hidden paints a system outline on the control at rest in forced colors.
+      for (const match of source.matchAll(/class="([^"]*)"/g)) {
+        const tokens = match[1]!.split(/\s+/);
+        if (tokens.includes('outline-hidden')) offenders.push(`${file}: bare outline-hidden`);
+      }
     }
     expect(offenders).toEqual([]);
   });
@@ -155,8 +182,13 @@ describe('repository publishing surface', () => {
 
   describe.each(['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'])('%s', (file) => {
     it('is valid JSON with a name', () => {
-      const manifest = JSON.parse(readFileSync(file, 'utf8')) as { name?: string };
+      const manifest = JSON.parse(readFileSync(file, 'utf8')) as {
+        name?: string;
+        owner?: { name?: string };
+        author?: { name?: string };
+      };
       expect(manifest.name).toBe('focus');
+      expect((manifest.owner ?? manifest.author)?.name).toBeTruthy();
     });
   });
 
@@ -164,7 +196,7 @@ describe('repository publishing surface', () => {
     const marketplace = JSON.parse(readFileSync('.claude-plugin/marketplace.json', 'utf8')) as {
       plugins: { name: string; source: string }[];
     };
-    expect(marketplace.plugins.length).toBeGreaterThan(0);
+    expect(marketplace.plugins.map((plugin) => plugin.name)).toContain('focus');
     for (const plugin of marketplace.plugins) {
       expect(plugin.source.startsWith('./')).toBe(true);
       const root = resolve(plugin.source);
