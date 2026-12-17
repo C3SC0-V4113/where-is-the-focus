@@ -1,4 +1,7 @@
 ---
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import literataFont from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
+
 import LangSwitch from '../components/common/lang-switch.astro';
 import { ThemeToggle } from '../components/common/theme-toggle';
 import SiteFooter from '../components/focus/site-footer.astro';
@@ -38,6 +41,8 @@ const ogImage = site
   <head>
     <meta charset="utf-8" />
     <meta name="theme-color" content={themeColor} />
+    <link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={literataFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <script is:inline define:vars={{ themeColors }}>
       (() => {
         let theme = null;
@@ -60,6 +65,66 @@ const ogImage = site
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', themeColors[theme]);
       })();
+    </script>
+    <script is:inline>
+      // Preserve fragment focus, but let pointer clicks establish their own Tab start point.
+      // Only #content and containers opting in with data-focus-release are released; widgets
+      // (radios, tabs, ...) keep their roving tabindex so mouse focus still lands on them.
+      const focusTarget = () => document.getElementById('content');
+      const restoreFocusTarget = () => {
+        focusTarget()?.setAttribute('tabindex', '-1');
+      };
+      document.addEventListener('pointerdown', (event) => {
+        const main = focusTarget();
+        const start = event.target instanceof Element ? event.target : null;
+        if (!main || !start || !main.contains(start)) return;
+        if (document.activeElement === main) main.blur();
+        main.removeAttribute('tabindex');
+        const released = [];
+        for (
+          let el = start.closest('[data-focus-release]');
+          el;
+          el = el.parentElement?.closest('[data-focus-release]') ?? null
+        ) {
+          if (el.getAttribute('tabindex') === '-1') {
+            el.removeAttribute('tabindex');
+            released.push(el);
+          }
+        }
+        if (released.length === 0) return;
+        // Put them back once the pointer's default action (focus step) is over: click for
+        // mouse, touch and keyboard-synthesised clicks, with a timer for drags that never click.
+        const restore = () => {
+          clearTimeout(timer);
+          document.removeEventListener('click', restore, true);
+          for (const el of released)
+            if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+        };
+        const timer = setTimeout(restore, 1000);
+        document.addEventListener('click', restore, true);
+      });
+      document.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('a[href="#content"]')) {
+          restoreFocusTarget();
+        }
+      });
+      document.addEventListener('focusout', (event) => {
+        // A window blur also fires focusout; keep the attribute so focus survives returning.
+        if (
+          event.target instanceof HTMLElement &&
+          event.target.id === 'content' &&
+          document.hasFocus()
+        ) {
+          event.target.removeAttribute('tabindex');
+        }
+      });
+      // History back/forward to #content does not run the link click above.
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#content') {
+          restoreFocusTarget();
+          focusTarget()?.focus();
+        }
+      });
     </script>
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex" />}
