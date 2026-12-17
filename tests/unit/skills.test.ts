@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+import { parse as loadYaml } from 'yaml';
 
 const skillsRoot = 'skills';
 const skillNames = readdirSync(skillsRoot).filter((entry) =>
@@ -28,15 +28,6 @@ function markdownFiles(directory: string): string[] {
     return path.endsWith('.md') ? [path] : [];
   });
 }
-
-// js-yaml is the parser the skills CLI uses (via gray-matter). It is not a direct dependency of this
-// project, so it is resolved through eslint, which depends on it.
-const requireFromEslint = createRequire(
-  createRequire(import.meta.url).resolve('eslint/package.json')
-);
-const { load: loadYaml } = createRequire(
-  requireFromEslint.resolve('@eslint/eslintrc/package.json')
-)('js-yaml') as { load: (source: string) => unknown };
 
 function parseFrontmatter(source: string): Map<string, unknown> | null {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(source);
