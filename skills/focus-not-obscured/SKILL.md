@@ -1,6 +1,7 @@
 ---
 name: focus-not-obscured
 description: Stops sticky headers, banners, chats or an overflow from covering or clipping the focused element (WCAG 2.4.11 and 2.4.12). Use it with sticky or fixed elements and scrolling containers.
+license: MIT
 ---
 
 # Nothing covers the focus

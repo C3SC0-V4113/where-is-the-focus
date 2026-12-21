@@ -54,3 +54,7 @@ Or copy the folders in `skills/` into your project's `.claude/skills/`. Installe
 ## Tailwind versions
 
 Examples use Tailwind v4 syntax. Where v3 differs, each Tailwind reference says how; the v3 table in `focus-indicator/references/tailwind.md` lists the renames (`outline-hidden` and `outline-none`, ring widths, arbitrary values).
+
+## License
+
+The skills are released under the [MIT License](LICENSE). Issues and pull requests that improve them are welcome.

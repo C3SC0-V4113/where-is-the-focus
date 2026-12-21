@@ -1,6 +1,7 @@
 ---
 name: focus-review
 description: Audits the focus states of a screen, a component or a project and returns a report ordered by severity with fixes in the project's stack. User-invoked.
+license: MIT
 disable-model-invocation: true
 ---
 

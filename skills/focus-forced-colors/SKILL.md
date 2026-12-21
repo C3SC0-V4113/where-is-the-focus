@@ -1,6 +1,7 @@
 ---
 name: focus-forced-colors
 description: Keeps focus visible in Windows high contrast mode (forced-colors). Use it when focus relies on shadows, rings, fills or pseudo-elements, or with virtual focus.
+license: MIT
 ---
 
 # Focus in high contrast mode

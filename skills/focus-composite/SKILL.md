@@ -1,6 +1,7 @@
 ---
 name: focus-composite
 description: 'Keyboard navigation inside composite components (tabs, menus, toolbars, listbox, combobox) with roving tabindex or aria-activedescendant, and the focus style each technique needs. Use it when building or reviewing arrow-key widgets, or when an option has no visible focus.'
+license: MIT
 ---
 
 # Composite components

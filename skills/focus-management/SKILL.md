@@ -1,6 +1,7 @@
 ---
 name: focus-management
 description: 'Decides where focus goes when modals open or close, views change in an SPA or items are deleted, and adds skip links and focusable scrolling regions (WCAG 2.4.3, 2.4.1, 2.1.1). Use it for a skip link, focus lost after closing a modal or deleting an item, or a tabindex on a large container.'
+license: MIT
 ---
 
 # Focus management

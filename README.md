@@ -86,7 +86,7 @@ npx purrfold@latest my-app --shadcn-args --preset b5eH0WVTX --yes
 
 ## Focus skills
 
-The rules behind the site are published as installable agent skills in [skills/](skills/README.md): `npx skills add C3SC0-V4113/where-is-the-focus`, or `/plugin marketplace add C3SC0-V4113/where-is-the-focus` in Claude Code.
+The rules behind the site are published as installable agent skills in [skills/](skills/README.md): `npx skills add C3SC0-V4113/where-is-the-focus`, or `/plugin marketplace add C3SC0-V4113/where-is-the-focus` in Claude Code. The skills are MIT-licensed.
 
 ## Public site URL
 

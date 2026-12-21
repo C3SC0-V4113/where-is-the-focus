@@ -1,6 +1,7 @@
 ---
 name: focus-creative
 description: 'Focus states built into the design, beyond the ring: lines, fills, underlines, frames, veils and chips. Use it when the ring does not fit the brand or the team wants focus removed.'
+license: MIT
 ---
 
 # Creative focus

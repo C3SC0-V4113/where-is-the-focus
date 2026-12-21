@@ -1,6 +1,7 @@
 ---
 name: focus-design-system
 description: Turns focus into a design system state (tokens, a Focus variant in Figma, acceptance criteria) and prepares the arguments for the team. Use it with designers, design systems, or when someone has to be convinced.
+license: MIT
 ---
 
 # Focus in the design system

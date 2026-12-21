@@ -1,6 +1,7 @@
 ---
 name: focus
 description: Entry point for focus states. Detects the stack (CSS, Tailwind, shadcn/ui), picks the right focus skill and enforces the rules that never bend. Use it when creating, styling or reviewing focus.
+license: MIT
 ---
 
 # Focus

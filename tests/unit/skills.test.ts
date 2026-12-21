@@ -54,6 +54,7 @@ describe('published focus skills', () => {
       const fields = parseFrontmatter(readFileSync(skillFile, 'utf8'));
       expect(fields).not.toBeNull();
       expect(fields!.get('name')).toBe(name);
+      expect(fields!.get('license')).toBe('MIT');
       expect(name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
       expect(name.length).toBeLessThanOrEqual(64);
       const description = fields!.get('description');
@@ -150,6 +151,22 @@ describe('published focus skills', () => {
 });
 
 describe('repository publishing surface', () => {
+  it('licenses the skills under MIT, scoped to skills/', () => {
+    const license = readFileSync('skills/LICENSE', 'utf8');
+    expect(license).toMatch(/^MIT License\n/);
+    expect(license).toContain('Copyright (c) 2026 Francisco Valle');
+    expect(license).toContain('Permission is hereby granted, free of charge');
+    expect(license).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
+    const plugin = JSON.parse(readFileSync('.claude-plugin/plugin.json', 'utf8')) as {
+      license?: string;
+    };
+    const marketplace = JSON.parse(readFileSync('.claude-plugin/marketplace.json', 'utf8')) as {
+      license?: string;
+    };
+    expect(plugin.license).toBe('MIT');
+    expect(marketplace.license ?? 'MIT').toBe('MIT'); // the marketplace carries no license field today
+  });
+
   it('has no SKILL.md at the repository root, which would hide every skill under skills/', () => {
     expect(existsSync('SKILL.md')).toBe(false);
   });

@@ -1,6 +1,7 @@
 ---
 name: focus-indicator
 description: 'Designs the focus indicator. Shows focus for keyboard users only (:focus-visible), chooses between a single and a double ring, reaches 3:1 on any background and fixes broken rings on linked images. Use it when the focus ring shows after a click, when outline: none removes focus, or when the ring is hard to see or broken.'
+license: MIT
 ---
 
 # Focus indicator
