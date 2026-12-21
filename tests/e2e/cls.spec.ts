@@ -34,10 +34,20 @@ for (const route of ['/', '/en/']) {
         uploadThroughput: 75 * 1024,
       });
       // A font-specific delay models a cold connection where text is painted before fonts arrive.
+      // Every WOFF2 is held until the first fallback sample has been taken, then released onto the
+      // throttled connection; this keeps the "fonts not here yet" state independent of timing.
+      let releaseFonts: () => void = () => {};
+      const fontsHeld = new Promise<void>((resolve) => {
+        releaseFonts = resolve;
+      });
       await page.route('**/*.woff2', async (route) => {
-        await new Promise<void>((resolve) => setTimeout(resolve, 2_000));
+        await fontsHeld;
         await route.continue();
       });
+      const archivoResponse = page.waitForResponse(
+        (response) => /archivo.*\.woff2/.test(response.url()),
+        { timeout: 90_000 }
+      );
       await page.addInitScript(() => {
         type Shift = PerformanceEntry & {
           value: number;
@@ -88,10 +98,19 @@ for (const route of ['/', '/en/']) {
       expect(platformFonts.sans).toEqual(['Liberation Sans']);
       expect(platformFonts.display).toEqual(['Liberation Sans']);
       expect(platformFonts.serif).toEqual(['DejaVu Serif']);
+      // Let the delayed Archivo bytes arrive, then give rendering time to (not) apply them.
+      releaseFonts();
+      const response = await archivoResponse;
+      expect(response.status()).toBe(200);
+      expect(await response.finished()).toBeNull();
       await page.evaluate(async () => {
         await document.fonts.ready;
         await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+            )
+          )
         );
       });
       const entries = await page.evaluate(
