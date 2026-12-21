@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 // Budgets sit between the measured result and the pre-fix result for the same harness
-// (320x568: 0.077 and 0.080 before, 0.006 and 0.026 after; 412x823, PageSpeed's mobile
-// viewport: 0.020 and 0.040 before, 0.004 and 0.004 after), so a regression of the
+// (320x568: 0.077 and 0.080 before, 0.003 and 0.024 after; 412x823, PageSpeed's mobile
+// viewport: 0.020 and 0.040 before, 0.002 and 0.002 after), so a regression of the
 // fallback metrics fails. Both are far below the 0.1 "good" limit.
 const viewports = [
-  { width: 320, height: 568, budget: 0.05 },
-  { width: 412, height: 823, budget: 0.015 },
+  { width: 320, height: 568, budget: 0.035 },
+  { width: 412, height: 823, budget: 0.008 },
 ];
 
 for (const route of ['/', '/en/']) {
@@ -104,6 +104,20 @@ for (const route of ['/', '/en/']) {
         body: JSON.stringify({ cls, entries }, null, 2),
         contentType: 'application/json',
       });
+      // Archivo is font-display: optional. The delayed WOFF2 misses the block period, so the
+      // heading must stay on the metric-matched fallback for the whole page view.
+      const archivoDisplay = await page.evaluate(() =>
+        [...document.fonts]
+          .filter((face) => face.family.replace(/["']/g, '') === 'Archivo Variable')
+          .map((face) => face.display)
+      );
+      expect(archivoDisplay).toEqual(['optional']);
+      const { nodeId } = await cdp.send('DOM.querySelector', {
+        nodeId: root.nodeId,
+        selector: 'h1',
+      });
+      const { fonts: finalFonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+      expect(finalFonts.map((font) => font.familyName)).toEqual(['Liberation Sans']);
       expect(cls).toBeLessThan(budget);
     });
   }

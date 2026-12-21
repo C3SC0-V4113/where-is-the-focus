@@ -6,7 +6,9 @@
 @font-face {
   font-family: 'Archivo Variable';
   font-style: normal;
-  font-display: swap;
+  /* optional: a cold first visit may keep the metric-matched fallback for the whole page view,
+     so the condensed hero never reflows when the web font arrives late. */
+  font-display: optional;
   font-weight: 100 900;
   font-stretch: 62% 125%;
   src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
@@ -21,10 +23,14 @@
  * swap does not move the content below the hero. One family per local font, each with its
  * own size-adjust, because the fonts are not metric-compatible with each other. A family
  * whose local() sources are missing is skipped and the next one in the stack applies.
- * size-adjust values for Liberation Sans and DejaVu were tuned in Chromium so the hero heading,
- * lede and meta line wrap like the real fonts from 320 to 1280px in both languages; the Roboto and Georgia values are estimates derived from them (those fonts are not installed
- * where the project is built). ascent/descent/line-gap overrides
- * are omitted on purpose: every affected text has an explicit unitless line-height.
+ * size-adjust values for Liberation Sans and DejaVu were tuned in Chromium so the heading,
+ * lede and meta line wrap like the real fonts from 320 to 1280px in both languages (Archivo
+ * at 75%: every hero h1 breaks identically; 152 of 160 section-title cases match). The Roboto
+ * and Georgia values are estimates derived from them (not installed where the project is
+ * built). ascent/descent/line-gap overrides are omitted for Literata and Geist: their text
+ * has explicit unitless line-heights. The Archivo faces do set them (from Archivo's hhea
+ * metrics 0.878/0.210 em, divided by the size-adjust) so the baseline sits where the web
+ * font's would.
  * Declared weights match the local face, so the browser does not skip synthetic bold or
  * render light text in a bold face.
  */
@@ -33,7 +39,10 @@
   src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Arimo-Bold');
   font-style: normal;
   font-weight: 700 900;
-  size-adjust: 77%;
+  size-adjust: 75%;
+  ascent-override: 117.07%;
+  descent-override: 28%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -41,7 +50,10 @@
   src: local('Arial'), local('Liberation Sans'), local('Arimo');
   font-style: normal;
   font-weight: 100 699;
-  size-adjust: 78%;
+  size-adjust: 75%;
+  ascent-override: 117.07%;
+  descent-override: 28%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -49,7 +61,10 @@
   src: local('Roboto Bold'), local('Roboto-Bold');
   font-style: normal;
   font-weight: 700 900;
-  size-adjust: 79%;
+  size-adjust: 77%;
+  ascent-override: 114.03%;
+  descent-override: 27.27%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -57,7 +72,10 @@
   src: local('Roboto'), local('Roboto-Regular');
   font-style: normal;
   font-weight: 100 699;
-  size-adjust: 80%;
+  size-adjust: 77%;
+  ascent-override: 114.03%;
+  descent-override: 27.27%;
+  line-gap-override: 0%;
 }
 
 @font-face {
