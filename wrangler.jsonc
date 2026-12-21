@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "where-is-the-focus",
+  "compatibility_date": "2026-10-13",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
