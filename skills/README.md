@@ -57,4 +57,4 @@ Examples use Tailwind v4 syntax. Where v3 differs, each Tailwind reference says 
 
 ## License
 
-The skills are released under the [MIT License](LICENSE). Issues and pull requests that improve them are welcome.
+The skills are released under the [MIT License](LICENSE). Each skill folder carries its own copy of the license, so a single-skill install or a manual copy keeps the notice. Issues and pull requests that improve them are welcome.

@@ -9,6 +9,29 @@ const skillNames = readdirSync(skillsRoot).filter((entry) =>
   statSync(join(skillsRoot, entry)).isDirectory()
 );
 
+const canonicalMit = `MIT License
+
+Copyright (c) 2026 Francisco Valle
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+`;
+
 const expectedSkills = [
   'focus',
   'focus-composite',
@@ -151,20 +174,37 @@ describe('published focus skills', () => {
 });
 
 describe('repository publishing surface', () => {
-  it('licenses the skills under MIT, scoped to skills/', () => {
-    const license = readFileSync('skills/LICENSE', 'utf8');
-    expect(license).toMatch(/^MIT License\n/);
-    expect(license).toContain('Copyright (c) 2026 Francisco Valle');
-    expect(license).toContain('Permission is hereby granted, free of charge');
-    expect(license).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
+  it('ships the canonical MIT text in skills/ and in every skill directory', () => {
+    const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
+    const files = [
+      'skills/LICENSE',
+      ...skillNames.map((name) => join(skillsRoot, name, 'LICENSE')),
+    ];
+    const wrong = files.filter(
+      (file) =>
+        !existsSync(file) || normalize(readFileSync(file, 'utf8')) !== normalize(canonicalMit)
+    );
+    expect(wrong).toEqual([]);
+    const shared = readFileSync('skills/LICENSE', 'utf8');
+    for (const name of skillNames) {
+      expect(readFileSync(join(skillsRoot, name, 'LICENSE'), 'utf8')).toBe(shared);
+    }
+  });
+
+  it('keeps the license scoped to the skills and consistent in the manifests', () => {
+    expect(existsSync('LICENSE')).toBe(false);
+    expect(existsSync('LICENSE.md')).toBe(false);
+    const rootPackage = JSON.parse(readFileSync('package.json', 'utf8')) as Record<string, unknown>;
+    expect('license' in rootPackage).toBe(false);
     const plugin = JSON.parse(readFileSync('.claude-plugin/plugin.json', 'utf8')) as {
-      license?: string;
+      license?: unknown;
     };
-    const marketplace = JSON.parse(readFileSync('.claude-plugin/marketplace.json', 'utf8')) as {
-      license?: string;
-    };
+    const marketplace = JSON.parse(
+      readFileSync('.claude-plugin/marketplace.json', 'utf8')
+    ) as Record<string, unknown>;
     expect(plugin.license).toBe('MIT');
-    expect(marketplace.license ?? 'MIT').toBe('MIT'); // the marketplace carries no license field today
+    // Only checked when declared; an explicit null or any other value fails.
+    expect('license' in marketplace ? marketplace.license : 'MIT').toBe('MIT');
   });
 
   it('has no SKILL.md at the repository root, which would hide every skill under skills/', () => {
