@@ -73,7 +73,19 @@ for (const route of ['/', '/en/']) {
         }).observe({ type: 'layout-shift', buffered: true });
       });
       await page.goto(route, { waitUntil: 'commit' });
-      await page.locator('h1').waitFor({ state: 'attached' });
+      // Keep the WOFF2 gate closed until the three sampled nodes exist and their font stacks are
+      // applied; do not wait for load or document.fonts.ready while the downloads are held.
+      const stacks = [
+        ['[data-slot="hero-meta-line"]', 'Geist Variable'],
+        ['h1', 'Archivo Variable'],
+        ['[data-slot="hero-lede"]', 'Literata Variable'],
+      ] as const;
+      for (const [selector, family] of stacks) {
+        await page.locator(selector).waitFor({ state: 'attached' });
+        await expect
+          .poll(() => page.locator(selector).evaluate((node) => getComputedStyle(node).fontFamily))
+          .toContain(family);
+      }
       // While the web fonts are still delayed, record which local font each fallback family
       // really resolved to. The size-adjust values are tuned for Liberation Sans and DejaVu
       // Serif only; a runner with Arial, Roboto, Georgia, etc. must fail instead of measuring
@@ -88,6 +100,7 @@ for (const route of ['/', '/en/']) {
         ['serif', '[data-slot="hero-lede"]'],
       ] as const) {
         const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        expect(nodeId, `${selector} must be in the DOM before sampling`).toBeGreaterThan(0);
         const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
         platformFonts[label] = fonts.map((font) => font.familyName);
       }
