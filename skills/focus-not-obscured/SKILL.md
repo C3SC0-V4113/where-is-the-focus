@@ -1,0 +1,48 @@
+---
+name: focus-not-obscured
+description: Stops sticky headers, banners, chats or an overflow from covering or clipping the focused element (WCAG 2.4.11 and 2.4.12). Use it with sticky or fixed elements and scrolling containers.
+license: MIT
+---
+
+# Nothing covers the focus
+
+When you press Tab, the browser only scrolls the page if the next element is **out** of view. A sticky header or a cookie banner is inside the view, so the element can end up underneath without the browser noticing. `scroll-padding` tells it how much space is taken.
+
+Load the reference for the stack:
+
+| Stack    | Reference                                        |
+| -------- | ------------------------------------------------ |
+| CSS      | [references/css.md](references/css.md)           |
+| Tailwind | [references/tailwind.md](references/tailwind.md) |
+
+## Criteria
+
+- **2.4.11 (AA):** passes if at least part of the focused element stays in view. It is the minimum, not the goal.
+- **2.4.12 (AAA):** nothing may cover even a part. A well-measured `scroll-padding` meets both.
+
+## Covered: fixed elements
+
+- Reserve the header's height at the top and the banner's or bottom bar's height at the bottom.
+- If the scroll belongs to a container and not the page, the `scroll-padding` goes on that container.
+- If the height changes (responsive layouts, notices that appear, larger text), **measure it** with a `ResizeObserver` and write it to a custom property instead of guessing. A fixed `72px` breaks when the header wraps at 320 px or the user enlarges the text to 200%. Add a small margin (8 px) to the measured value so the ring is not flush with the bar.
+- A banner that fills half the screen covers focus even with `scroll-padding`, because little useful space remains. Recommend a thin strip.
+- In-page anchors (`#section`) need the same; the document's `scroll-padding` covers them too.
+- Test the worst case: at 320 px with 200% text the banner alone can be taller than the old fixed padding. The target can still be partly covered when it is taller than the space left; what you must never allow is a target that is entirely covered.
+
+## Also give the control its own margin
+
+`scroll-margin` on the focusable element reserves room for the ring (and for any decoration drawn outside it) against the viewport edge. Without it, a ring that reaches 7 px past the control is cut by the window after a real Tab. Use `scroll-margin` equal to the widest extent of the indicator (`scroll-my-2` for an 8 px decoration).
+
+## Clipped: overflow
+
+`overflow: hidden` or `auto` on a parent cuts everything that leaves it, and the ring sits outside the element. In carousels and scrolling lists, the top and bottom are not visible.
+
+- Leave padding on the container of at least ring width + offset (the widest reach of the indicator, such as 2 px offset + 5 px shadow = 7 px).
+- Or draw the indicator inside (negative `outline-offset` or an `inset` shadow).
+- **Tab lists are a common trap.** A row of tabs inside `overflow-x: auto` clips the ring of every tab. Do not scroll the tab list: let it wrap (`flex-wrap`) and grow in height, with `h-auto min-h-*` instead of a fixed `h-8`. If a fixed height must stay at desktop widths, apply wrapping only at the narrow breakpoint. The focused tab's whole ring must be inside every `overflow` ancestor.
+
+To verify, climb the ancestors of the focused element and check that its box plus the ring's reach fits inside every ancestor whose `overflow` is not `visible`.
+
+## Test both directions
+
+With Tab the focus collides with whatever is fixed at the bottom; with Shift+Tab, with the header. Check both, at desktop and mobile widths, and with larger text.

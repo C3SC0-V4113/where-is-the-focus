@@ -84,6 +84,10 @@ npx purrfold@latest my-app --shadcn-args --preset b5eH0WVTX --yes
 
 <!-- END:purrfold-managed -->
 
+## Focus skills
+
+The rules behind the site are published as installable agent skills in [skills/](skills/README.md): `npx skills add C3SC0-V4113/where-is-the-focus`, or `/plugin marketplace add C3SC0-V4113/where-is-the-focus` in Claude Code. The skills are MIT-licensed.
+
 ## Public site URL
 
 `SITE_URL` is a build-time value used for canonical URLs, language alternates, the sitemap, and the robots file. It is required for `astro build` and must be an HTTPS origin without a path, query, fragment, or credentials. The build normalizes an optional trailing slash to the origin. Changing it requires rebuilding the site.

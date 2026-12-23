@@ -1,0 +1,80 @@
+---
+name: focus-management
+description: 'Decides where focus goes when modals open or close, views change in an SPA or items are deleted, and adds skip links and focusable scrolling regions (WCAG 2.4.3, 2.4.1, 2.1.1). Use it for a skip link, focus lost after closing a modal or deleting an item, or a tabindex on a large container.'
+license: MIT
+---
+
+# Focus management
+
+When a modal opens, a view changes or an item is deleted, whatever had focus can disappear or end up out of context. If nobody decides where focus goes, the browser leaves it on `<body>` and keyboard and screen reader users lose their place.
+
+**Moving focus is mandatory (2.4.3). Whether it shows is up to `:focus-visible`.** With the mouse the return is not visible; with Esc or the keyboard it is. That split settles the complaint "after I close the modal the button stays highlighted".
+
+Load the reference for the stack. The JS is the same in all of them; only the styles change.
+
+| Stack    | Reference                                        |
+| -------- | ------------------------------------------------ |
+| CSS      | [references/css.md](references/css.md)           |
+| Tailwind | [references/tailwind.md](references/tailwind.md) |
+
+## Where focus goes
+
+| Situation                        | Destination                                                                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Opening a modal                  | The first useful element. If the action is destructive, the safe button (Cancel), so a repeated Enter deletes nothing. |
+| Closing a modal, menu or popover | The element that opened it.                                                                                            |
+| Changing views in an SPA         | The new view's heading, with `tabindex="-1"`, and update `document.title`.                                             |
+| Deleting from a list             | The next item; if none, the previous one; if the list is now empty, its heading. Announce it with `aria-live`.         |
+| Jumping to the content           | The start of the content (see "Skip link": do not make the whole `<main>` focusable).                                  |
+
+## Modals
+
+Prefer `<dialog>` with `showModal()`: it traps focus, makes the background inert, closes with Esc, focuses the `autofocus` element and returns focus on close. A custom overlay needs `role="dialog"`, `aria-modal="true"`, `inert` on the background, initial focus and a manual return.
+
+If a browser shows the ring when focus returns after a click, use the **silent return**: mark only that return and drop the mark as soon as the user presses a key. Never hide focus from keyboard users.
+
+## View changes
+
+Many SPA routers do not move focus on their own. Check with Tab before calling it done. The heading is not a control: no mark with the mouse, a discreet mark with the keyboard.
+
+## Skip link (2.4.1)
+
+The first focusable element, hidden until it receives focus.
+
+- Never `display: none` or `visibility: hidden`: they cannot receive focus. Move it out of view.
+- Use `:focus`, not `:focus-visible`: it is only reachable by keyboard and must always show.
+- Design it like a system button; it is the first thing a keyboard user sees.
+- With a sticky header, the target ends up underneath: apply `focus-not-obscured`.
+
+### Do not leave a large container focusable
+
+The old advice was a permanent `tabindex="-1"` on `<main>` so the skip link could focus it. That has a cost. A click on non-focusable content focuses the nearest focusable ancestor, so a permanent `tabindex="-1"` makes the whole container take focus whenever someone clicks inside it. What the next Tab does then depends on the browser. In Chromium it goes to the first focusable element inside the clicked container (Shift+Tab leaves the container backwards) instead of continuing from the click. Firefox and WebKit continue from the click point. The bigger the container (`<main>`, a wrapper `<div>`, a whole section), the more clicks it affects. Nested regions with `tabindex="-1"`, such as code panels, have the same problem.
+
+Rules:
+
+1. Do not leave a permanent `tabindex="-1"` on `<main>`, wrappers or sections that people click inside.
+2. Make such a container focusable only for programmatic focus, such as a skip link or a fragment jump, and remove the `tabindex` on blur and on pointer interaction (a `pointerdown` inside it), so a later click cannot focus it. Restore it before the next programmatic jump.
+3. A plain `href="#content"` link needs no focusable target to be useful: per the HTML standard, following a fragment sets the sequential focus navigation starting point to the target, so the next Tab continues from there in browsers that implement it.
+4. `tabindex="-1"` is for small, deliberate targets: a heading, a status message, a dialog title.
+5. Keep a no-JavaScript path: a skip link that is a plain fragment link works without scripts.
+6. Test it in several engines: click on text inside the content, then press Tab and Shift+Tab. Focus should continue from where you clicked, not from the first focusable element of the container.
+
+## Scrollable regions (2.1.1)
+
+A wide table, a code block or a fixed-height panel only scrolls with the keyboard if it can receive focus. Some browsers (Chrome 130+, Firefox) make them keyboard-focusable on their own when nothing focusable is inside, but do not rely on that. What works everywhere: `tabindex="0"`, `role="region"`, an accessible name and a ring that the scroll itself cannot clip (outside, with `outline-offset`).
+
+## tabindex
+
+- `0`: joins the natural order. For custom controls and scrollable regions.
+- `-1`: focusable only by script. For headings, status messages and inactive members of a composite component. Not for large containers.
+- Positive: never. Fix the DOM order instead.
+
+## Check
+
+- [ ] When a modal, menu or popover closes, focus returns to the trigger.
+- [ ] A destructive dialog opens on the safe button.
+- [ ] When the view changes, focus goes to the new heading and `document.title` changes.
+- [ ] When something is deleted, focus goes to the next item, the previous one or the heading, and it is announced.
+- [ ] There is a skip link that shows when it receives focus.
+- [ ] Clicking inside the content and pressing Tab continues from the click (no permanent `tabindex` on a large container).
+- [ ] Every scrollable region can be focused and has a name.

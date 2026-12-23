@@ -1,0 +1,42 @@
+---
+name: focus-review
+description: Audits the focus states of a screen, a component or a project and returns a report ordered by severity with fixes in the project's stack. User-invoked.
+license: MIT
+disable-model-invocation: true
+---
+
+# Focus review
+
+A complete focus review. Use `focus` to detect the stack and the sibling skills as the source of the rules; this skill only orders the work and the report.
+
+## 1. Scope
+
+Infer the screen, flow or component from the request and say so up front. If the scope is too large to review well, cut it down to one complete flow and say what was left out. Never imply you reviewed what you did not see.
+
+## 2. Reconnaissance
+
+- Stack, per the `focus` table.
+- The project's focus token, if it exists (`--focus-*`, `--ring`, `@theme`).
+- Fixed elements (headers, banners, chats), modals, composite components and scrolling regions in scope.
+- Large containers with a `tabindex` (`<main>`, wrappers).
+- Effects that hide text (`color: transparent`) and indicators drawn outside their control.
+
+## 3. Walkthroughs
+
+1. **Keyboard:** Tab and Shift+Tab through the whole scope; open and close with Enter and Esc; arrows in composite components.
+2. **Mouse:** click buttons and links, open and close modals. The ring must not appear except in text fields. Click inside the content, then press Tab: focus should continue from the click.
+3. **High contrast:** repeat the keyboard walkthrough with `forced-colors: active` emulated.
+4. **Backgrounds:** measure the indicator against each background where it appears, in light and dark.
+5. **Stress:** 320 px wide and 200% text, to catch fixed `scroll-padding` and clipped rings.
+
+Without a browser, review the code and mark the walkthroughs "Not verified".
+
+## 4. Rules
+
+Apply the list in [references/checklist.md](references/checklist.md). Each item says which skill owns the rule and the fix.
+
+## 5. Report
+
+Use the format in [references/report-format.md](references/report-format.md). At most 15 findings; one root cause is one finding with all its locations. A short report or one with no findings is a valid result.
+
+Do not edit code unless the user asks to apply the fixes.
