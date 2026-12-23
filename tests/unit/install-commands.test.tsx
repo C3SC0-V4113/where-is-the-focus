@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -225,4 +225,70 @@ describe('InstallCommands', () => {
       expect(copied.getAttribute('aria-label') ?? copied.textContent).toContain(copied.textContent);
     }
   );
+
+  it.each([
+    ['succeeds', 'Copiado'],
+    ['is denied', 'Selecciona y copia'],
+  ] as const)(
+    'does not show the previous result on a second command whose copy is pending and then %s',
+    async (outcome, expected) => {
+      const user = userEvent.setup();
+      let settle!: (fail: boolean) => void;
+      const writeText = vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockReturnValueOnce(
+          new Promise<void>((resolve, reject) => {
+            settle = (fail) => (fail ? reject(new Error('denied')) : resolve());
+          })
+        );
+      setClipboard(writeText);
+      render(<InstallCommands labels={labels} />);
+      await user.click(screen.getByRole('tab', { name: 'Claude Code' }));
+      const buttons = within(screen.getByRole('tabpanel', { name: 'Claude Code' })).getAllByRole(
+        'button'
+      );
+
+      await user.click(buttons[0]!);
+      expect(buttons[0]!.textContent).toBe('Copiado');
+      await user.click(buttons[1]!);
+
+      // Pending: neither button reports a result and the live region is empty.
+      expect(buttons[0]!.textContent).toBe('Copiar');
+      expect(buttons[1]!.textContent).toBe('Copiar');
+      expect(screen.getByRole('status').textContent).toBe('');
+
+      await act(async () => {
+        settle(outcome === 'is denied');
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(buttons[1]!.textContent).toBe(expected));
+      expect(buttons[0]!.textContent).toBe('Copiar');
+      expect(screen.getByRole('status').textContent).toBe(expected);
+    }
+  );
+
+  it('drops a pending result that settles after the tab changed', async () => {
+    const user = userEvent.setup();
+    let settle!: () => void;
+    setClipboard(
+      vi.fn().mockReturnValue(
+        new Promise<void>((resolve) => {
+          settle = resolve;
+        })
+      )
+    );
+    render(<InstallCommands labels={labels} />);
+    await user.click(screen.getByRole('button', { name: 'Copiar el comando' }));
+    await user.click(screen.getByRole('tab', { name: 'Claude Code' }));
+    await act(async () => {
+      settle();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole('status').textContent).toBe('');
+    for (const button of screen.getAllByRole('button', { hidden: true })) {
+      expect(button.textContent).toBe('Copiar');
+    }
+  });
 });

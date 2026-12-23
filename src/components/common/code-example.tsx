@@ -122,14 +122,14 @@ export function CodeExample({ css, tailwind, labels }: Props) {
             <TabsTrigger
               value="css"
               {...(!isHydrated && language === 'css' ? { tabIndex: 0 } : {})}
-              className="flex-none rounded-sm px-3 font-mono text-code-dim max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
+              className="flex-none rounded-sm px-3 font-mono text-code-dim hover:text-code-fg max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim dark:hover:text-code-fg data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
             >
               CSS
             </TabsTrigger>
             <TabsTrigger
               value="tw"
               {...(!isHydrated && language === 'tw' ? { tabIndex: 0 } : {})}
-              className="flex-none rounded-sm px-3 font-mono text-code-dim max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
+              className="flex-none rounded-sm px-3 font-mono text-code-dim hover:text-code-fg max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim dark:hover:text-code-fg data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg"
             >
               Tailwind
             </TabsTrigger>

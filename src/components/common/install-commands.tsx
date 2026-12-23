@@ -81,6 +81,7 @@ export function InstallCommands({ labels }: Props) {
   }
 
   function handleCopy(id: string, command: string) {
+    // copy() clears the previous feedback first, so a pending copy never shows the old result.
     setCopiedRow(id);
     return copy(command, nodes.current.get(id) ?? null);
   }
@@ -143,7 +144,7 @@ export function InstallCommands({ labels }: Props) {
                   <div
                     key={command}
                     data-slot="install-command"
-                    className="flex min-w-0 items-start gap-2 max-sm:flex-col max-sm:items-stretch"
+                    className="flex min-w-0 items-center gap-2 max-sm:flex-col max-sm:items-stretch"
                   >
                     <CodeBlockContent
                       ref={(node) => {

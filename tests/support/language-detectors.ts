@@ -43,7 +43,6 @@ export const ENGLISH_QUOTES = [
   'Understanding',
   // Product names of the install block.
   'Claude Code',
-  'skills CLI',
 ];
 
 export function stripEnglishQuotes(text: string) {

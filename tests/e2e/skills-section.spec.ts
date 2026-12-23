@@ -49,12 +49,67 @@ async function openSection(page: Page, route: string) {
 }
 
 // Narrow viewports make a long command a focusable scroll region, so the copy button can be the
-// second stop after the tabs. Walk the Tab order until the target has focus.
+// second stop after the tabs. Walk the Tab order until the target has focus and return every stop
+// visited on the way (the target included). Throws when the target is never reached.
 async function tabTo(page: Page, target: Locator, key: 'Tab' | 'Shift+Tab' = 'Tab') {
+  const visited: string[] = [];
   for (let stop = 0; stop < 4; stop++) {
     await page.keyboard.press(key);
-    if (await target.evaluate((node) => node === document.activeElement)) return;
+    visited.push(
+      await page.evaluate(() => {
+        const node = document.activeElement;
+        return `${node?.getAttribute('role') ?? node?.tagName.toLowerCase()}:${node?.textContent?.trim().slice(0, 20)}`;
+      })
+    );
+    if (await target.evaluate((node) => node === document.activeElement)) return visited;
   }
+  throw new Error(`Tab order never reached the target; visited ${visited.join(' > ')}`);
+}
+
+/** Contrast of a control's text against its composited background, in the page's current state. */
+async function textContrast(item: Locator) {
+  return item.evaluate(async (element) => {
+    // Let the hover color transition settle before sampling.
+    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d', { willReadFrequently: true })!;
+    const rgba = (color: string) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = '#000';
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+      return { r: r!, g: g!, b: b!, a: a! / 255 };
+    };
+    // Composite the backgrounds from the page root down to the element.
+    const chain: Element[] = [];
+    for (let node: Element | null = element; node; node = node.parentElement) chain.unshift(node);
+    let base = { r: 255, g: 255, b: 255 };
+    for (const node of chain) {
+      const bg = rgba(getComputedStyle(node).backgroundColor);
+      base = {
+        r: bg.r * bg.a + base.r * (1 - bg.a),
+        g: bg.g * bg.a + base.g * (1 - bg.a),
+        b: bg.b * bg.a + base.b * (1 - bg.a),
+      };
+    }
+    const fg = rgba(getComputedStyle(element).color);
+    const text = {
+      r: fg.r * fg.a + base.r * (1 - fg.a),
+      g: fg.g * fg.a + base.g * (1 - fg.a),
+      b: fg.b * fg.a + base.b * (1 - fg.a),
+    };
+    const luminance = ({ r, g, b }: { r: number; g: number; b: number }) => {
+      const [lr, lg, lb] = [r, g, b].map((channel) => {
+        const value = channel / 255;
+        return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * lr! + 0.7152 * lg! + 0.0722 * lb!;
+    };
+    const [light, dark] = [luminance(text), luminance(base)].sort((a, b) => b - a);
+    return (light! + 0.05) / (dark! + 0.05);
+  });
 }
 
 async function expectVisibleFocus(item: Locator) {
@@ -131,7 +186,8 @@ for (const locale of locales) {
       await cli.focus();
       // Leaves the tablist: no Tab stop lands on the other tab.
       const copyButton = section.getByRole('tabpanel', { name: locale.cliTab }).getByRole('button');
-      await tabTo(page, copyButton);
+      const visited = await tabTo(page, copyButton);
+      expect(visited.filter((stop) => stop.startsWith('tab:'))).toEqual([]);
       await expect(claude).not.toBeFocused();
       await expect(copyButton).toBeFocused();
       await tabTo(page, cli, 'Shift+Tab');
@@ -292,3 +348,26 @@ test('the install tabs do not share state with the CSS/Tailwind preference', asy
     'true'
   );
 });
+
+for (const locale of locales) {
+  test(`${locale.route} hovered tabs keep AA contrast in light theme (install block and code example)`, async ({
+    page,
+    isMobile,
+  }) => {
+    // eslint-disable-next-line playwright/no-skipped-test
+    test.skip(isMobile, 'Hover needs a pointer');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.addInitScript(() => localStorage.setItem('foco-theme', 'light'));
+    await page.goto(locale.route);
+    for (const root of ['#skills', '#lab-fv']) {
+      const section = page.locator(root);
+      await section.scrollIntoViewIfNeeded();
+      await expect(section.locator('astro-island[ssr]')).toHaveCount(0);
+      const tabs = section.getByRole('tab');
+      for (const index of [0, 1]) {
+        await tabs.nth(index).hover();
+        expect(await textContrast(tabs.nth(index))).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+}

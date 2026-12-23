@@ -408,7 +408,7 @@ export const es = {
       number: '09 · Skills para agentes',
       title: 'Llévatelo a tu proyecto',
       paragraphs: [
-        'Nueve skills para agentes de código, de código abierto y con licencia MIT. Detectan si el proyecto usa CSS, Tailwind o shadcn/ui y cargan la skill adecuada para diseñar, revisar o arreglar el foco.',
+        'Nueve skills de código abierto, con licencia MIT, para agentes de programación. Detectan si el proyecto usa CSS, Tailwind o shadcn/ui y cargan la skill adecuada para diseñar, revisar o arreglar el foco.',
       ],
       install: {
         tabsLabel: 'Forma de instalación',

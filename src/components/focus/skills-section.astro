@@ -43,7 +43,11 @@ const labels = { ...messages.codeExample, ...text.install };
     {text.more.links.map((link, index) => (
       <>
         {index > 0 && text.more.separator}
-        <a class="text-brand-text font-medium underline underline-offset-3" href={hrefs[index]}>
+        <a
+          class="text-brand-text font-medium underline underline-offset-3"
+          data-focus="marker"
+          href={hrefs[index]}
+        >
           {link.text}
         </a>
       </>

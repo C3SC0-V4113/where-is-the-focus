@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface CopyLabels {
   copied: string;
@@ -11,6 +11,8 @@ interface CopyLabels {
  */
 export function useCopyFeedback(labels: CopyLabels) {
   const [feedback, setFeedback] = useState('');
+  // Each copy() and clear() starts a new request; a result from an older one is ignored.
+  const request = useRef(0);
 
   useEffect(() => {
     if (!feedback) return;
@@ -19,10 +21,15 @@ export function useCopyFeedback(labels: CopyLabels) {
   }, [feedback]);
 
   async function copy(text: string, fallbackNode: Node | null) {
+    const current = ++request.current;
+    // Empty first so the live region announces the new result even when the text repeats.
+    setFeedback('');
     try {
       await navigator.clipboard.writeText(text);
+      if (current !== request.current) return;
       setFeedback(labels.copied);
     } catch {
+      if (current !== request.current) return;
       if (fallbackNode) {
         const selection = window.getSelection();
         const range = document.createRange();
@@ -34,7 +41,10 @@ export function useCopyFeedback(labels: CopyLabels) {
     }
   }
 
-  const clear = useCallback(() => setFeedback(''), []);
+  const clear = useCallback(() => {
+    request.current += 1;
+    setFeedback('');
+  }, []);
 
   return { feedback, copy, clear };
 }
