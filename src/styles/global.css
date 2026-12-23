@@ -6,7 +6,9 @@
 @font-face {
   font-family: 'Archivo Variable';
   font-style: normal;
-  font-display: swap;
+  /* optional: a cold first visit may keep the metric-matched fallback for the whole page view,
+     so the condensed hero never reflows when the web font arrives late. */
+  font-display: optional;
   font-weight: 100 900;
   font-stretch: 62% 125%;
   src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
@@ -14,6 +16,130 @@
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Local fallbacks keep line breaks and block heights close while the web fonts load, so the
+ * swap does not move the content below the hero. One family per local font, each with its
+ * own size-adjust, because the fonts are not metric-compatible with each other. A family
+ * whose local() sources are missing is skipped and the next one in the stack applies.
+ * size-adjust values for Liberation Sans and DejaVu were tuned in Chromium so the heading,
+ * lede and meta line wrap like the real fonts from 320 to 1280px in both languages (Archivo
+ * at 75%: every hero h1 breaks identically; 152 of 160 section-title cases match). The Roboto
+ * and Georgia values are estimates derived from them (not installed where the project is
+ * built). ascent/descent/line-gap overrides are omitted for Literata and Geist: their text
+ * has explicit unitless line-heights. The Archivo faces do set them (from Archivo's hhea
+ * metrics 0.878/0.210 em, divided by the size-adjust) so the baseline sits where the web
+ * font's would.
+ * Declared weights match the local face, so the browser does not skip synthetic bold or
+ * render light text in a bold face.
+ */
+@font-face {
+  font-family: 'Archivo Fallback Arial';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Arimo-Bold');
+  font-style: normal;
+  font-weight: 700 900;
+  size-adjust: 75%;
+  ascent-override: 117.07%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback Arial';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  font-style: normal;
+  font-weight: 100 699;
+  size-adjust: 75%;
+  ascent-override: 117.07%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-style: normal;
+  font-weight: 700 900;
+  size-adjust: 77%;
+  ascent-override: 114.03%;
+  descent-override: 27.27%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback Roboto';
+  src: local('Roboto'), local('Roboto-Regular');
+  font-style: normal;
+  font-weight: 100 699;
+  size-adjust: 77%;
+  ascent-override: 114.03%;
+  descent-override: 27.27%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Literata Fallback DejaVu';
+  src: local('DejaVu Serif');
+  font-style: normal;
+  font-weight: 100 599;
+  size-adjust: 90%;
+}
+
+@font-face {
+  font-family: 'Literata Fallback DejaVu';
+  src: local('DejaVu Serif Bold'), local('DejaVuSerif-Bold');
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 88%;
+}
+
+@font-face {
+  font-family: 'Literata Fallback Georgia';
+  src: local('Georgia');
+  font-style: normal;
+  font-weight: 100 599;
+  size-adjust: 103%;
+}
+
+@font-face {
+  font-family: 'Literata Fallback Georgia';
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 103%;
+}
+
+@font-face {
+  font-family: 'Geist Fallback Arial';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  font-style: normal;
+  font-weight: 100 599;
+  size-adjust: 100%;
+}
+
+@font-face {
+  font-family: 'Geist Fallback Arial';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Arimo-Bold');
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 99%;
+}
+
+@font-face {
+  font-family: 'Geist Fallback Roboto';
+  src: local('Roboto'), local('Roboto-Regular');
+  font-style: normal;
+  font-weight: 100 599;
+  size-adjust: 103%;
+}
+
+@font-face {
+  font-family: 'Geist Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 102%;
 }
 
 @font-face {
@@ -76,9 +202,15 @@
   --color-warning-muted: var(--warning-muted);
   --color-destructive-text: var(--destructive-text);
   --color-destructive-muted: var(--destructive-muted);
-  --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
-  --font-display: 'Archivo Variable', 'Arial Narrow', Impact, sans-serif;
+  --font-sans:
+    'Geist Variable', 'Geist Fallback Arial', 'Geist Fallback Roboto', 'Segoe UI', system-ui,
+    sans-serif;
+  --font-serif:
+    'Literata Variable', 'Literata Fallback Georgia', 'Literata Fallback DejaVu', Georgia,
+    'Times New Roman', serif;
+  --font-display:
+    'Archivo Variable', 'Archivo Fallback Arial', 'Archivo Fallback Roboto', 'Arial Narrow', Impact,
+    sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   --font-heading: var(--font-display);
   --color-code-bg: var(--code-bg);
