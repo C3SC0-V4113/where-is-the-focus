@@ -6,7 +6,7 @@ This file is the UI/UX source of truth for this app.
 
 - Treat this as an editorial page for long-form reading, with a column around 66ch and serif Literata prose.
 - Make the labs the product surface: dense, calm, and easy to scan.
-- Treat visible focus as a first-class requirement: use the `focus-ring` double ring with `:focus-visible`, maintain at least 3:1 contrast against its background, and respect `forced-colors`.
+- Treat visible focus as a first-class requirement: show it only with `:focus-visible`, maintain at least 3:1 contrast against its background, and respect `forced-colors`. Controls keep the `focus-ring` double ring; text, badges, the index and the header logo use the designed gestures below.
 - Use semantic tokens from `src/styles/global.css`; add new tokens in the PR that first uses them.
 - Keep each lab's scenario colors scoped to that lab in OKLCH, without theme variants.
 - Register only colors consumed by utilities in `@theme` in the feature stylesheet; keep `global.css` for semantic tokens.
@@ -28,6 +28,28 @@ This file is the UI/UX source of truth for this app.
 Compose focus sections from the Astro parts in `src/components/focus/section/`: `Section` contains `SectionHeader`, `SectionEyebrow` and `SectionTitle`, followed by `SectionIntro` or `SectionMore` as needed. Give the title an ID and reference it with the section's `aria-labelledby`. Use `SectionTitle as="h1"` inside `SectionHeader` when the page needs a top-level heading.
 
 Compose each lab with `Lab`, `LabHeader`, `LabTitle`, `LabTask` and `LabBody` from `src/components/focus/lab/`. Place the task and interactive content in their respective slots; the title supplies its decorative indicator. Use semantic tokens and `src/styles/focus.css` with `[data-slot=…]` selectors for values outside the design scale. Add only nonconflicting classes through `class`; see [ADR 0001](docs/adr/0001-section-and-lab-composition.md) for the rationale.
+
+## Focus
+
+The ring is the default, not the only answer. Pick the gesture by what the element is:
+
+| Element                                                                                        | Gesture                                                                                                                                                                     | Where it lives                                           |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Buttons, radios, switches, checkboxes, sliders, tabs, theme toggle, skip link                  | Double ring (`focus-ring`)                                                                                                                                                  | `global.css` base                                        |
+| Links inside prose, "More:" lines, question and rule titles, footer links, the language switch | Marker: solid `--brand` fill, `--brand-foreground` text, no underline, `box-decoration-break: clone`, 1px bleed. Flipped (pale fill, blue text) on the blue closing section | `data-focus="marker"`, `focus.css`                       |
+| Linked WCAG badges                                                                             | Badge: the badge's own state colors swapped (text becomes fill, fill becomes text)                                                                                          | `data-focus="badge"` plus `data-compliance`, `focus.css` |
+| Index rows                                                                                     | Point: the number turns into a `--brand` square and a 3px line runs under the row; the square's width is reserved at rest                                                   | `data-slot="toc-link"`, `focus.css`                      |
+| Header logo (and anything that needs a frame)                                                  | Viewfinder: four corners, the same as the accordion                                                                                                                         | `focus-corners` utility, `global.css`                    |
+
+Rules every gesture follows:
+
+- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring: components list only the properties they change (`transition-surface`).
+- Only `:focus-visible`; a mouse click shows nothing.
+- Layout never moves: focus changes paint only, never size, padding or weight.
+- A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline while text stays readable.
+- At least 3:1 against the surface it sits on, and 4.5:1 for text inside the gesture. In dark mode `--brand` against the page measures 3.34:1; do not use a darker brand for a fill.
+- Distinct from hover (hover only underlines or tints, and only on hover-capable pointers) and from the current state (`aria-current` is a thin underline, never a fill).
+- Keep the styles in one place and choose them with the attribute; never repeat them link by link. Labs and gallery demos keep their own focus, since that focus is the lesson.
 
 ## Lint Enforcement
 
