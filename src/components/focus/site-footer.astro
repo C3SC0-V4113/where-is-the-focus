@@ -48,7 +48,11 @@ const socialHrefs = ['https://cescovalle.com', 'https://github.com/Valle-Aracari
       >
         {messages.footer.social.map((label, index) => (
           <li>
-            <a class="text-brand-text underline underline-offset-3" href={socialHrefs[index]}>
+            <a
+              data-focus="marker"
+              class="text-brand-text underline underline-offset-3"
+              href={socialHrefs[index]}
+            >
               {label}
             </a>
           </li>
@@ -68,7 +72,11 @@ const socialHrefs = ['https://cescovalle.com', 'https://github.com/Valle-Aracari
     >
       {messages.footer.references.map((label, index) => (
         <li>
-          <a class="text-brand-text underline underline-offset-3" href={referenceHrefs[index]}>
+          <a
+            data-focus="marker"
+            class="text-brand-text underline underline-offset-3"
+            href={referenceHrefs[index]}
+          >
             {label}
           </a>
         </li>

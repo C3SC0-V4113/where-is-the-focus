@@ -374,6 +374,42 @@
     0 0 0 5px var(--ring);
 }
 
+@utility focus-corners {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    inset: -8px;
+    background:
+      linear-gradient(var(--brand-text) 0 0) top left / 18px 3px,
+      linear-gradient(var(--brand-text) 0 0) top left / 3px 18px,
+      linear-gradient(var(--brand-text) 0 0) top right / 18px 3px,
+      linear-gradient(var(--brand-text) 0 0) top right / 3px 18px,
+      linear-gradient(var(--brand-text) 0 0) bottom left / 18px 3px,
+      linear-gradient(var(--brand-text) 0 0) bottom left / 3px 18px,
+      linear-gradient(var(--brand-text) 0 0) bottom right / 18px 3px,
+      linear-gradient(var(--brand-text) 0 0) bottom right / 3px 18px;
+    background-repeat: no-repeat;
+    content: '';
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    box-shadow: none;
+  }
+
+  &:focus-visible::before {
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    &::before {
+      display: none;
+    }
+  }
+}
+
 @utility transition-surface {
   transition-property: color, background-color;
   transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));

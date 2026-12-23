@@ -11,19 +11,28 @@ interface Props {
 
 const stateBadges: Record<ComplianceState, (children: ReactNode) => ReactNode> = {
   ok: (children) => (
-    <Badge className="h-auto rounded-sm bg-success-muted font-mono leading-normal font-semibold tracking-wider text-success-text uppercase">
+    <Badge
+      data-compliance="ok"
+      className="h-auto rounded-sm bg-success-muted font-mono leading-normal font-semibold tracking-wider text-success-text uppercase"
+    >
       <span aria-hidden="true">✓</span>
       {children}
     </Badge>
   ),
   warn: (children) => (
-    <Badge className="h-auto rounded-sm bg-warning-muted font-mono leading-normal font-semibold tracking-wider text-warning-text uppercase">
+    <Badge
+      data-compliance="warn"
+      className="h-auto rounded-sm bg-warning-muted font-mono leading-normal font-semibold tracking-wider text-warning-text uppercase"
+    >
       <span aria-hidden="true">◐</span>
       {children}
     </Badge>
   ),
   bad: (children) => (
-    <Badge className="h-auto rounded-sm bg-destructive-muted font-mono leading-normal font-semibold tracking-wider text-destructive-text uppercase">
+    <Badge
+      data-compliance="bad"
+      className="h-auto rounded-sm bg-destructive-muted font-mono leading-normal font-semibold tracking-wider text-destructive-text uppercase"
+    >
       <span aria-hidden="true">✕</span>
       {children}
     </Badge>

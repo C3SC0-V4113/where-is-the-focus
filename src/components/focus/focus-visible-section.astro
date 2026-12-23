@@ -47,7 +47,11 @@ const hrefs = [
     {text.more.links.map((link, index) => (
       <>
         {index > 0 && text.more.separator}
-        <a class="text-brand-text font-medium underline underline-offset-3" href={hrefs[index]}>
+        <a
+          data-focus="marker"
+          class="text-brand-text font-medium underline underline-offset-3"
+          href={hrefs[index]}
+        >
           {link.text}
         </a>
       </>

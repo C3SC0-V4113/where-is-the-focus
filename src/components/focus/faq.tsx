@@ -26,7 +26,9 @@ function Answer({ text, linkText }: AnswerProps) {
   return (
     <>
       <RichText text={text.slice(0, criterionIndex)} />
-      <a href={wcagFocusVisibleHref}>{linkText}</a>
+      <a data-focus="marker" href={wcagFocusVisibleHref}>
+        {linkText}
+      </a>
       <RichText text={text.slice(criterionIndex + linkText.length)} />
     </>
   );

@@ -40,7 +40,11 @@ const hrefs = [
   </SectionIntro>
   <SectionMore>
     {text.more.label}
-    <a class="text-brand-text font-medium underline underline-offset-3" href={hrefs[0]}>
+    <a
+      data-focus="marker"
+      class="text-brand-text font-medium underline underline-offset-3"
+      href={hrefs[0]}
+    >
       {text.more.links[0]!.text}
     </a>
     {text.more.after}
@@ -69,7 +73,11 @@ const hrefs = [
   </SectionIntro>
   <SectionMore>
     {text.pullMore.label}
-    <a class="text-brand-text font-medium underline underline-offset-3" href={hrefs[1]}>
+    <a
+      data-focus="marker"
+      class="text-brand-text font-medium underline underline-offset-3"
+      href={hrefs[1]}
+    >
       {text.pullMore.links[0]!.text}
     </a>
   </SectionMore>

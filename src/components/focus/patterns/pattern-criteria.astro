@@ -15,6 +15,7 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
 <div data-slot="pattern-criteria" class="flex flex-wrap gap-1.5 pb-2.5">
   {criteria.map(([id, page, state]) => (
     <a
+      data-focus="badge"
       class="no-underline hover:underline hover:underline-offset-3"
       href={`${criteriaBase}${page}`}
     >

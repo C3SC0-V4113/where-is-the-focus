@@ -77,7 +77,11 @@ const criteria = [
   </SectionIntro>
   <SectionMore>
     {text.more.label}
-    <a class="text-brand-text font-medium underline underline-offset-3" href={href}>
+    <a
+      data-focus="marker"
+      class="text-brand-text font-medium underline underline-offset-3"
+      href={href}
+    >
       {text.more.links[0]!.text}
     </a>
   </SectionMore>
