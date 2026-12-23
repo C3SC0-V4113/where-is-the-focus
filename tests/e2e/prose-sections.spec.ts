@@ -326,11 +326,13 @@ for (const [route, messages, hrefs] of routes) {
       await expect(links.nth(index)).toBeFocused();
       const ring = await links.nth(index).evaluate((node) => {
         const style = getComputedStyle(node);
-        return [style.outlineStyle, style.outlineWidth, style.boxShadow];
+        return [style.outlineStyle, style.outlineWidth, style.boxShadow, style.backgroundColor];
       });
       expect(ring.slice(0, 2)).toEqual(['solid', '2px']);
-      expect(ring[2]).toContain('2px');
-      expect(ring[2]).toContain('5px');
+      // Marker gesture: a solid brand fill with a 1px bleed, over a transparent outline.
+      expect(ring[2]).toContain('1px');
+      expect(ring[2]).not.toContain('5px');
+      expect(ring[3]).not.toBe('rgba(0, 0, 0, 0)');
     }
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
@@ -496,21 +498,25 @@ for (const [route, messages, hrefs] of routes) {
     await tabAcrossCodeContent(page, codeExample, codeContent, firstLink);
     const firstRingStyle = await firstLink.evaluate((node) => {
       const style = getComputedStyle(node);
-      return [style.outlineStyle, style.outlineWidth, style.boxShadow];
+      return [style.outlineStyle, style.outlineWidth, style.boxShadow, style.backgroundColor];
     });
     expect(firstRingStyle.slice(0, 2)).toEqual(['solid', '2px']);
-    expect(firstRingStyle[2]).toContain('2px');
-    expect(firstRingStyle[2]).toContain('5px');
+    // Marker gesture: a solid brand fill with a 1px bleed, over a transparent outline.
+    expect(firstRingStyle[2]).toContain('1px');
+    expect(firstRingStyle[2]).not.toContain('5px');
+    expect(firstRingStyle[3]).not.toBe('rgba(0, 0, 0, 0)');
     await section.getByRole('tab', { name: 'CSS', exact: true }).last().press('Shift+Tab');
     const secondLink = lines.nth(1).getByRole('link');
     await expect(secondLink).toBeFocused();
     const secondRingStyle = await secondLink.evaluate((node) => {
       const style = getComputedStyle(node);
-      return [style.outlineStyle, style.outlineWidth, style.boxShadow];
+      return [style.outlineStyle, style.outlineWidth, style.boxShadow, style.backgroundColor];
     });
     expect(secondRingStyle.slice(0, 2)).toEqual(['solid', '2px']);
-    expect(secondRingStyle[2]).toContain('2px');
-    expect(secondRingStyle[2]).toContain('5px');
+    // Marker gesture: a solid brand fill with a 1px bleed, over a transparent outline.
+    expect(secondRingStyle[2]).toContain('1px');
+    expect(secondRingStyle[2]).not.toContain('5px');
+    expect(secondRingStyle[3]).not.toBe('rgba(0, 0, 0, 0)');
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(route);
@@ -619,11 +625,13 @@ for (const [route, messages, hrefs] of routes) {
     await tabAcrossCodeContent(page, page.locator('#ring'), codeContent, link);
     const focusRing = await link.evaluate((node) => {
       const style = getComputedStyle(node);
-      return [style.outlineStyle, style.outlineWidth, style.boxShadow];
+      return [style.outlineStyle, style.outlineWidth, style.boxShadow, style.backgroundColor];
     });
     expect(focusRing.slice(0, 2)).toEqual(['solid', '2px']);
-    expect(focusRing[2]).toContain('2px');
-    expect(focusRing[2]).toContain('5px');
+    // Marker gesture: a solid brand fill with a 1px bleed, over a transparent outline.
+    expect(focusRing[2]).toContain('1px');
+    expect(focusRing[2]).not.toContain('5px');
+    expect(focusRing[3]).not.toBe('rgba(0, 0, 0, 0)');
 
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
