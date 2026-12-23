@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
 import { CodeHighlight } from '@/components/common/code-highlight';
 import { Button } from '@/components/ui/button';
@@ -9,13 +9,16 @@ import {
   CodeBlockHeader,
 } from '@/components/ui/code-block';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useCopyFeedback } from '@/hooks/use-copy-feedback';
 import { useHydrated } from '@/hooks/use-hydrated';
+import { useOverflowObserver } from '@/hooks/use-overflow-observer';
 import {
   getFocusLanguage,
   getServerFocusLanguage,
   setFocusLanguage,
   subscribeToFocusLanguage,
 } from '@/lib/focus-language';
+import { hasHorizontalOverflow } from '@/lib/overflow';
 
 interface Labels {
   copy: string;
@@ -30,11 +33,7 @@ interface Props {
   labels: Labels;
 }
 
-export function hasHorizontalOverflow(
-  content: Pick<HTMLElement, 'clientWidth' | 'scrollWidth'> | null
-) {
-  return Boolean(content && content.scrollWidth > content.clientWidth + 1);
-}
+export { hasHorizontalOverflow };
 
 const HighlightedContent = memo(function HighlightedContent({
   code,
@@ -79,10 +78,11 @@ export function CodeExample({ css, tailwind, labels }: Props) {
   const tailwindRef = useRef<HTMLPreElement>(null);
   // Keep each panel tabbable until layout confirms that it does not overflow.
   const [overflow, setOverflow] = useState({ css: true, tw: true });
-  const [feedback, setFeedback] = useState('');
+  const { feedback, copy } = useCopyFeedback(labels);
   const activeCode = language === 'css' ? css : tailwind;
   const activeRef = language === 'css' ? cssRef : tailwindRef;
 
+  const getTargets = useCallback(() => [cssRef.current, tailwindRef.current], []);
   const measureOverflow = useCallback(() => {
     const cssContent = cssRef.current;
     const tailwindContent = tailwindRef.current;
@@ -93,60 +93,10 @@ export function CodeExample({ css, tailwind, labels }: Props) {
     setOverflow((current) => (current.css === next.css && current.tw === next.tw ? current : next));
   }, [language]);
 
-  useEffect(() => {
-    let mounted = true;
-    let frame = 0;
-    const measureAfterLayout = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(measureOverflow);
-    };
-    measureAfterLayout();
-    window.addEventListener('resize', measureAfterLayout);
-    const observer =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measureAfterLayout);
-    if (cssRef.current) {
-      observer?.observe(cssRef.current);
-      if (cssRef.current.parentElement) observer?.observe(cssRef.current.parentElement);
-    }
-    if (tailwindRef.current) {
-      observer?.observe(tailwindRef.current);
-      if (tailwindRef.current.parentElement) observer?.observe(tailwindRef.current.parentElement);
-    }
-    const fonts = document.fonts;
-    fonts?.addEventListener('loadingdone', measureAfterLayout);
-    void fonts?.ready.then(() => {
-      if (mounted) measureAfterLayout();
-    });
-    return () => {
-      mounted = false;
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('resize', measureAfterLayout);
-      fonts?.removeEventListener('loadingdone', measureAfterLayout);
-      observer?.disconnect();
-    };
-  }, [language, measureOverflow]);
+  useOverflowObserver(getTargets, measureOverflow);
 
-  useEffect(() => {
-    if (!feedback) return;
-    const timeout = window.setTimeout(() => setFeedback(''), 1600);
-    return () => window.clearTimeout(timeout);
-  }, [feedback]);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(activeCode);
-      setFeedback(labels.copied);
-    } catch {
-      const node = activeRef.current;
-      if (node) {
-        const selection = window.getSelection();
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
-      setFeedback(labels.selectAndCopy);
-    }
+  function handleCopy() {
+    return copy(activeCode, activeRef.current);
   }
 
   function handleLanguageChange(value: string | null) {
