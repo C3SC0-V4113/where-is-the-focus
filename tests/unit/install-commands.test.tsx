@@ -14,6 +14,7 @@ const labels = {
   cliTab: 'skills CLI',
   claudeTab: 'Claude Code',
   copyCommand: 'Copiar el comando',
+  of: 'de',
   claudeHint: 'Claude Code recibe los comandos de uno en uno.',
 };
 
@@ -118,9 +119,7 @@ describe('InstallCommands', () => {
     render(<InstallCommands labels={labels} />);
 
     await user.click(
-      screen.getByRole('button', {
-        name: 'Copiar el comando: npx skills add C3SC0-V4113/where-is-the-focus',
-      })
+      screen.getByRole('button', { name: 'Copiar el comando', description: /^npx skills add/ })
     );
 
     expect(writeText).toHaveBeenCalledWith('npx skills add C3SC0-V4113/where-is-the-focus');
@@ -162,7 +161,7 @@ describe('InstallCommands', () => {
     render(<InstallCommands labels={labels} />);
     const selectNodeContents = vi.spyOn(Range.prototype, 'selectNodeContents');
 
-    await user.click(screen.getByRole('button', { name: /^Copiar el comando: npx skills add/ }));
+    await user.click(screen.getByRole('button', { name: 'Copiar el comando' }));
 
     const fallback = await screen.findByRole('button', { name: 'Selecciona y copia' });
     expect(within(fallback).getByText('Selecciona y copia').isConnected).toBe(true);
@@ -184,9 +183,8 @@ describe('InstallCommands', () => {
     await user.click(claude[1]!);
     expect(claude[1]!.textContent).toBe('Copiado');
     expect(claude[0]!.textContent).toBe('Copiar');
-    expect(claude[0]!.getAttribute('aria-label')).toBe(
-      'Copiar el comando: /plugin marketplace add C3SC0-V4113/where-is-the-focus'
-    );
+    expect(claude[0]!.getAttribute('aria-label')).toBe('Copiar el comando 1 de 2');
+    expect(claude[1]!.getAttribute('aria-label')).toBeNull();
 
     await user.click(screen.getByRole('tab', { name: 'skills CLI' }));
     const cli = within(screen.getByRole('tabpanel', { name: 'skills CLI' })).getByRole('button');
@@ -210,6 +208,7 @@ describe('InstallCommands', () => {
         copied: 'Copied',
         selectAndCopy: 'Select and copy',
         copyCommand: 'Copy the command',
+        of: 'of',
       },
     ],
   ] as const)(

@@ -318,7 +318,7 @@ for (const [route, messages, hrefs] of routes) {
         ].join('|');
       })
     );
-    expect(headingStyles.slice(2)).toEqual(Array(6).fill(headingStyles[0]));
+    expect(headingStyles.slice(2)).toEqual(Array(7).fill(headingStyles[0]));
 
     await page.locator('#rules [data-slot=criterion] a').last().focus();
     for (const [index] of copy.more.links.entries()) {

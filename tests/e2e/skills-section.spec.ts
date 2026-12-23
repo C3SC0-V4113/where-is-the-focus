@@ -48,6 +48,15 @@ async function openSection(page: Page, route: string) {
   return section;
 }
 
+// Narrow viewports make a long command a focusable scroll region, so the copy button can be the
+// second stop after the tabs. Walk the Tab order until the target has focus.
+async function tabTo(page: Page, target: Locator, key: 'Tab' | 'Shift+Tab' = 'Tab') {
+  for (let stop = 0; stop < 4; stop++) {
+    await page.keyboard.press(key);
+    if (await target.evaluate((node) => node === document.activeElement)) return;
+  }
+}
+
 async function expectVisibleFocus(item: Locator) {
   const style = await item.evaluate(async (element) => {
     await Promise.all(element.getAnimations().map((animation) => animation.finished));
@@ -100,7 +109,6 @@ for (const locale of locales) {
 
       const more = page.locator('#skills [data-slot=section-more]');
       await expect(more.getByRole('link')).toHaveText([...locale.links]);
-      await expect(more.getByRole('link')).toHaveAttribute('href', /.+/);
       expect(
         await more
           .getByRole('link')
@@ -122,10 +130,12 @@ for (const locale of locales) {
 
       await cli.focus();
       await page.keyboard.press('Tab');
-      // Leaves the tablist: the next stop is the copy button, not the other tab.
+      // Leaves the tablist: the next stop is never the other tab.
       await expect(claude).not.toBeFocused();
-      await expect(section.getByRole('button', { name: /^(Copiar|Copy)/ }).first()).toBeFocused();
-      await page.keyboard.press('Shift+Tab');
+      const copyButton = section.getByRole('tabpanel', { name: locale.cliTab }).getByRole('button');
+      await tabTo(page, copyButton);
+      await expect(copyButton).toBeFocused();
+      await tabTo(page, cli, 'Shift+Tab');
       await expect(cli).toBeFocused();
 
       await page.keyboard.press('ArrowRight');
@@ -154,7 +164,8 @@ for (const locale of locales) {
       const tab = section.getByRole('tab', { name: locale.cliTab });
       await tab.focus();
 
-      await page.keyboard.press('Tab');
+      const cliPanel = section.getByRole('tabpanel', { name: locale.cliTab });
+      await tabTo(page, cliPanel.getByRole('button'));
       await page.keyboard.press('Enter');
       const copied = section.getByRole('button', { name: locale.copied, exact: true });
       await expect(copied).toBeFocused();
@@ -164,14 +175,22 @@ for (const locale of locales) {
         .toBe(commands.cli[0]);
 
       await section.getByRole('tab', { name: locale.claudeTab }).focus();
-      await page.keyboard.press('Tab');
+      const claudeButtons = section
+        .getByRole('tabpanel', { name: locale.claudeTab })
+        .locator('[data-slot=install-command] button');
+      await tabTo(page, claudeButtons.nth(0));
       await page.keyboard.press('Space');
-      await expect(section.getByRole('button', { name: locale.copied, exact: true })).toBeFocused();
+      await expect(claudeButtons.nth(0)).toHaveText(locale.copied);
+      await expect(claudeButtons.nth(0)).toBeFocused();
+      // The other command keeps its own label and name.
+      await expect(claudeButtons.nth(1)).toHaveText(locale.copy);
+      await expect(claudeButtons.nth(1)).toHaveAttribute('aria-label', /2/);
       await expect
         .poll(() => page.evaluate(() => navigator.clipboard.readText()))
         .toBe(commands.claude[0]);
-      await page.keyboard.press('Tab');
+      await tabTo(page, claudeButtons.nth(1));
       await page.keyboard.press('Enter');
+      await expect(claudeButtons.nth(1)).toHaveText(locale.copied);
       await expect
         .poll(() => page.evaluate(() => navigator.clipboard.readText()))
         .toBe(commands.claude[1]);
@@ -179,7 +198,10 @@ for (const locale of locales) {
 
     test('the copy buttons keep their visible label in the accessible name', async ({ page }) => {
       const section = await openSection(page, locale.route);
-      for (const tab of [locale.cliTab, locale.claudeTab]) {
+      for (const [tab, expected] of [
+        [locale.cliTab, commands.cli],
+        [locale.claudeTab, commands.claude],
+      ] as const) {
         await section.getByRole('tab', { name: tab }).click();
         const panel = section.getByRole('tabpanel', { name: tab });
         const names = await panel.getByRole('button').evaluateAll((buttons) =>
@@ -188,7 +210,10 @@ for (const locale of locales) {
             name: button.getAttribute('aria-label') ?? '',
           }))
         );
-        expect(names).toHaveLength(tab === locale.cliTab ? 1 : 2);
+        expect(names).toHaveLength(expected.length);
+        for (const [index, command] of expected.entries()) {
+          await expect(panel.getByRole('button').nth(index)).toHaveAccessibleDescription(command);
+        }
         for (const { visible, name } of names) {
           expect(visible).toBe(locale.copy);
           expect(name.toLowerCase()).toContain(visible.toLowerCase());
@@ -204,8 +229,8 @@ for (const locale of locales) {
       await tab.focus();
       await expect(tab).toBeFocused();
       await expectVisibleFocus(tab);
-      await page.keyboard.press('Tab');
-      const copy = section.getByRole('button', { name: /^(Copiar|Copy)/ }).first();
+      const copy = section.getByRole('tabpanel', { name: locale.cliTab }).getByRole('button');
+      await tabTo(page, copy);
       await expect(copy).toBeFocused();
       await expectVisibleFocus(copy);
     });
@@ -237,7 +262,12 @@ for (const locale of locales) {
         .include('#skills')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
-      expect(results.violations.map(({ id }) => id)).toEqual([]);
+      expect(
+        results.violations.map(({ id, nodes }) => ({
+          id,
+          nodes: nodes.map(({ target, html, any }) => [String(target), html, any[0]?.message]),
+        }))
+      ).toEqual([]);
     });
   });
 }

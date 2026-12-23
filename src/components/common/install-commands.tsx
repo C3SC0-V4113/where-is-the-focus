@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { CodeBlock, CodeBlockContent, CodeBlockHeader } from '@/components/ui/code-block';
@@ -18,6 +18,7 @@ interface Labels {
   cliTab: string;
   claudeTab: string;
   copyCommand: string;
+  of: string;
   claudeHint: string;
 }
 
@@ -31,7 +32,7 @@ export const installCommands = {
 } as const satisfies Record<Method, readonly string[]>;
 
 const tabClass =
-  'flex-none rounded-sm px-3 font-mono text-code-dim max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg';
+  'flex-none rounded-sm px-3 font-mono text-code-dim hover:text-code-fg dark:hover:text-code-fg max-sm:min-w-0 max-sm:shrink max-sm:wrap-anywhere max-sm:whitespace-normal dark:text-code-dim data-active:border-transparent data-active:bg-code-fg/10 data-active:text-code-fg dark:data-active:border-transparent dark:data-active:bg-code-fg/10 dark:data-active:text-code-fg';
 
 const methods: Method[] = ['cli', 'claude'];
 
@@ -41,6 +42,7 @@ function rowId(method: Method, index: number) {
 
 export function InstallCommands({ labels }: Props) {
   const isHydrated = useHydrated();
+  const uid = useId();
   // Own state on purpose: the CSS/Tailwind preference of the code examples is not shared.
   const [method, setMethod] = useState<Method>('cli');
   const nodes = useRef(new Map<string, HTMLPreElement>());
@@ -125,17 +127,23 @@ export function InstallCommands({ labels }: Props) {
               tabIndex={-1}
               data-focus-release
               aria-hidden={method !== value}
-              className="col-start-1 row-start-1 m-0 grid content-start gap-2 p-3 aria-hidden:invisible"
+              className="col-start-1 row-start-1 m-0 grid min-w-0 grid-cols-1 content-start gap-2 p-3 aria-hidden:invisible"
             >
               {installCommands[value].map((command, index) => {
                 const id = rowId(value, index);
                 const active = method === value;
                 const showFeedback = Boolean(feedback) && copiedRow === id;
+                const total = installCommands[value].length;
+                // The name tells the rows apart; the command itself is the description.
+                const name =
+                  total > 1
+                    ? `${labels.copyCommand} ${index + 1} ${labels.of} ${total}`
+                    : labels.copyCommand;
                 return (
                   <div
                     key={command}
                     data-slot="install-command"
-                    className="flex min-w-0 items-start gap-2 max-sm:flex-col"
+                    className="flex min-w-0 items-start gap-2 max-sm:flex-col max-sm:items-stretch"
                   >
                     <CodeBlockContent
                       ref={(node) => {
@@ -144,6 +152,7 @@ export function InstallCommands({ labels }: Props) {
                       }}
                       tabIndex={active && isTabbable(id) ? 0 : -1}
                       data-focus-release
+                      id={`${uid}-${id}`}
                       data-testid="install-command"
                       className="min-w-0 flex-1 rounded-sm bg-code-fg/5 px-3 py-2 group-has-data-[slot=code-block-header]/code-block:pt-2"
                     >
@@ -152,8 +161,9 @@ export function InstallCommands({ labels }: Props) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-label={showFeedback ? undefined : `${labels.copyCommand}: ${command}`}
-                      className="font-mono text-code-dim hover:bg-code-fg/10 hover:text-code-fg dark:text-code-dim"
+                      aria-label={showFeedback ? undefined : name}
+                      aria-describedby={`${uid}-${id}`}
+                      className="font-mono text-code-dim hover:bg-code-fg/10 hover:text-code-fg max-sm:self-start dark:text-code-dim"
                       onClick={() => {
                         void handleCopy(id, command);
                       }}

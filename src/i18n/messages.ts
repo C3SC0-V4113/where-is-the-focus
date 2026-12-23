@@ -415,6 +415,7 @@ export const es = {
         cliTab: 'skills CLI',
         claudeTab: 'Claude Code',
         copyCommand: 'Copiar el comando',
+        of: 'de',
         claudeHint:
           'Claude Code recibe los comandos de uno en uno: copia y pega cada uno por separado.',
       },
@@ -855,6 +856,7 @@ export const en = {
         cliTab: 'skills CLI',
         claudeTab: 'Claude Code',
         copyCommand: 'Copy the command',
+        of: 'of',
         claudeHint: 'Claude Code takes commands one at a time: copy and paste each one separately.',
       },
       more: {
