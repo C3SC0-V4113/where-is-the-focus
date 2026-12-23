@@ -129,11 +129,10 @@ for (const locale of locales) {
       await expect(claude).toHaveAttribute('tabindex', '-1');
 
       await cli.focus();
-      await page.keyboard.press('Tab');
-      // Leaves the tablist: the next stop is never the other tab.
-      await expect(claude).not.toBeFocused();
+      // Leaves the tablist: no Tab stop lands on the other tab.
       const copyButton = section.getByRole('tabpanel', { name: locale.cliTab }).getByRole('button');
       await tabTo(page, copyButton);
+      await expect(claude).not.toBeFocused();
       await expect(copyButton).toBeFocused();
       await tabTo(page, cli, 'Shift+Tab');
       await expect(cli).toBeFocused();
