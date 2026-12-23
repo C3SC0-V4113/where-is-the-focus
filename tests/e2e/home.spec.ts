@@ -17,6 +17,7 @@ const locales = [
       '#obscured',
       '#focus-move',
       '#questions',
+      '#skills',
     ],
     entries: [
       'El planteamiento',
@@ -27,6 +28,7 @@ const locales = [
       'Que nada lo tape',
       'A dónde va el foco',
       'Preguntas frecuentes',
+      'Llévatelo a tu proyecto',
     ],
   },
   {
@@ -45,6 +47,7 @@ const locales = [
       '#obscured',
       '#focus-move',
       '#questions',
+      '#skills',
     ],
     entries: [
       'The premise',
@@ -55,6 +58,7 @@ const locales = [
       'Nothing should cover it',
       'Where focus goes',
       'Frequently asked questions',
+      'Take it to your project',
     ],
   },
 ] as const;
@@ -127,8 +131,8 @@ for (const locale of locales) {
     const navigation = page.getByRole('navigation', { name: locale.indexName });
     const list = navigation.getByRole('list');
     await expect(list).toHaveAttribute('role', 'list');
-    await expect(list.getByRole('listitem')).toHaveCount(8);
-    await expect(navigation.getByRole('link')).toHaveCount(8);
+    await expect(list.getByRole('listitem')).toHaveCount(9);
+    await expect(navigation.getByRole('link')).toHaveCount(9);
     expect(
       await navigation
         .getByRole('link')
@@ -157,7 +161,7 @@ for (const locale of locales) {
         };
       })
     );
-    expect(tocLayout).toHaveLength(8);
+    expect(tocLayout).toHaveLength(9);
     expect(
       tocLayout.every(({ linkWidth, itemWidth }) => Math.abs(linkWidth - itemWidth) <= 1)
     ).toBe(true);

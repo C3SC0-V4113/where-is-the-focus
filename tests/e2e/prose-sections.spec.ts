@@ -255,7 +255,7 @@ for (const [route, messages, hrefs] of routes) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(route);
     const sections = page.locator('main > section');
-    await expect(sections).toHaveCount(8);
+    await expect(sections).toHaveCount(9);
     const section = sections.nth(2);
     await expect(section).toHaveAttribute('id', 'focus-visible');
     await expect(section).toHaveAttribute('aria-labelledby', 'h-fv');
@@ -351,7 +351,7 @@ for (const [route, messages, hrefs] of routes) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(route);
     const sections = page.locator('main > section');
-    await expect(sections).toHaveCount(8);
+    await expect(sections).toHaveCount(9);
     const section = sections.nth(3);
     await expect(section).toHaveAttribute('id', 'ring');
     await expect(section).toHaveAttribute('aria-labelledby', 'h-ring');
@@ -527,7 +527,7 @@ for (const [route, messages, hrefs] of routes) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(route);
     const sections = page.locator('main > section');
-    await expect(sections).toHaveCount(8);
+    await expect(sections).toHaveCount(9);
     const section = sections.nth(4);
     await expect(section).toHaveAttribute('id', 'beyond-ring');
     await expect(section).toHaveAttribute('aria-labelledby', 'h-beyond-ring');
@@ -638,7 +638,7 @@ for (const [route, messages, hrefs] of routes) {
 for (const copy of phase12) {
   test(`${copy.route} renders section 06 with exact copy and links`, async ({ page }) => {
     await page.goto(copy.route);
-    await expect(page.locator('main > section')).toHaveCount(8);
+    await expect(page.locator('main > section')).toHaveCount(9);
     const section = page.locator('#obscured');
     await expect(section).toHaveAttribute('aria-labelledby', 'h-obscured');
     await expect(section.locator('h2')).toHaveAttribute('id', 'h-obscured');
@@ -659,7 +659,7 @@ for (const copy of phase12) {
     page,
   }) => {
     await page.goto(copy.route);
-    await expect(page.locator('main > section')).toHaveCount(8);
+    await expect(page.locator('main > section')).toHaveCount(9);
     const section = page.locator('#focus-move');
     await expect(section).toHaveAttribute('aria-labelledby', 'h-focus-move');
     await expect(section.locator('h2')).toHaveAttribute('id', 'h-focus-move');
