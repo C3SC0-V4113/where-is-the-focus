@@ -34,13 +34,16 @@ const ENGLISH_WORD_LIST = [
 export const ENGLISH_WORDS = new RegExp(`\\b(${ENGLISH_WORD_LIST.join('|')})\\b`, 'i');
 
 // English text that is legitimate inside the Spanish page: titles of English-language
-// sources quoted verbatim and names of browser tools.
+// sources quoted verbatim and names of browser tools and install tools.
 export const ENGLISH_QUOTES = [
   'A guide to designing accessible, WCAG-conformant focus indicators',
   'Clear focus',
   'Web Interface Guidelines',
   'Emulate CSS media feature forced-colors',
   'Understanding',
+  // Product names of the install block.
+  'Claude Code',
+  'skills CLI',
 ];
 
 export function stripEnglishQuotes(text: string) {
