@@ -687,6 +687,24 @@
     }
   }
 
+  /* Accordion: viewfinder corners (focus-corners) instead of a ring, and no border color change. */
+  [data-slot='accordion-trigger']:not([data-focus]) {
+    transition-property: color, background-color;
+
+    @apply focus-corners;
+
+    &:focus-visible {
+      border-color: transparent;
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
+
   /* Slider: the focused element is the hidden input inside the thumb, so the ring goes on the thumb. */
   [data-slot='slider-thumb']:where(:not([data-focus])) {
     transition-property: color, background-color;
@@ -718,5 +736,24 @@
 
   [data-slot='code-block']:has(> [data-slot='code-block-content']:focus-visible) {
     box-shadow: none;
+  }
+
+  /* Alert dialog: a system-color outline in forced colors, and no zoom for reduced motion (the fade stays). */
+  @media (forced-colors: active) {
+    [data-slot='alert-dialog-content']:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='alert-dialog-content'][data-open] {
+      --tw-enter-scale: 1;
+    }
+
+    [data-slot='alert-dialog-content'][data-closed] {
+      --tw-exit-scale: 1;
+    }
   }
 }
