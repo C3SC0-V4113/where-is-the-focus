@@ -104,7 +104,7 @@ a:focus-visible {
 }
 ```
 
-Check: 4.5:1 of `#fff` over `--focus-color`, and of `--text` over the page background, in light and dark. Do not build the sweep with text-clipped layers (`color: transparent` plus `background-clip: text` mixed with another layer): Firefox paints them wrongly, the words vanish, and computed styles still report the right values, so only a pixel check shows it.
+Check: 4.5:1 of `#fff` over `--focus-color`, and of `--text` over the page background, in light and dark. Do not build a sweep with text-clipped layers (`color: transparent` plus `background-clip: text` mixed with another layer): Firefox paints them wrongly, the words vanish, and computed styles still report the right values, so only a pixel check shows it.
 
 ## 6. Viewfinder corners
 

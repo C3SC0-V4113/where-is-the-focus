@@ -71,7 +71,7 @@ An effect that paints text through its background (`color: transparent` plus `ba
 }
 ```
 
-Put the `forced-colors` block after the `@supports` block, or raise its specificity, so it wins the cascade. The guard in the `@supports` block is covered in `focus-creative`.
+Put the `forced-colors` block after the `@supports` block, or raise its specificity, so it wins the cascade. Guard the exact syntax your effect uses (see the `focus-creative` checklist).
 
 ## Quick comparison
 

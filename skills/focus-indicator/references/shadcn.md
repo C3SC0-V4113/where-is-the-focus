@@ -22,13 +22,17 @@ Changing the token fixes the color of every component at once.
 
 ## 2. One global rule for the primitives (Tailwind v4)
 
-Put one rule in the project's global stylesheet. It targets the components by `data-slot` (current shadcn components set one; older copies may not, so the rule also lists the plain elements) and by `:focus-visible`, replaces their ring with an opaque double ring, keeps a transparent outline for forced colors and turns off the transition. A few components must be left out, because focus lands on a different element than the one that should show it:
+Put this in the project's global stylesheet, outside any `@layer`. It targets the components by `data-slot` (current shadcn components set one; older copies may not, so the rule also lists the plain elements) and by `:focus-visible`. It replaces their ring with an opaque double ring, keeps a transparent outline for forced colors and turns off the transition. Four short blocks, each with one job:
 
 ```css
 /* globals.css, outside any @layer */
+
+/* 1. Main ring: the focused control draws it. */
 :where(a, button, input, select, textarea, summary, [tabindex], [data-slot]):not(
     [data-focus],
     [data-slot='input-group-control'],
+    [data-slot='command-input'],
+    [data-slot='combobox-chip-input'],
     [data-slot='slider-thumb'] *,
     [data-slot='dialog-content'],
     [data-slot='alert-dialog-content'],
@@ -44,11 +48,9 @@ Put one rule in the project's global stylesheet. It targets the components by `d
     [role='dialog'],
     [role='alertdialog'],
     [role='menu'],
-    [role='listbox'],
     [role^='menuitem'],
     [role='option']
-  ):focus-visible,
-:where([data-slot='input-group'], [data-slot='slider-thumb']):has(:focus-visible) {
+  ):focus-visible {
   outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow:
@@ -56,15 +58,49 @@ Put one rule in the project's global stylesheet. It targets the components by `d
     0 0 0 5px var(--ring);
   transition: none;
 }
+
+/* 2. Parent ring: focus is on an inner element, so the parent draws it.
+   Its own rule, so a browser without :has() still gets block 1. */
+:where([data-slot='input-group'], [data-slot='combobox-chips']):not([data-focus]):has(
+    [data-slot='input-group-control']:focus-visible,
+    [data-slot='command-input']:focus-visible,
+    [data-slot='combobox-chip-input']:focus-visible
+  ),
+:where([data-slot='slider-thumb']):not([data-focus]):has(:focus-visible) {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 5px var(--ring);
+  transition: none;
+}
+
+/* 3. Menu items, options and menubar triggers: an inner ring, so the menu clips nothing. */
+:where([role^='menuitem'], [role='option']):not([data-focus]):focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--ring);
+  transition: none;
+}
+
+/* 4. Forced colors: these items carry an outline at rest, so make the focused one different. */
+@media (forced-colors: active) {
+  :where([role^='menuitem'], [role='option']):not([data-focus]):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
 ```
 
 - **The rule must be outside any `@layer`.** Tailwind v4 puts every utility (`outline-none`, `focus-visible:ring-3`, `ring-ring/50`, `transition-all`) in `@layer utilities`, and unlayered CSS beats every layer whatever the specificity; inside `@layer base` the same rule loses to all of them. Checked in a real browser against the shadcn button's classes: in `@layer base` the focused button kept `outline-style: none`, a faint ring and `transition-property: all`; unlayered it got the transparent outline, the double ring and no transition.
-- **The ring goes on the parent where focus lands elsewhere.** An input group's inner input sets `ring-0` because the group draws the ring, and a Base UI slider focuses a visually hidden input inside the thumb. The `:has(:focus-visible)` selectors put the ring on the group and the thumb; the exclusions keep the inner elements clean. Tested on static markup built from the registry's class strings (button, input group, slider thumb, dialog, select panel, dropdown item, tab panel) in Chromium, Firefox and WebKit; not tested with the running Radix or Base UI components. `:has()` is Baseline since 2023.
-- **Overlay panels and menu items are left out, by explicit slot or role.** Dialog, sheet, popover and menu content can take focus itself, and menu and listbox items already show focus with their own highlight (`focus:bg-accent`). A ring around the whole panel, or double rings that overlap neighbors, help nobody. Check that the item highlight reaches 3:1. Do not exclude by a pattern such as `[data-slot$='-content']`: it also matches `tabs-content`, a focusable tab panel that ships with `outline-none` and would lose its only focus indicator. The tab panel, link, tab and heading cases were checked in the same markup.
-- **Opt out one component** that draws its own indicator (corners, a frame, a fill): add `data-focus="custom"` and also `focus-visible:ring-0 focus-visible:transition-none` to its `className`. The attribute only leaves the global rule; the component's own `focus-visible:ring-3 ring-ring/50` and `transition-all` stay, and would still draw a faint ring and animate the new pattern.
+- **One ring per control, on the right element.** An input group's inner input, the command input and the combobox chip input set their own ring off because the group draws it; a Base UI slider focuses a visually hidden input inside the thumb. Block 2 puts the ring on the group, the chips box or the thumb, only when focus is on those inner elements (a button inside the group keeps its own ring, and the group stays quiet). `:has()` is Baseline since 2023.
+- **Menu items, options and menubar triggers get an inner ring (block 3).** Their default highlight (`focus:bg-accent`, about 1.1:1 on white) is not a focus indicator, and a menubar trigger has none at all. The ring stays inside the item, so nothing is clipped or overlaps a neighbor. The menu container itself is not ringed.
+- **Overlay panels are left out, by explicit slot or role.** Dialog, sheet, popover and menu content can take focus itself, and a ring around the whole panel helps nobody. Do not exclude by a pattern such as `[data-slot$='-content']`: it also matches `tabs-content`, a focusable tab panel that ships with `outline-none` and would lose its only focus indicator. Do not exclude a bare `[role='listbox']` either: a listbox that is a real page control would show nothing. When a dialog opens, move initial focus to its first control or heading; if the panel itself has to keep focus (long text that scrolls), give it an inner ring of its own.
+- **Opt out one component** that draws its own indicator (corners, a frame, a fill): add `data-focus="custom"` and also `focus-visible:ring-0 focus-visible:transition-none` to its `className`. The attribute leaves every block above, including the group's; the component's own `focus-visible:ring-3 ring-ring/50` and `transition-all` stay, and would still draw a faint ring and animate the new pattern.
 - **What changes for the control.** `transition: none` also stops hover color transitions while the control is focused. The ring replaces the red invalid ring, so keep the red border for `aria-invalid`.
 
-Check these components after installing the rule: input group, slider, dialog, popover, dropdown and select items, tabs, accordion, checkbox, radio and switch.
+Tested on static markup built from the registry's class strings (button, input group with an inner button, command input, combobox chips, slider thumb, menubar trigger, menu item, select option, tab panel, dialog panel, opt-out) in Chromium, Firefox and WebKit, with forced colors in Chromium; not tested with the running Radix or Base UI components.
+
+Check these components after installing the rule: input group, command, combobox, slider, dialog, popover, menubar, dropdown and select items, tabs, accordion, checkbox, radio and switch. A checkbox inside a choice-card field label gets this ring while the card shows its own 50% ring (the registry turns the inner ring off there on purpose): pick one indicator, usually by opting the checkbox out.
 
 ### Tailwind v3
 
