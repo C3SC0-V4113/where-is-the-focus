@@ -35,7 +35,7 @@ The ring is the default, not the only answer. Pick the gesture by what the eleme
 
 | Element                                                                                       | Gesture                                                                                                                                                                     | Where it lives                                           |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Buttons, radios, switches, checkboxes, sliders, tabs, theme toggle, skip link                 | Double ring (`focus-ring`)                                                                                                                                                  | `global.css` base                                        |
+| Buttons, radios, switches, checkboxes, sliders, tabs, theme toggle, skip link                 | Double ring (`focus-ring`)                                                                                                                                                  | `global.css` base; shadcn primitives in `focus.css`      |
 | Links inside prose and answers, "More:" lines, rule titles, footer links, the language switch | Marker: solid `--brand` fill, `--brand-foreground` text, no underline, `box-decoration-break: clone`, 1px bleed. Flipped (pale fill, blue text) on the blue closing section | `data-focus="marker"`, `focus.css`                       |
 | Linked WCAG badges                                                                            | Badge: the badge's own state colors swapped (text becomes fill, fill becomes text)                                                                                          | `data-focus="badge"` plus `data-compliance`, `focus.css` |
 | Index rows                                                                                    | Point: the number turns into a `--brand` square and a 3px line runs under the row; the square's width is reserved at rest                                                   | `data-slot="toc-link"`, `focus.css`                      |
@@ -43,7 +43,7 @@ The ring is the default, not the only answer. Pick the gesture by what the eleme
 
 Rules every gesture follows:
 
-- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. The site stylesheet (`focus.css`) limits shadcn tabs, toggles and toggle-group items to color and background transitions; `src/components/ui` is not edited for focus.
+- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. The site stylesheet (`focus.css`) limits the shadcn primitives to color and background transitions; `src/components/ui` is not edited for focus.
 - Only `:focus-visible`; a mouse click shows nothing.
 - Layout never moves: focus changes paint only, never size, padding or weight.
 - A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline while text stays readable.
@@ -51,11 +51,20 @@ Rules every gesture follows:
 - Distinct from hover (hover only underlines or tints, and only on hover-capable pointers) and from the current state (`aria-current` is a thin underline, never a fill).
 - Keep the styles in one place and choose them with the attribute; never repeat them link by link. Labs and gallery demos keep their own focus, since that focus is the lesson.
 
+### shadcn primitives
+
+`src/components/ui` holds the files exactly as the shadcn CLI delivers them (only import paths may differ), so a CLI update never erases our focus and anyone can copy a primitive with its design system. Focus and state fixes live in the last block of `src/styles/focus.css`, keyed by the `data-slot` each primitive already sets:
+
+- The ring (the same double ring as `global.css`), the transition list (color and background), forced-colors outlines and checked/unchecked colors, the accordion's viewfinder corners (`focus-corners`), the slider thumb's ring and the code block's inner outline are all written there once, as shared lists, not one block per component.
+- The block sits in `utilities`, after Tailwind's output, so it beats the primitives' own `outline-none`, `focus-visible:ring-*` and `transition-all`. A component that renders a primitive under another `data-slot` (`AlertDialogAction`, `CodeBlockCopyButton`) is named in the list too.
+- An element that draws its own focus carries a `data-focus` attribute and is skipped by that block. It must also drop the primitive's ring with `outline-hidden focus-visible:ring-0` (tailwind-merge removes the originals), as the gallery input does.
+- Product behavior goes in a wrapper in `src/components/common` or `src/components/focus`, never in `ui/`. The unit test `tests/unit/ui-primitives.test.ts` fails if a site-specific utility, token or import enters `ui/`.
+
 ## Lint Enforcement
 
 The `lint` script enforces these rules with `@shadcn/lint`, and each error points back to this file:
 
-- `shadcn/no-restyle`: disabled because primitives in `src/components/ui/` can be adapted locally when the design requires it; prefer modifying the base over creating one-use variants.
+- `shadcn/no-restyle`: disabled, but `src/components/ui/` is not edited either: it stays as the shadcn CLI delivers it. Focus and state fixes go in `src/styles/focus.css` (see "shadcn primitives" above) and product behavior in wrappers under `src/components/common` or `src/components/focus`.
 - `shadcn/no-raw-colors`: use semantic tokens instead of raw palette colors such as `bg-pink-500`.
 - `shadcn/no-arbitrary-values`: stay on the theme scale instead of arbitrary values such as `p-[13px]`; the rule uses a concrete `allow` list, with a justification for each class.
 - `shadcn/no-inline-styles`: do not use inline styles or `<style>` elements in components.

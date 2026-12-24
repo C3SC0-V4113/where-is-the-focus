@@ -23,7 +23,7 @@ Load this skill when creating, moving, wrapping, or reviewing UI components in a
 6. Compose: wrap a registry primitive from `common/` or a feature folder instead of adding product behavior to the primitive.
 7. Keep dependencies one-way: feature → common → ui. The `ui` directory never imports from `common` or feature folders.
 8. Use semantic tokens from the global stylesheet. Treat tokens as quarks and registry primitives as atoms; do not force molecule or organism names into paths.
-9. When `@shadcn/lint` is configured, `shadcn/no-restyle` enforces the `ui` boundary: call sites may pass layout classes through `className`, but look comes from variants and sizes. Add a variant to the primitive instead of restyling at the call site.
+9. When `@shadcn/lint` is configured, `shadcn/no-restyle` enforces the `ui` boundary: call sites may pass layout classes through `className`, but look comes from variants and sizes. Add a variant to the primitive instead of restyling at the call site, unless the project keeps `ui` as the CLI delivers it (read the project's design doc): then put the variant in a wrapper under `common/` and the focus or state fixes in the site stylesheet.
 
 ## Decision Gates
 
