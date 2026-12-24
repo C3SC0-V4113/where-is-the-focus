@@ -55,11 +55,11 @@ Name the tokens the same everywhere (`--focus-color`, `--focus-gap`, `--focus-wi
 
 ## Links that wrap
 
-An inline link that breaks across lines is several boxes. An indicator that paints a background, padding or a shadow on the link (a marker fill, a highlighter) is cut at each break unless the link has `box-decoration-break: clone` (`box-decoration-clone` in Tailwind v4, which emits the `-webkit-` prefix too). Always write the `-webkit-` form: WebKit reads only the prefixed property. A plain outline already follows each line and needs nothing.
+An inline link that breaks across lines is several boxes. An indicator that paints a background, padding or a shadow on the link (a marker fill, a highlighter) is cut at each break unless the link has `box-decoration-break: clone`, set on the resting rule together with any padding so focus moves nothing (`box-decoration-clone` in Tailwind v4, which emits the `-webkit-` prefix too). Write both forms: WebKit reads only the prefixed property and Firefox only the plain one. A plain outline already follows each line and needs nothing.
 
 ## Neighbors that paint over the ring
 
-In segmented controls, tabs, button groups and rows of adjacent links, a later sibling's background covers the part of the ring that reaches into it. Raise the focused one (`position: relative; z-index: 1` in the focused rule) or leave a gap at least as wide as the ring's reach. `focus-not-obscured` covers the other things that hide a ring.
+In segmented controls, tabs, button groups and rows of adjacent links, a later sibling's background covers the part of the ring that reaches into it. Raise the focused one (`z-index: 1` in the focused rule, with `position: relative` only if the element is static, since it would break an absolute or sticky one) and set `isolation: isolate` on the group so the raise stays inside it; with a sticky header at `z-index: 10`, a bare `z-10` on the button paints over the header. Or leave a gap at least as wide as the ring's reach. `focus-not-obscured` covers the other things that hide a ring.
 
 ## Animation
 
@@ -77,6 +77,6 @@ The ring appears complete on the first frame. Someone pressing Tab quickly must 
 | Ring with opacity                          | Opaque color with 3:1                         |
 | Inline `<a>` wrapping `<img>`              | `display: block` and inherited radius         |
 | Brackets or a large offset over a neighbor | Shrink it, `scroll-margin`, or draw it inside |
-| Next sibling's background covers the ring  | `position: relative; z-index: 1` when focused |
+| Next sibling's background covers the ring  | `z-index: 1` when focused, group `isolate`    |
 | Fill or padding cut on a wrapped link      | `box-decoration-break: clone` with `-webkit-` |
 | `transition: all` / `transition-all`       | List the properties; no transition on focus   |

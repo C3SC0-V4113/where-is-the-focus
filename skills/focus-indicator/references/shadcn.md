@@ -20,15 +20,35 @@ shadcn/ui components draw focus with the `--ring` token. Fix focus without editi
 
 Changing the token fixes the color of every component at once.
 
-## 2. One global rule for the primitives
+## 2. One global rule for the primitives (Tailwind v4)
 
-Put one rule in the project's global stylesheet. It targets the components by `data-slot` (every shadcn primitive sets one) and by `:focus-visible`, replaces their ring with an opaque double ring, keeps a transparent outline for forced colors and turns off the transition:
+Put one rule in the project's global stylesheet. It targets the components by `data-slot` (current shadcn components set one; older copies may not, so the rule also lists the plain elements) and by `:focus-visible`, replaces their ring with an opaque double ring, keeps a transparent outline for forced colors and turns off the transition. A few components must be left out, because focus lands on a different element than the one that should show it:
 
 ```css
 /* globals.css, outside any @layer */
 :where(a, button, input, select, textarea, summary, [tabindex], [data-slot]):not(
-    [data-focus]
-  ):focus-visible {
+    [data-focus],
+    [data-slot='input-group-control'],
+    [data-slot='slider-thumb'] *,
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='sheet-content'],
+    [data-slot='drawer-content'],
+    [data-slot='popover-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='menubar-content'],
+    [data-slot='select-content'],
+    [data-slot='combobox-content'],
+    [role='dialog'],
+    [role='alertdialog'],
+    [role='menu'],
+    [role='listbox'],
+    [role^='menuitem'],
+    [role='option']
+  ):focus-visible,
+:where([data-slot='input-group'], [data-slot='slider-thumb']):has(:focus-visible) {
   outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow:
@@ -38,9 +58,22 @@ Put one rule in the project's global stylesheet. It targets the components by `d
 }
 ```
 
-**The rule must be outside any `@layer`.** Tailwind v4 puts every utility (`outline-none`, `focus-visible:ring-3`, `ring-ring/50`, `transition-all`) in `@layer utilities`, and unlayered CSS beats every layer whatever the specificity; inside `@layer base` the same rule loses to all of them. Checked in a real browser against the shadcn button's classes: in `@layer base` the focused button kept `outline-style: none`, a faint ring and `transition-property: all`; unlayered it got the transparent outline, the double ring and no transition.
+- **The rule must be outside any `@layer`.** Tailwind v4 puts every utility (`outline-none`, `focus-visible:ring-3`, `ring-ring/50`, `transition-all`) in `@layer utilities`, and unlayered CSS beats every layer whatever the specificity; inside `@layer base` the same rule loses to all of them. Checked in a real browser against the shadcn button's classes: in `@layer base` the focused button kept `outline-style: none`, a faint ring and `transition-property: all`; unlayered it got the transparent outline, the double ring and no transition.
+- **The ring goes on the parent where focus lands elsewhere.** An input group's inner input sets `ring-0` because the group draws the ring, and a Base UI slider focuses a visually hidden input inside the thumb. The `:has(:focus-visible)` selectors put the ring on the group and the thumb; the exclusions keep the inner elements clean. Tested on static markup built from the registry's class strings (button, input group, slider thumb, dialog, select panel, dropdown item, tab panel) in Chromium, Firefox and WebKit; not tested with the running Radix or Base UI components. `:has()` is Baseline since 2023.
+- **Overlay panels and menu items are left out, by explicit slot or role.** Dialog, sheet, popover and menu content can take focus itself, and menu and listbox items already show focus with their own highlight (`focus:bg-accent`). A ring around the whole panel, or double rings that overlap neighbors, help nobody. Check that the item highlight reaches 3:1. Do not exclude by a pattern such as `[data-slot$='-content']`: it also matches `tabs-content`, a focusable tab panel that ships with `outline-none` and would lose its only focus indicator. The tab panel, link, tab and heading cases were checked in the same markup.
+- **Opt out one component** that draws its own indicator (corners, a frame, a fill): add `data-focus="custom"` and also `focus-visible:ring-0 focus-visible:transition-none` to its `className`. The attribute only leaves the global rule; the component's own `focus-visible:ring-3 ring-ring/50` and `transition-all` stay, and would still draw a faint ring and animate the new pattern.
+- **What changes for the control.** `transition: none` also stops hover color transitions while the control is focused. The ring replaces the red invalid ring, so keep the red border for `aria-invalid`.
 
-`transition: none` here is the first-frame rule: the ring appears whole at once, and only leaving may animate. A component that draws its own indicator (corners, a frame, a fill) opts out with `data-focus="custom"` and keeps its own rules. Because this rule outranks utilities, a `focus-visible:ring-0` in `className` does not cancel it; use the attribute.
+Check these components after installing the rule: input group, slider, dialog, popover, dropdown and select items, tabs, accordion, checkbox, radio and switch.
+
+### Tailwind v3
+
+The rule above is written for Tailwind v4. In a v3 project:
+
+- Theme tokens are usually channels (`--background: 0 0% 100%`), so use `hsl(var(--background))` and `hsl(var(--ring))` in the shadow. A bare `var(--background)` makes the shadow invalid and focus disappears.
+- v3 utilities are not in native layers: write the rule after `@tailwind utilities` so it wins by order and specificity.
+- The `oklch()` token values in section 1 do not apply; set `--ring` in the same channel format as the rest of your theme.
+- Not tested with a real v3 build.
 
 ## Fallback: edit the components you own
 
@@ -48,11 +81,11 @@ If the team owns its copy of `components/ui/` and prefers it, replace `ring-ring
 
 ## `transition-all` animates the ring
 
-The shadcn CLI adds several components with `transition-all` (button, badge, toggle, tabs, accordion and switch, as the CLI first added them). `all` includes `box-shadow` and the outline, so a ring fades in instead of appearing at once. The global rule above already fixes it for the focused state. After a CLI update, search `components/ui/` for `transition-all` again only if you edit the components.
+The shadcn CLI adds several components with `transition-all` (button, badge, toggle, tabs, accordion and switch, as the CLI first added them). `all` includes `box-shadow` and the outline, so a ring fades in instead of appearing at once. The global rule above already fixes it for the focused state (the exit still animates). After a CLI update, search `components/ui/` for `transition-all` again only if you edit the components.
 
 ## One component, one pattern
 
-For a single component that should use a creative pattern, pass it through `className` and `data-focus="custom"` (see `focus-creative`). Do not edit the component file for a one-off.
+For a single component that should use a creative pattern, pass the pattern through `className` and add `data-focus="custom" focus-visible:ring-0 focus-visible:transition-none` (see `focus-creative`). Do not edit the component file for a one-off.
 
 ## What to check in a shadcn project
 

@@ -91,16 +91,18 @@ Inside, if the parent has `overflow-hidden`:
 
 ## Motion, neighbors and wrapped links
 
-The ring shows on the first frame, so the focused state never animates. List properties instead of `transition-all`, which would animate the ring, and add `transition-none` when focused if a `transition-*` class stays on the element. `box-decoration-clone` emits both the prefixed and the plain property in v4; in v3 it emits only the plain one, so keep Autoprefixer.
+The ring shows on the first frame, so the focused state never animates. List properties instead of `transition-all`, which would animate the ring, and add `transition-none` when focused if a `transition-*` class stays on the element. `box-decoration-clone` emits both the prefixed and the plain property in v4; in v3 it emits only the plain one, so keep Autoprefixer. Do not put `relative` on an element that is already `absolute` or `sticky`: use only the `z-*` class there.
 
 ```html
 <button class="transition-colors focus-visible:transition-none"></button>
 
-<!-- A sibling's background would cover the ring -->
-<button class="relative focus-visible:z-10"></button>
+<!-- A sibling's background would cover the ring: isolate the group, raise the focused one -->
+<div class="isolate flex">
+  <button class="relative focus-visible:z-1"></button>
+</div>
 
-<!-- A fill or padding on a link that wraps -->
-<a class="box-decoration-clone focus-visible:bg-blue-700 focus-visible:text-white"></a>
+<!-- A fill or padding on a link that wraps: both on the resting element -->
+<a class="box-decoration-clone px-0.5 focus-visible:bg-blue-700 focus-visible:text-white"></a>
 ```
 
 ## Tailwind v3

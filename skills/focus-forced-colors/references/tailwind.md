@@ -63,7 +63,7 @@ The container carries `group` and the real focus; the active option is marked wi
 </a>
 ```
 
-This is only the restore half. The `…` stands for the background layers that make the effect work (see `focus-creative`, pattern 5); on its own, `text-transparent` makes the text invisible. Check in the emulator that the text comes back: variant order in the generated CSS decides which rule wins.
+This is only the restore half. The `…` stands for the background layers that make the effect work (an effect you still choose to build with `background-clip: text`; the highlighter in `focus-creative` no longer does); on its own, `text-transparent` makes the text invisible. Check in the emulator that the text comes back: variant order in the generated CSS decides which rule wins.
 
 ## shadcn/ui
 

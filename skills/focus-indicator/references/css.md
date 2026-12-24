@@ -125,14 +125,22 @@ The ring shows on the first frame, so the focused rule never carries a transitio
 }
 
 /* A sibling's background would cover the ring */
+.segmented {
+  isolation: isolate; /* the raise stays inside the group */
+}
 .segmented button:focus-visible {
-  position: relative;
+  position: relative; /* only for static elements; on an absolute or sticky one set just z-index */
   z-index: 1;
 }
 
-/* A fill or padding on a link that wraps */
-a:focus-visible {
+/* A fill or padding on a link that wraps: on the resting rule, so focus moves nothing */
+a {
+  padding-inline: 2px;
   -webkit-box-decoration-break: clone; /* the only form WebKit reads */
   box-decoration-break: clone;
+}
+a:focus-visible {
+  background: var(--focus-color);
+  color: #fff;
 }
 ```

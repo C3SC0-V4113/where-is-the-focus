@@ -44,17 +44,15 @@ Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the proj
 
 ## 5. Highlighter
 
-Three layers sweep together when the link is released; focus is instant (`focus-visible:transition-none`). `box-decoration-clone` paints every line of a wrapped link as a complete box: Tailwind v4 emits both `-webkit-box-decoration-break` and `box-decoration-break`; v3 emits only the unprefixed one, so keep Autoprefixer in the build (it adds the prefix WebKit needs). The `supports-[…]` variant uses the same guard as the CSS reference, the `text` keyword in the `background` shorthand. That is the stricter test: the class list sets the layers with `bg-(image:…)` and the clip with a longhand, but only browsers that parse the shorthand form get the transparent text. `forced-colors:` brings the text back.
+A plain fill and a text color, instant in both directions. `box-decoration-clone` gives every line of a wrapped link a complete box and sits on the resting element, together with any padding, so focus moves nothing. Tailwind v4 emits both `-webkit-box-decoration-break` (the only form WebKit reads) and the plain property; v3 emits only the plain one, so keep Autoprefixer. Do not build a sweep with text-clipped layers: Firefox paints them wrongly (see the CSS reference).
 
 ```html
 <a
-  class="box-decoration-clone text-neutral-900 underline decoration-blue-700 [--sweep:linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(var(--color-blue-700),var(--color-blue-700))] focus-visible:outline-2 focus-visible:outline-blue-700 supports-[background:linear-gradient(#000_0_0)_text]:bg-(image:--sweep) supports-[background:linear-gradient(#000_0_0)_text]:bg-size-[0%_100%,100%_100%,0%_100%] supports-[background:linear-gradient(#000_0_0)_text]:[background-clip:text,text,border-box] supports-[background:linear-gradient(#000_0_0)_text]:bg-no-repeat supports-[background:linear-gradient(#000_0_0)_text]:text-transparent supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:bg-size-[100%_100%] supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:outline-transparent supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:transition-none supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:transition-[background-size] supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:duration-250 forced-colors:bg-none forced-colors:text-[LinkText]"
+  class="box-decoration-clone px-0.5 text-neutral-900 underline decoration-blue-700 focus-visible:bg-blue-700 focus-visible:text-white focus-visible:outline-hidden"
 >
   shipping terms
 </a>
 ```
-
-The two text layers are clipped to the text (`text`) and the fill to the border box. Without `@supports` support the link keeps its dark color and a plain outline. This is long on purpose; if the project has several, extract it into a `@utility` in the entry CSS (see 6).
 
 ## 6. Viewfinder corners
 
@@ -149,7 +147,7 @@ The cursor's place is reserved at rest (`before:invisible`), so focus changes on
 
 ```html
 <button
-  class="w-full px-3 py-2 text-left before:invisible before:mr-[0.5ch] before:content-['›'_/_''] focus-visible:bg-blue-50 focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden focus-visible:before:visible"
+  class="w-full px-3 py-2 text-left before:invisible before:me-[0.5ch] before:content-['›'_/_''] focus-visible:bg-blue-50 focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden focus-visible:before:visible"
 >
   Move to folder
 </button>
@@ -197,4 +195,4 @@ The cursor's place is reserved at rest (`before:invisible`), so focus changes on
 
 ## shadcn/ui
 
-shadcn components already draw a ring from `--ring`, and a global rule in the project (see `focus-indicator`, shadcn reference) usually applies it. For one component with a creative pattern, pass `data-focus="custom"` and the pattern's classes through `className`: the global rule excludes `[data-focus]`, so the component's own rules win. Keep `focus-visible:outline-hidden` (or `not-forced-colors:outline-hidden` when a global `:focus-visible` rule supplies the outline in forced colors). Do not edit `components/ui/` for a one-off pattern.
+shadcn components already draw a ring from `--ring`, and a global rule in the project (see `focus-indicator`, shadcn reference) usually applies it. For one component with a creative pattern, pass `data-focus="custom" focus-visible:ring-0 focus-visible:transition-none` and the pattern's classes through `className`: the global rule excludes `[data-focus]`, but the component's own `focus-visible:ring-3 ring-ring/50` and `transition-all` stay unless you cancel them. Keep `focus-visible:outline-hidden` (or `not-forced-colors:outline-hidden` when a global `:focus-visible` rule supplies the outline in forced colors). Do not edit `components/ui/` for a one-off pattern.
