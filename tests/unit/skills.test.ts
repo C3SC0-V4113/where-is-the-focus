@@ -260,7 +260,19 @@ describe('shadcn focus reference', () => {
     expect(source.indexOf('## 2. One global rule')).toBeLessThan(source.indexOf('## Fallback'));
     expect(source).toMatch(/^## Fallback: edit the components you own/m);
     // The ring goes on the parent where focus lands on a different element, and the opt-out cancels the component's own ring and transition.
-    expect(rule![1]).toMatch(/input-group[^{]*:has\(:focus-visible\)/);
+    // The parent selectors sit in their own rule, so a browser without :has() keeps the main ring.
+    const blocks = rule![1]!.split(/\n(?=\/\* \d\. )/).filter((block) => block.startsWith('/*'));
+    const withHas = blocks.filter((block) => block.includes(':has('));
+    expect(withHas).toHaveLength(1);
+    expect(blocks[0]).not.toContain(':has(');
+    for (const slot of ['input-group-control', 'command-input', 'combobox-chip-input']) {
+      expect(blocks[0]).toContain(`[data-slot='${slot}']`);
+      expect(withHas[0]).toContain(`[data-slot='${slot}']:focus-visible`);
+    }
+    // Menu items and menubar triggers get an inner ring and a forced-colors outline; a bare listbox is not excluded.
+    expect(rule![1]).toMatch(/\[role\^='menuitem'\][^{]*\{[^}]*inset 0 0 0 2px var\(--ring\)/);
+    expect(rule![1]).toMatch(/@media \(forced-colors: active\)[\s\S]*Highlight/);
+    expect(rule![1]).not.toContain("[role='listbox']");
     expect(rule![1]).toMatch(/slider-thumb/);
     // A suffix match would also exclude the focusable tab panel (tabs-content).
     expect(rule![1]).not.toMatch(/\$=/);

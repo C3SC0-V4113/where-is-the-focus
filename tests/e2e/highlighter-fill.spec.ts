@@ -13,7 +13,6 @@ for (const locale of [{ path: '/' }, { path: '/en/' }]) {
       await link.scrollIntoViewIfNeeded();
       const fill = await resolveColor(page, 'var(--brand)');
       const ink = await resolveColor(page, 'var(--brand-foreground)');
-      const surface = await resolveColor(page, 'var(--background)');
       expect(fill).not.toBe(ink);
 
       // Painted pixels, not computed styles: Firefox once reported correct styles and painted no fill.
@@ -31,7 +30,7 @@ for (const locale of [{ path: '/' }, { path: '/en/' }]) {
           )
       );
       const focused = await link.screenshot({ animations: 'disabled' });
-      const pixels = await countPixels(page, focused, [fill, ink, surface]);
+      const pixels = await countPixels(page, focused, [fill, ink]);
       expect(pixels.matches[0]! / pixels.total).toBeGreaterThan(0.3);
       // The words are drawn in a color that differs from the fill, so they can be read.
       expect(pixels.matches[1]!).toBeGreaterThan(20);

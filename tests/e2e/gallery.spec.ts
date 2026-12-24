@@ -379,20 +379,6 @@ async function expectNavFocus(page: Page, locator: Locator) {
   expect(underline).toBe('matrix(1, 0, 0, 1, 0, 0)');
 }
 
-const gradientLayerColor = (image: string, layer: number) => {
-  const body = image.split('linear-gradient(')[layer + 1] ?? '';
-  let depth = 0;
-  for (let index = 0; index < body.length; index += 1) {
-    if (body[index] === '(') depth += 1;
-    if (body[index] === ')') depth -= 1;
-    if (depth === 0 && (body[index] === ',' || body[index] === ')')) return body.slice(0, index);
-  }
-  return body;
-};
-
-const restingInk = (color: string, image: string) =>
-  color === 'rgba(0, 0, 0, 0)' ? gradientLayerColor(image, 1) : color;
-
 async function expectHighlighterFocus(page: Page, locator: Locator) {
   await expectTransparentOutline(locator);
   // A plain fill and a text color: no gradient layers and no text clipping.
@@ -805,13 +791,9 @@ for (const item of cases) {
         const card = cards.nth(index);
         const demoStyle = await demoLocators[index]!(card)
           .first()
-          .evaluate((node) => [
-            getComputedStyle(node).color,
-            getComputedStyle(node).backgroundImage,
-          ]);
-        // The highlighter paints its text through background-clip, so its resting ink is the second layer.
-        const demoInk = restingInk(demoStyle[0]!, demoStyle[1]!);
-        expect(await contrast(page, demoInk, surfaces[0]!)).toBeGreaterThanOrEqual(4.5);
+          .evaluate((node) => getComputedStyle(node).color);
+        // Every demo, the highlighter included, keeps a real text color at rest.
+        expect(await contrast(page, demoStyle, surfaces[0]!)).toBeGreaterThanOrEqual(4.5);
         const [heading] = await colors(card.locator('h3'));
         const [description] = await colors(card.locator('[data-slot=pattern-info] > p'));
         const [surface] = await card.evaluate((node) => [getComputedStyle(node).backgroundColor]);
