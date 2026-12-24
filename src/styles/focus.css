@@ -554,6 +554,18 @@
     transition: none;
   }
 
+  /*
+   * shadcn tabs, toggles and toggle-group items ship `transition-all`, which would animate the
+   * ring's box-shadow and border. Limit them to color and background so the ring is complete on
+   * the first frame, without editing src/components/ui. Same specificity as the utility, so
+   * source order wins: this file loads after Tailwind's utilities.
+   */
+  [data-slot='tabs-trigger'],
+  [data-slot='toggle'],
+  [data-slot='toggle-group-item'] {
+    transition-property: color, background-color;
+  }
+
   @media (forced-colors: active) {
     a[data-focus='marker']:focus-visible,
     [data-slot='closing'] a[data-focus='marker']:focus-visible,

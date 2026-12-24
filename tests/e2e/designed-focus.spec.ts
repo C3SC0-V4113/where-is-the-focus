@@ -519,6 +519,10 @@ for (const route of routes) {
       // Roving widgets move their tabindex while focus moves, so keep every candidate in DOM order.
       const win = window as unknown as { __stops: HTMLElement[] };
       win.__stops = stops;
+      // Remember who was tabbable at load: islands hydrating during the walk rewrite tabindex.
+      (window as unknown as { __atLoad: Set<Element> }).__atLoad = new Set(
+        stops.filter((element) => element.tabIndex >= 0)
+      );
       return stops.filter((element) => element.tabIndex >= 0).length;
     });
     expect(expectedCount).toBeGreaterThan(20);
@@ -567,10 +571,14 @@ for (const route of routes) {
       (visited) => {
         // Judged after the walk: scrolling hydrates islands and rewrites some tabindex values.
         const stops = (window as unknown as { __stops: HTMLElement[] }).__stops;
-        return stops
-          .filter((element) => element.tabIndex >= 0)
-          .filter((element) => !visited.includes(stops.indexOf(element)))
-          .map((element) => element.outerHTML.slice(0, 60));
+        const atLoad = (window as unknown as { __atLoad: Set<Element> }).__atLoad;
+        return (
+          stops
+            // Only elements that were tabbable both at load and after the walk: hydration may flip others.
+            .filter((element) => element.tabIndex >= 0 && atLoad.has(element))
+            .filter((element) => !visited.includes(stops.indexOf(element)))
+            .map((element) => element.outerHTML.slice(0, 60))
+        );
       },
       stops.map(({ index }) => index)
     );

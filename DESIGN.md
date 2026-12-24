@@ -43,7 +43,7 @@ The ring is the default, not the only answer. Pick the gesture by what the eleme
 
 Rules every gesture follows:
 
-- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring: components list only the properties they change (`transition-surface`).
+- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. The site stylesheet (`focus.css`) limits shadcn tabs, toggles and toggle-group items to color and background transitions; `src/components/ui` is not edited for focus.
 - Only `:focus-visible`; a mouse click shows nothing.
 - Layout never moves: focus changes paint only, never size, padding or weight.
 - A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline while text stays readable.
