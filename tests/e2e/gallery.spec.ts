@@ -36,7 +36,7 @@ const cases = [
       'soporte',
       ' si tu pedido no llega.',
       'Subrayador en enlaces de texto',
-      'Un fondo de color barre el enlace y el texto pasa a blanco para conservar el contraste. Se lee como un rotulador.',
+      'Un fondo de color cubre el enlace al instante y el texto pasa a blanco para conservar el contraste. Se lee como un rotulador.',
     ],
     viewfinder: [
       'Plan Equipo',
@@ -94,7 +94,7 @@ const cases = [
       'support',
       ' if your order doesn’t arrive.',
       'Highlighter on text links',
-      'A color fill sweeps across the link and the text turns white to keep contrast. It reads like a marker pen.',
+      'A color fill covers the link at once and the text turns white to keep contrast. It reads like a marker pen.',
     ],
     viewfinder: [
       'Team plan',

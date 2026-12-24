@@ -173,6 +173,71 @@ describe('published focus skills', () => {
   });
 });
 
+describe('focus-creative patterns', () => {
+  const read = (file: string) => readFileSync(join(skillsRoot, 'focus-creative', file), 'utf8');
+  const sections = (source: string) =>
+    source
+      .split(/^## (?=\d+\. )/m)
+      .slice(1)
+      .map((section) => ({ title: section.split('\n')[0]!, body: section }));
+
+  it('has no pattern in the CSS reference that animates its entrance', () => {
+    const offenders = sections(read('references/css.md'))
+      .filter(({ body }) =>
+        /transition:\s*(?!none)[^;]*[\w.]/.test(body.replace(/transition:\s*none/g, ''))
+      )
+      .filter(({ body }) => !/:focus[^{}]*\{[^}]*transition:\s*none/.test(body))
+      .map(({ title }) => title);
+    expect(offenders).toEqual([]);
+  });
+
+  it('has no pattern in the Tailwind reference that animates its entrance', () => {
+    const offenders = sections(read('references/tailwind.md'))
+      .filter(({ body }) =>
+        /(?<![:\w-])(?:supports-\[[^\]]+\]:)?(?:motion-safe:)?(?:after:)?transition(?:-[a-z[]|\s|")/.test(
+          body.replace(/motion-reduce:transition-none/g, '')
+        )
+      )
+      .filter(
+        ({ body }) =>
+          !/(focus-visible|focus-within|peer-focus|group-focus-visible)[^\s"]*:transition-none|transition: none/.test(
+            body
+          )
+      )
+      .map(({ title }) => title);
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps the marked row from moving the text', () => {
+    for (const file of ['references/css.md', 'references/tailwind.md']) {
+      const row = sections(read(file)).find(({ title }) => /Marked row/.test(title))!;
+      const code = row.body.match(/```[\s\S]*?```/g)!.join('\n');
+      expect(code).not.toMatch(/font-weight|font-bold|focus-visible:font-/);
+      expect(code).toMatch(/visibility:\s*hidden|before:invisible/);
+    }
+  });
+
+  it('clones the box of a wrapped highlighter link, prefix included', () => {
+    const css = read('references/css.md');
+    expect(css).toMatch(/-webkit-box-decoration-break:\s*clone;\s*box-decoration-break:\s*clone/);
+    expect(read('references/tailwind.md')).toContain('box-decoration-clone');
+  });
+});
+
+describe('shadcn focus reference', () => {
+  const source = readFileSync('skills/focus-indicator/references/shadcn.md', 'utf8');
+
+  it('fixes focus with tokens and an unlayered global rule before editing components', () => {
+    const rule = /```css\n\/\* globals\.css, outside any @layer \*\/\n([\s\S]*?)```/.exec(source);
+    expect(rule).not.toBeNull();
+    expect(rule![1]).toMatch(/\[data-slot\][^{]*:focus-visible/);
+    expect(rule![1]).toMatch(/transition:\s*none/);
+    expect(rule![1]).not.toMatch(/@layer/);
+    expect(source.indexOf('## 2. One global rule')).toBeLessThan(source.indexOf('## Fallback'));
+    expect(source).toMatch(/^## Fallback: edit the components you own/m);
+  });
+});
+
 describe('repository publishing surface', () => {
   it('ships the canonical MIT text in skills/ and in every skill directory', () => {
     const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();

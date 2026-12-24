@@ -34,8 +34,29 @@ test('the copied highlighter snippet keeps its layers and sweep when focused', a
   expect(state.color).toBe('rgba(0, 0, 0, 0)');
   expect(state.layers).toBe(3);
   expect(state.clip.startsWith('text')).toBe(true);
-  expect(state.transitions).toBeGreaterThan(0);
+  // Focus is complete on the first frame; only leaving sweeps.
+  expect(state.transitions).toBe(0);
   await expect(link).toHaveCSS('background-size', /^100% 100%(, 100% 100%){0,2}$/);
+  const leaving = await link.evaluate((element) => {
+    (element as HTMLElement).blur();
+    return element.getAnimations().length;
+  });
+  expect(leaving).toBeGreaterThan(0);
+});
+
+test('the copied highlighter snippet paints every line of a wrapped link', async ({
+  page: browserPage,
+}) => {
+  await browserPage.setContent(page(css));
+  const clone = await browserPage.locator('a').evaluate((element) => {
+    const style = getComputedStyle(element);
+    return (
+      style.getPropertyValue('box-decoration-break') ||
+      style.getPropertyValue('-webkit-box-decoration-break')
+    );
+  });
+  expect(clone).toBe('clone');
+  expect(css).toContain('-webkit-box-decoration-break: clone');
 });
 
 test('the copied highlighter snippet fallback keeps dark text and a visible outline', async ({

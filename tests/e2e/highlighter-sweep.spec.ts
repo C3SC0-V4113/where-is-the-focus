@@ -5,7 +5,7 @@ for (const locale of [
   { path: '/en/', accept: 'Accept', width: 'Width', heading: 'Focus is design too' },
 ]) {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`${locale.path} highlighter sweeps text and fill together in ${colorScheme}`, async ({
+    test(`${locale.path} highlighter appears at once and sweeps text and fill out together in ${colorScheme}`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
@@ -60,6 +60,13 @@ for (const locale of [
         const page = channels(getComputedStyle(document.body).backgroundColor);
         (element as HTMLElement).focus();
         const style = getComputedStyle(element);
+        // Focus is complete on the first frame: nothing transitions on the way in.
+        const entering = element
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition).length;
+        // Only leaving sweeps; the text and the fill must stay in lockstep on the way out.
+        (element as HTMLElement).blur();
+        void style.backgroundSize;
         const transitions = element
           .getAnimations()
           .filter((animation) => animation instanceof CSSTransition);
@@ -85,8 +92,9 @@ for (const locale of [
             onCovered: covered > 0 ? contrast(onCovered, fill!) : 21,
           });
         }
-        return { duration, count: transitions.length, samples };
+        return { duration, count: transitions.length, entering, samples };
       });
+      expect(frames.entering).toBe(0);
       expect(frames.count).toBeGreaterThan(0);
       expect(frames.duration).toBeGreaterThan(0);
       expect(frames.samples.some((sample) => sample.covered > 0.1 && sample.covered < 0.9)).toBe(
