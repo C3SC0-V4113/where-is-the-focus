@@ -601,7 +601,10 @@
     [data-slot='input'],
     [data-slot='toggle'],
     [data-slot='toggle-group-item'],
-    [data-slot='tabs-trigger']
+    [data-slot='tabs-trigger'],
+    [data-slot='radio-group-item'],
+    [data-slot='checkbox'],
+    [data-slot='switch']
   ) {
     /* Outline: the global transparent outline, restored over `outline-none`. */
     &:where(:focus-visible:not([data-focus])) {
@@ -637,6 +640,50 @@
 
     @media (forced-colors: active) {
       outline: 3px solid Highlight;
+    }
+  }
+
+  /* Checkbox and switch keep their border when focused; the ring replaces shadcn's `focus-visible:border-ring`. */
+  @media (forced-colors: none) {
+    [data-slot='checkbox']:focus-visible:not([aria-invalid='true']) {
+      border-color: var(--input);
+    }
+
+    [data-slot='checkbox'][data-checked]:focus-visible:not([aria-invalid='true']) {
+      border-color: var(--primary);
+    }
+
+    [data-slot='switch']:focus-visible:not([aria-invalid='true']) {
+      border-color: transparent;
+    }
+  }
+
+  /* Checked and unchecked states in forced colors, in system colors. `:root` lifts the specificity over the dark: variants. */
+  @media (forced-colors: active) {
+    :root :is([data-slot='checkbox'], [data-slot='switch'])[data-checked] {
+      background-color: Highlight;
+    }
+
+    :root
+      :is([data-slot='checkbox'], [data-slot='switch'])[data-checked]:not([aria-invalid='true']) {
+      border-color: Highlight;
+    }
+
+    :root [data-slot='checkbox'][data-checked] {
+      color: HighlightText;
+    }
+
+    :root :is([data-slot='checkbox'], [data-slot='switch'])[data-unchecked] {
+      border-color: ButtonText;
+      background-color: ButtonFace;
+    }
+
+    :root [data-slot='switch-thumb'][data-checked] {
+      background-color: HighlightText;
+    }
+
+    :root [data-slot='switch-thumb'][data-unchecked] {
+      background-color: ButtonText;
     }
   }
 }
