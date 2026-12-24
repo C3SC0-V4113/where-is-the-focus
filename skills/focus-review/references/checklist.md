@@ -26,5 +26,9 @@
 | 22  | Focus is distinguishable from hover                                                                           | n/a            | `focus-creative`      |
 | 23  | Focus animations respect `prefers-reduced-motion`                                                             | 2.3.3 (AAA)    | `focus-creative`      |
 | 24  | Each system component has its Focus variant                                                                   | n/a            | `focus-design-system` |
+| 25  | Focus appears complete on the first frame: no transition when focused, no `transition-all`                    | n/a            | `focus-indicator`     |
+| 26  | A link that wraps across lines keeps its fill complete (`box-decoration-break: clone`, prefix included)       | 2.4.7          | `focus-indicator`     |
+| 27  | A neighbor's background does not paint over the ring (focused one raised)                                     | 2.4.7          | `focus-indicator`     |
+| 28  | Focus does not shift the text: no bold, no inserted content without reserved space                            | n/a            | `focus-creative`      |
 
 Items with no criterion, or with an AAA one, are recommendations and never `HIGH`.

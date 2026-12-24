@@ -53,9 +53,19 @@ An inline `<a>` around an `<img>` produces a box shorter than the image, with a 
 
 Name the tokens the same everywhere (`--focus-color`, `--focus-gap`, `--focus-width`, `--focus-offset`, plus `--focus-color-on-dark` for dark or brand surfaces). `focus-design-system` defines them.
 
+## Links that wrap
+
+An inline link that breaks across lines is several boxes. An indicator that paints a background, padding or a shadow on the link (a marker fill, a highlighter) is cut at each break unless the link has `box-decoration-break: clone` (`box-decoration-clone` in Tailwind v4, which emits the `-webkit-` prefix too). Always write the `-webkit-` form: WebKit reads only the prefixed property. A plain outline already follows each line and needs nothing.
+
+## Neighbors that paint over the ring
+
+In segmented controls, tabs, button groups and rows of adjacent links, a later sibling's background covers the part of the ring that reaches into it. Raise the focused one (`position: relative; z-index: 1` in the focused rule) or leave a gap at least as wide as the ring's reach. `focus-not-obscured` covers the other things that hide a ring.
+
 ## Animation
 
-If the ring appears with a transition or a bounce, switch it off under `prefers-reduced-motion: reduce`. The end state must look the same.
+The ring appears complete on the first frame. Someone pressing Tab quickly must never see it half drawn, so do not put a transition on the focused state. If the exit animates, keep the transition in the resting rule and set `transition: none` (`focus-visible:transition-none`) in the focused one. Under `prefers-reduced-motion: reduce` nothing animates.
+
+**`transition: all` animates the ring.** `outline`, `box-shadow` and Tailwind's `ring-*` are transitionable, so `transition: all` (`transition-all`) fades the ring in over 150 ms or more. List only the properties you mean (`transition-colors`, `transition-[color,background-color,border-color]`). Several shadcn/ui components ship `transition-all` (see `references/shadcn.md`).
 
 ## What to look for in a review
 
@@ -67,3 +77,6 @@ If the ring appears with a transition or a bounce, switch it off under `prefers-
 | Ring with opacity                          | Opaque color with 3:1                         |
 | Inline `<a>` wrapping `<img>`              | `display: block` and inherited radius         |
 | Brackets or a large offset over a neighbor | Shrink it, `scroll-margin`, or draw it inside |
+| Next sibling's background covers the ring  | `position: relative; z-index: 1` when focused |
+| Fill or padding cut on a wrapped link      | `box-decoration-break: clone` with `-webkit-` |
+| `transition: all` / `transition-all`       | List the properties; no transition on focus   |

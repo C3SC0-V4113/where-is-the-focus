@@ -67,7 +67,7 @@ This is only the restore half. The `…` stands for the background layers that m
 
 ## shadcn/ui
 
-Look in `components/ui/` for the `outline-none` that sits next to `focus-visible:ring-*`. In Tailwind v4 projects change them to `outline-hidden`.
+Components in `components/ui/` often pair `outline-none` with `focus-visible:ring-*`, which erases focus in forced colors. Do not edit them: the global rule in `focus-indicator` (shadcn reference), placed outside any `@layer`, sets a transparent outline that forced colors repaint. If the team owns its copy and edits it instead, change `outline-none` to `outline-hidden` in Tailwind v4.
 
 ```bash
 grep -rn "outline-none" components/ui | grep "ring"

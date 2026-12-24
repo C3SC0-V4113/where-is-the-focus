@@ -110,15 +110,29 @@ a > img {
 }
 ```
 
-## Motion
+## Motion, neighbors and wrapped links
+
+The ring shows on the first frame, so the focused rule never carries a transition. List properties instead of `all`, which would animate the ring.
 
 ```css
-:focus-visible {
-  transition: outline-offset 0.15s;
+.btn {
+  transition:
+    color 0.15s,
+    background-color 0.15s; /* not `all` */
 }
-@media (prefers-reduced-motion: reduce) {
-  :focus-visible {
-    transition: none;
-  }
+.btn:focus-visible {
+  transition: none; /* the ring is whole at once */
+}
+
+/* A sibling's background would cover the ring */
+.segmented button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* A fill or padding on a link that wraps */
+a:focus-visible {
+  -webkit-box-decoration-break: clone; /* the only form WebKit reads */
+  box-decoration-break: clone;
 }
 ```

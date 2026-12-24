@@ -10,6 +10,7 @@ A component is done when every line is true. Use it as a pull request checklist 
 - [ ] The change between focused and unfocused has 3:1 and does not depend on hue alone.
 - [ ] It is distinguishable from hover.
 - [ ] Text that changes color keeps 4.5:1, including halfway through a transition.
+- [ ] The indicator is complete on the first frame: no transition on the focused state, and no `transition-all`.
 
 ## Shown only when needed
 

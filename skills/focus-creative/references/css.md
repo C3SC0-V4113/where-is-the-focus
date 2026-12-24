@@ -1,6 +1,6 @@
 # Creative focus · CSS
 
-All of them use `--focus-color` and leave `outline: 2px solid transparent` for high contrast mode.
+All of them use `--focus-color` and leave `outline: 2px solid transparent` for high contrast mode. The focused state appears whole on the first frame: the transition lives in the resting rule and the focused rule sets `transition: none`, so only leaving animates.
 
 ## 1. Growing line under the field
 
@@ -18,6 +18,7 @@ All of them use `--focus-color` and leave `outline: 2px solid transparent` for h
 }
 .field:focus-within .bar {
   transform: scaleX(1);
+  transition: none;
 }
 .field:focus-within label {
   color: var(--focus-color);
@@ -80,12 +81,13 @@ nav a:focus-visible {
 }
 nav a:focus-visible::after {
   transform: scaleX(1);
+  transition: none;
 }
 ```
 
 ## 5. Highlighter
 
-Three layers share one `background-size`, so the fill and both text colors sweep in lockstep. Never switch the text color on its own: halfway through the sweep it would be light text on an unpainted background.
+Three layers share one `background-size`, so the fill and both text colors sweep in lockstep when the link is released. Focus itself is instant. Never switch the text color on its own: halfway through the sweep it would be light text on an unpainted background. `box-decoration-break: clone` (with the `-webkit-` prefix, the only form WebKit reads) paints every line of a wrapped link as a complete box.
 
 ```css
 /* Fallback: no text-clipped backgrounds. The link keeps its color and gets a plain outline. */
@@ -107,10 +109,13 @@ a:focus-visible {
       linear-gradient(#fff 0 0) 0 0 / 0% 100% no-repeat text,
       linear-gradient(var(--text) 0 0) 0 0 / 100% 100% no-repeat text,
       linear-gradient(var(--focus-color) 0 0) 0 0 / 0% 100% no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   a:focus-visible {
     outline-color: transparent; /* the fill replaces the plain outline */
     background-size: 100% 100%; /* one value: every layer ends at 100% */
+    transition: none; /* complete on the first frame; the resting rule animates the exit */
   }
   @media (prefers-reduced-motion: no-preference) {
     a {
@@ -165,6 +170,7 @@ Check: 4.5:1 of `#fff` over `--focus-color`, and of `--text` over the page backg
 .card:focus-visible::before {
   opacity: 1;
   transform: none;
+  transition: none;
 }
 @media (forced-colors: active) {
   .card::before {
@@ -196,6 +202,8 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
   outline: 2px solid transparent;
 }
 .thumb:focus-visible .veil {
+  opacity: 1;
+  transition: none; /* hover may fade in; focus does not */
   box-shadow: inset 0 0 0 3px #fff;
 }
 ```
@@ -235,6 +243,9 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
 .card:focus-visible {
   outline: 2px solid transparent;
 }
+.card:focus-visible img {
+  transition: none;
+}
 .card:focus-visible .title {
   text-decoration: underline 3px var(--focus-color);
   text-underline-offset: 4px;
@@ -247,16 +258,22 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
 
 ## 10. Marked row
 
+The cursor's place is reserved at rest (`visibility: hidden`), so focus changes only paint and the text never moves. No bold: it changes the width of the text.
+
 ```css
+.menu button::before {
+  content: '›'; /* fallback */
+  content: '›' / '';
+  margin-inline-end: 0.5ch;
+  visibility: hidden;
+}
 .menu button:focus-visible {
   outline: 2px solid transparent;
   background: color-mix(in srgb, var(--focus-color) 16%, white);
   box-shadow: inset 0 0 0 2px var(--focus-color);
-  font-weight: 700;
 }
 .menu button:focus-visible::before {
-  content: '›'; /* fallback */
-  content: '›' / '';
+  visibility: visible;
 }
 ```
 
@@ -282,7 +299,7 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
 }
 ```
 
-## 13. Frame that draws itself
+## 13. Offset frame
 
 ```css
 .frame {
@@ -308,6 +325,7 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
 .frame:focus-visible::after {
   opacity: 1;
   transform: none;
+  transition: none;
 }
 ```
 
@@ -339,6 +357,7 @@ The corners are drawn outside the card. Check them with the neighbor open (the n
 .promo:focus-visible .chip {
   opacity: 1;
   transform: none;
+  transition: none;
 }
 ```
 
