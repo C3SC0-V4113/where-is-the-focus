@@ -204,7 +204,7 @@ for (const locale of locales) {
   }) => {
     await page.goto(locale.route);
     const topLink = page.getByRole('region', { name: locale.closing.title }).getByRole('link');
-    await page.locator('#lab-checklist').getByRole('checkbox').last().focus();
+    await page.locator('#skills [data-slot=section-more] a').last().focus();
     await page.keyboard.press('Tab');
     await expect(topLink).toBeFocused();
 
