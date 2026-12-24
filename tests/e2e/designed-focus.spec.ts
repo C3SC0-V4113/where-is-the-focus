@@ -83,7 +83,10 @@ function paint(locator: Locator, pseudo?: string) {
       outlineOffset: style.outlineOffset,
       textDecorationColor: style.textDecorationColor,
       textDecorationLine: style.textDecorationLine,
-      boxDecorationBreak: style.getPropertyValue('box-decoration-break'),
+      // WebKit exposes only the prefixed property.
+      boxDecorationBreak:
+        style.getPropertyValue('box-decoration-break') ||
+        style.getPropertyValue('-webkit-box-decoration-break'),
       transitionDuration: style.transitionDuration,
       opacity: style.opacity,
       borderTopWidth: style.borderTopWidth,
@@ -181,6 +184,49 @@ for (const route of routes) {
         expect(contrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(fill, closingBackground)).toBeGreaterThanOrEqual(3);
         expect(focused.transitionDuration).toBe('0s');
+      });
+
+      test('marker keeps its words readable when focused and hovered inside an FAQ answer', async ({
+        page,
+      }) => {
+        // The island hydrates when visible: scroll to it and wait, or the clicks below do nothing.
+        await page.locator('#questions').scrollIntoViewIfNeeded();
+        await expect(
+          page.locator('#questions astro-island:not([ssr]):has([data-faq])')
+        ).toHaveCount(1);
+        // Closed panels are not rendered, so open every question first.
+        const triggers = page.locator('#questions [data-slot="accordion-trigger"]');
+        for (const trigger of await triggers.all()) await trigger.click();
+        const link = page.locator(
+          '#questions [data-slot="accordion-content"] a[data-focus="marker"]'
+        );
+        await expect(link).toHaveCount(1);
+        await expect(link).toBeVisible();
+        await page.mouse.move(0, 0);
+        await link.hover();
+        expect(await link.evaluate((element) => element.matches(':hover'))).toBe(true);
+        // Reach the link with a real Tab press from its question while the pointer rests on it.
+        const item = page
+          .locator('#questions [data-slot="accordion-item"]')
+          .filter({ has: page.locator('a[data-focus="marker"]') });
+        await item.locator('[data-slot="accordion-trigger"]').focus();
+        await page.keyboard.press('Tab');
+        await expect(link).toBeFocused();
+        expect(await link.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+        // Put the pointer back on the link: hover and focus are both active when we measure.
+        await link.hover();
+        const focused = await paint(link);
+        const fill = await toRgb(page, focused.backgroundColor);
+        const ink = await toRgb(page, focused.color);
+        expect(contrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
+        expect(fill).toEqual(
+          await toRgb(
+            page,
+            await page.evaluate(() =>
+              getComputedStyle(document.documentElement).getPropertyValue('--brand')
+            )
+          )
+        );
       });
 
       test('badge: its own state colors inverted, at least 4.5:1', async ({ page }) => {
@@ -379,10 +425,21 @@ for (const route of routes) {
       await expect(target, selector).toBeAttached();
       await target.scrollIntoViewIfNeeded();
       const result = await target.evaluate(async (element) => {
-        const read = () => {
-          const style = getComputedStyle(element);
-          return `${style.backgroundColor}|${style.color}|${style.boxShadow}|${style.outlineColor}|${style.textDecorationColor}`;
-        };
+        // Read the part that is actually painted too: the badge, the number square, the corners.
+        const parts: [Element, string | null][] = [
+          [element, null],
+          ...[...element.querySelectorAll('[data-compliance], [data-slot="toc-number"]')].map(
+            (part): [Element, string | null] => [part, null]
+          ),
+          [element, '::before'],
+        ];
+        const read = () =>
+          parts
+            .map(([part, pseudo]) => {
+              const style = getComputedStyle(part, pseudo);
+              return `${style.backgroundColor}|${style.color}|${style.boxShadow}|${style.outlineColor}|${style.textDecorationColor}|${style.opacity}|${style.backgroundImage.length}`;
+            })
+            .join('#');
         const before = read();
         (element as HTMLElement).focus();
         const sync = read();
@@ -460,34 +517,64 @@ for (const route of routes) {
           !element.closest('[hidden], [inert]')
       );
       // Roving widgets move their tabindex while focus moves, so keep every candidate in DOM order.
-      (window as unknown as { __stops: HTMLElement[] }).__stops = stops;
+      const win = window as unknown as { __stops: HTMLElement[] };
+      win.__stops = stops;
       return stops.filter((element) => element.tabIndex >= 0).length;
     });
     expect(expectedCount).toBeGreaterThan(20);
 
-    const reached: { index: number; label: string }[] = [];
-    for (let step = 0; step < expectedCount; step += 1) {
+    // Tab through the whole page until focus leaves it (<body>) or wraps to the first stop.
+    const walked: { index: number; label: string; body: boolean; native: boolean }[] = [];
+    for (let step = 0; step < expectedCount + 40; step += 1) {
       await page.keyboard.press('Tab');
-      reached.push(
+      walked.push(
         await page.evaluate(() => {
           const stops = (window as unknown as { __stops: Element[] }).__stops;
           const active = document.activeElement as HTMLElement;
-          return { index: stops.indexOf(active), label: active.outerHTML.slice(0, 60) };
+          return {
+            index: stops.indexOf(active),
+            label: active.outerHTML.slice(0, 60),
+            body: active === document.body,
+            // Firefox makes scrollable boxes tab stops on its own; they are not part of the page's order.
+            native: stops.indexOf(active) === -1 && active.scrollHeight > active.clientHeight,
+          };
         })
       );
     }
-    // Past the last stop focus leaves the page (<body>) or wraps to the first one: cut there.
-    const inPage = reached.filter(({ label }) => !label.startsWith('<body'));
-    const wrapAt = inPage.findIndex(
-      ({ index }, position) => position > 0 && index <= inPage[position - 1]!.index
+    const reached = walked.filter(({ native }) => !native);
+    const end = reached.findIndex(
+      ({ body, index }, position) =>
+        position > 0 &&
+        // Left the page, wrapped to the first stop, or (Firefox) stayed on the last stop.
+        (body || index === reached[0]!.index || index === reached[position - 1]!.index)
     );
-    const stops = inPage.slice(0, (wrapAt + 1 || inPage.length + 1) - 1);
+    expect(
+      end,
+      `Tab never left or wrapped the page; last stops: ${JSON.stringify(reached.slice(-4))}`
+    ).toBeGreaterThan(20);
+    const stops = reached.slice(0, end);
     const seen = stops.map(({ label }) => label);
-    // Roving widgets expose one stop, so the real order is a subsequence of the DOM order.
-    expect(stops.length).toBeGreaterThan(20);
-    stops.forEach(({ index, label }) => {
+
+    // Every stop is a real DOM stop, and the order never goes backwards anywhere on the page.
+    stops.forEach(({ index, label }, position) => {
       expect(index, `Tab reached ${label}, which is not a DOM stop`).toBeGreaterThan(-1);
+      expect(index, `Tab reached ${label} out of DOM order`).toBeGreaterThan(
+        stops[position - 1]?.index ?? -1
+      );
     });
+    // Nothing that is tabbable once the page has settled is skipped.
+    const skipped = await page.evaluate(
+      (visited) => {
+        // Judged after the walk: scrolling hydrates islands and rewrites some tabindex values.
+        const stops = (window as unknown as { __stops: HTMLElement[] }).__stops;
+        return stops
+          .filter((element) => element.tabIndex >= 0)
+          .filter((element) => !visited.includes(stops.indexOf(element)))
+          .map((element) => element.outerHTML.slice(0, 60));
+      },
+      stops.map(({ index }) => index)
+    );
+    expect(skipped).toEqual([]);
     expect(seen.slice(0, 4).map((stop) => stop.slice(0, 20))).toEqual([
       '<a href="#content" c',
       '<a href="#content" c',
