@@ -686,4 +686,37 @@
       background-color: ButtonText;
     }
   }
+
+  /* Slider: the focused element is the hidden input inside the thumb, so the ring goes on the thumb. */
+  [data-slot='slider-thumb']:where(:not([data-focus])) {
+    transition-property: color, background-color;
+  }
+
+  [data-slot='slider-thumb']:is(:hover, :active) {
+    box-shadow: none;
+  }
+
+  [data-slot='slider-thumb']:has(:focus-visible) {
+    @apply focus-ring;
+
+    @media (forced-colors: active) {
+      outline: 3px solid Highlight;
+      box-shadow: none;
+    }
+  }
+
+  /* Code block: an inner outline plus a gap, so the ring is not clipped by the container's overflow-hidden. */
+  [data-slot='code-block-content']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 4px var(--background);
+
+    @media (forced-colors: active) {
+      box-shadow: none;
+    }
+  }
+
+  [data-slot='code-block']:has(> [data-slot='code-block-content']:focus-visible) {
+    box-shadow: none;
+  }
 }
