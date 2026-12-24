@@ -96,11 +96,11 @@ const criteria = [
             id="g-mail"
             type="email"
             placeholder={gallery.field.placeholder}
-            className="h-auto min-h-0 rounded-none border-0 border-b-[1.5px] border-muted-foreground bg-transparent px-0.5 py-2 text-base md:text-base dark:bg-transparent outline-hidden motion-reduce:transition-none focus-visible:ring-0"
+            className="h-auto min-h-0 rounded-none border-0 border-b-[1.5px] border-muted-foreground bg-transparent px-0.5 py-2 text-base md:text-base dark:bg-transparent outline-hidden motion-reduce:transition-none focus-visible:ring-0 focus-visible:transition-none"
           />
           <span
             data-slot="pattern-field-bar"
-            class="absolute inset-x-0 bottom-0 h-0.75 scale-x-0 bg-brand-text motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out group-focus-within:scale-x-100"
+            class="absolute inset-x-0 bottom-0 h-0.75 scale-x-0 bg-brand-text motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out group-focus-within:scale-x-100 group-focus-within:transition-none"
             aria-hidden="true"
           ></span>
         </div>
@@ -128,7 +128,7 @@ const criteria = [
       <PatternDemo>
         <SpecimenButton
           data-pattern-invert
-          className="focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
+          className="focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background focus-visible:transition-none"
           type="button"
           variant="gallery"
         >
@@ -277,7 +277,7 @@ const criteria = [
           />
           <span
             data-slot="pattern-overlay-action"
-            class="absolute inset-0 grid place-items-center bg-brand/88 font-sans text-base font-semibold text-brand-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-brand-foreground motion-safe:transition-opacity motion-safe:ease-out"
+            class="absolute inset-0 grid place-items-center bg-brand/88 font-sans text-base font-semibold text-brand-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:transition-none group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-brand-foreground motion-safe:transition-opacity motion-safe:ease-out"
             aria-hidden="true"
           >
             {gallery.overlay.action}

@@ -183,6 +183,7 @@
 
   [data-slot='pattern-navigation'] a:focus-visible::after {
     transform: scaleX(1);
+    transition: none;
   }
 
   [data-pattern-invert]:focus-visible,
@@ -201,7 +202,7 @@
     box-shadow: none;
   }
 
-  /* Three layers share one background-size, so the fill and both text colors sweep in lockstep. */
+  /* Three layers share one background-size, so the fill and both text colors sweep out in lockstep. Focus is instant. */
   @supports (background: linear-gradient(#000 0 0) text) {
     [data-slot='pattern-highlight'] a {
       background:
@@ -209,11 +210,14 @@
         linear-gradient(var(--foreground) 0 0) 0 0 / 100% 100% no-repeat text,
         linear-gradient(var(--brand) 0 0) 0 0 / 0% 100% no-repeat;
       color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
 
     [data-slot='pattern-highlight'] a:focus-visible {
       outline-color: transparent;
       background-size: 100% 100%;
+      transition: none;
     }
   }
 
@@ -246,6 +250,7 @@
   [data-slot='pattern-viewfinder']:focus-visible::before {
     opacity: 1;
     transform: none;
+    transition: none;
   }
 
   @media (hover: hover) {

@@ -112,7 +112,7 @@ html {
   height: 3px; background: var(--focus-color);
   transform: scaleX(0); transition: transform .25s;
 }
-.field:focus-within .bar { transform: scaleX(1); }
+.field:focus-within .bar { transform: scaleX(1); transition: none; }
 .field:focus-within label { color: var(--focus-color); }
 /* para el modo de alto contraste */
 .field input:focus { outline: 2px solid transparent; }`,
@@ -121,7 +121,7 @@ html {
     Correo electrónico
   </label>
   <input class="peer border-b-[1.5px] border-stone-500 bg-transparent py-2 focus:outline-hidden">
-  <span class="absolute inset-x-0 bottom-0 h-[3px] scale-x-0 bg-blue-700 transition-transform peer-focus:scale-x-100"></span>
+  <span class="absolute inset-x-0 bottom-0 h-[3px] scale-x-0 bg-blue-700 transition-transform peer-focus:scale-x-100 peer-focus:transition-none"></span>
 </div>`,
   },
   invertir: {
@@ -152,8 +152,8 @@ nav a:focus-visible {
   color: var(--focus-color);
   outline: 2px solid transparent;
 }
-nav a:focus-visible::after { transform: scaleX(1); }`,
-    tw: `<a class="relative py-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-blue-700 after:transition-transform hover:after:scale-x-35 focus-visible:text-blue-700 focus-visible:outline-hidden focus-visible:after:scale-x-100">
+nav a:focus-visible::after { transform: scaleX(1); transition: none; }`,
+    tw: `<a class="relative py-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-blue-700 after:transition-transform hover:after:scale-x-35 focus-visible:text-blue-700 focus-visible:outline-hidden focus-visible:after:scale-x-100 focus-visible:after:transition-none">
   Productos
 </a>`,
   },
@@ -172,10 +172,13 @@ a:focus-visible {
       linear-gradient(#fff 0 0) 0 0 / 0% 100% no-repeat text,
       linear-gradient(#171717 0 0) 0 0 / 100% 100% no-repeat text,
       linear-gradient(var(--focus-color) 0 0) 0 0 / 0% 100% no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   a:focus-visible {
     outline-color: transparent;
     background-size: 100% 100%;
+    transition: none; /* complete at once; only the exit sweeps */
   }
   @media (prefers-reduced-motion: no-preference) {
     a { transition: background-size .25s; }
@@ -185,6 +188,7 @@ a:focus-visible {
   a { color: LinkText; background: none; }
 }`,
     tw: `<a class="
+  box-decoration-clone
   [--sweep:linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(var(--color-blue-700),var(--color-blue-700))]
   text-neutral-900 underline decoration-blue-700
   focus-visible:outline-2 focus-visible:outline-blue-700
@@ -195,6 +199,7 @@ a:focus-visible {
   supports-[background:linear-gradient(#000_0_0)_text]:[background-clip:text,text,border-box]
   supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:bg-size-[100%_100%]
   supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:outline-transparent
+  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:transition-none
   supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:transition-[background-size]
   supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:duration-250
   forced-colors:bg-none forced-colors:text-[LinkText]
@@ -216,13 +221,13 @@ a:focus-visible {
   transition: opacity .18s, transform .22s;
 }
 .card:focus-visible { outline: 2px solid transparent; }
-.card:focus-visible::before { opacity: 1; transform: none; }`,
+.card:focus-visible::before { opacity: 1; transform: none; transition: none; }`,
     tw: `/* Con tantos fondos, conviene una utilidad propia.
    En tu CSS de entrada (Tailwind v4): */
 @utility focus-visor {
   &::before { /* el mismo bloque que en CSS */ }
   &:focus-visible { outline: 2px solid transparent; }
-  &:focus-visible::before { opacity: 1; transform: none; }
+  &:focus-visible::before { opacity: 1; transform: none; transition: none; }
 }
 
 <!-- y en el marcado -->
@@ -239,10 +244,13 @@ a:focus-visible {
 }
 .thumb:is(:hover, :focus-visible) .veil { opacity: 1; }
 .thumb:focus-visible { outline: 2px solid transparent; }
-.thumb:focus-visible .veil { box-shadow: inset 0 0 0 3px #fff; }`,
+.thumb:focus-visible .veil {
+  opacity: 1; transition: none; /* hover may fade; focus does not */
+  box-shadow: inset 0 0 0 3px #fff;
+}`,
     tw: `<a class="group relative block overflow-hidden rounded-lg focus-visible:outline-hidden">
   <img src="ruta.jpg" alt="">
-  <span class="absolute inset-0 grid place-items-center bg-blue-950/90 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-white">
+  <span class="absolute inset-0 grid place-items-center bg-blue-950/90 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:transition-none group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-white">
     Ver ruta →
   </span>
 </a>`,
