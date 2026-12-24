@@ -195,36 +195,24 @@
     box-shadow: none;
   }
 
-  /* Without background-clip: text the link keeps its color and gets a plain outline. */
-  [data-slot='pattern-highlight'] a:focus-visible {
-    outline: 2px solid var(--brand-text);
-    outline-offset: 2px;
-    box-shadow: none;
+  /* A plain fill and a text color, instant in both directions. Text-clipped layers mixed with a
+     second layer paint nothing in Firefox, so this pattern does not use them. */
+  [data-slot='pattern-highlight'] a {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
-  /* Three layers share one background-size, so the fill and both text colors sweep out in lockstep. Focus is instant. */
-  @supports (background: linear-gradient(#000 0 0) text) {
-    [data-slot='pattern-highlight'] a {
-      background:
-        linear-gradient(var(--brand-foreground) 0 0) 0 0 / 0% 100% no-repeat text,
-        linear-gradient(var(--foreground) 0 0) 0 0 / 100% 100% no-repeat text,
-        linear-gradient(var(--brand) 0 0) 0 0 / 0% 100% no-repeat;
-      color: transparent;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-    }
-
-    [data-slot='pattern-highlight'] a:focus-visible {
-      outline-color: transparent;
-      background-size: 100% 100%;
-      transition: none;
-    }
+  [data-slot='pattern-highlight'] a:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: none;
+    background-color: var(--brand);
+    color: var(--brand-foreground);
   }
 
   @media (forced-colors: active) {
-    [data-slot='pattern-highlight'] a {
-      background: none;
-      color: LinkText;
+    [data-slot='pattern-highlight'] a:focus-visible {
+      outline: 3px solid Highlight;
     }
   }
 
@@ -262,12 +250,6 @@
   @media (prefers-reduced-motion: no-preference) {
     [data-slot='pattern-navigation'] a::after {
       transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
-    @supports (background: linear-gradient(#000 0 0) text) {
-      [data-slot='pattern-highlight'] a {
-        transition: background-size 250ms cubic-bezier(0.23, 1, 0.32, 1);
-      }
     }
 
     [data-slot='pattern-viewfinder']::before {

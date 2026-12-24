@@ -161,49 +161,16 @@ nav a:focus-visible::after { transform: scaleX(1); transition: none; }`,
     css: `a {
   color: #171717;
   text-decoration-color: var(--focus-color);
+  /* cada línea de un enlace partido lleva su propio relleno */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 a:focus-visible {
-  outline: 2px solid var(--focus-color); /* without text-clipped backgrounds */
-}
-@supports (background: linear-gradient(#000 0 0) text) {
-  a {
-    color: transparent;
-    background:
-      linear-gradient(#fff 0 0) 0 0 / 0% 100% no-repeat text,
-      linear-gradient(#171717 0 0) 0 0 / 100% 100% no-repeat text,
-      linear-gradient(var(--focus-color) 0 0) 0 0 / 0% 100% no-repeat;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  a:focus-visible {
-    outline-color: transparent;
-    background-size: 100% 100%;
-    transition: none; /* complete at once; only the exit sweeps */
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    a { transition: background-size .25s; }
-  }
-}
-@media (forced-colors: active) {
-  a { color: LinkText; background: none; }
+  outline: 2px solid transparent; /* para el modo de alto contraste */
+  background: var(--focus-color);
+  color: #fff;
 }`,
-    tw: `<a class="
-  box-decoration-clone
-  [--sweep:linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(var(--color-blue-700),var(--color-blue-700))]
-  text-neutral-900 underline decoration-blue-700
-  focus-visible:outline-2 focus-visible:outline-blue-700
-  supports-[background:linear-gradient(#000_0_0)_text]:text-transparent
-  supports-[background:linear-gradient(#000_0_0)_text]:bg-(image:--sweep)
-  supports-[background:linear-gradient(#000_0_0)_text]:bg-size-[0%_100%,100%_100%,0%_100%]
-  supports-[background:linear-gradient(#000_0_0)_text]:bg-no-repeat
-  supports-[background:linear-gradient(#000_0_0)_text]:[background-clip:text,text,border-box]
-  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:bg-size-[100%_100%]
-  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:outline-transparent
-  supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:transition-none
-  supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:transition-[background-size]
-  supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:duration-250
-  forced-colors:bg-none forced-colors:text-[LinkText]
-">
+    tw: `<a class="box-decoration-clone text-neutral-900 underline decoration-blue-700 focus-visible:bg-blue-700 focus-visible:text-white focus-visible:outline-hidden">
   términos de envío
 </a>`,
   },
@@ -245,7 +212,7 @@ a:focus-visible {
 .thumb:is(:hover, :focus-visible) .veil { opacity: 1; }
 .thumb:focus-visible { outline: 2px solid transparent; }
 .thumb:focus-visible .veil {
-  opacity: 1; transition: none; /* hover may fade; focus does not */
+  opacity: 1; transition: none; /* el hover puede aparecer con fundido; el foco no */
   box-shadow: inset 0 0 0 3px #fff;
 }`,
     tw: `<a class="group relative block overflow-hidden rounded-lg focus-visible:outline-hidden">
@@ -342,6 +309,11 @@ const translations: ReadonlyArray<readonly [string, string]> = [
   ['Parcial', 'Partial'],
   ['No cumple', 'Fail'],
   ['para el modo de alto contraste', 'for high contrast mode'],
+  [
+    'cada línea de un enlace partido lleva su propio relleno',
+    'each line of a wrapped link gets its own fill',
+  ],
+  ['el hover puede aparecer con fundido; el foco no', 'hover may fade in; focus does not'],
   ['alto contraste', 'high contrast'],
   ['Correo electrónico', 'Email'],
   ['Descargar informe', 'Download report'],
