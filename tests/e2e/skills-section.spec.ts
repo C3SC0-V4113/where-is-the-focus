@@ -69,7 +69,12 @@ async function tabTo(page: Page, target: Locator, key: 'Tab' | 'Shift+Tab' = 'Ta
 /** Contrast of a control's text against its composited background, in the page's current state. */
 async function textContrast(item: Locator) {
   return item.evaluate(async (element) => {
-    // Let the hover color transition settle before sampling.
+    // The caller already confirmed :hover. Let two frames pass so the hover style is applied and
+    // its transition has started, force a style recalculation, then wait for it to finish.
+    for (let frame = 0; frame < 2; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    element.getBoundingClientRect();
     await Promise.all(element.getAnimations().map((animation) => animation.finished));
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
@@ -366,6 +371,10 @@ for (const locale of locales) {
       const tabs = section.getByRole('tab');
       for (const index of [0, 1]) {
         await tabs.nth(index).hover();
+        // hover() can resolve before the style applies: wait until the browser reports :hover.
+        await expect
+          .poll(() => tabs.nth(index).evaluate((tab) => tab.matches(':hover')))
+          .toBe(true);
         expect(await textContrast(tabs.nth(index))).toBeGreaterThanOrEqual(4.5);
       }
     }
