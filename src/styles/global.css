@@ -376,6 +376,7 @@
 
 @utility focus-corners {
   position: relative;
+  scroll-margin: 8px;
 
   &::before {
     position: absolute;

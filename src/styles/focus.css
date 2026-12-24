@@ -492,7 +492,8 @@
     transition: none;
   }
 
-  [data-focus='marker']:focus-visible {
+  /* The `a` prefix raises specificity above link hovers set by other components, such as the accordion's `[&_a]:hover:text-foreground`. */
+  a[data-focus='marker']:focus-visible {
     border-radius: 2px;
     background-color: var(--brand);
     box-shadow: 0 0 0 1px var(--brand);
@@ -503,7 +504,7 @@
   }
 
   /* On the blue closing section the marker flips: pale fill, blue words. */
-  [data-slot='closing'] [data-focus='marker']:focus-visible {
+  [data-slot='closing'] a[data-focus='marker']:focus-visible {
     background-color: var(--brand-foreground);
     box-shadow: 0 0 0 1px var(--brand-foreground);
     color: var(--brand);
@@ -554,7 +555,8 @@
   }
 
   @media (forced-colors: active) {
-    [data-focus='marker']:focus-visible,
+    a[data-focus='marker']:focus-visible,
+    [data-slot='closing'] a[data-focus='marker']:focus-visible,
     [data-focus='badge']:focus-visible,
     [data-slot='toc-link']:focus-visible {
       outline: 3px solid Highlight;
