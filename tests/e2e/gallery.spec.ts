@@ -395,18 +395,23 @@ const restingInk = (color: string, image: string) =>
 
 async function expectHighlighterFocus(page: Page, locator: Locator) {
   await expectTransparentOutline(locator);
-  const [image, size] = await locator.evaluate((node) => [
+  // A plain fill and a text color: no gradient layers and no text clipping.
+  const [image, fill, ink] = await locator.evaluate((node) => [
     getComputedStyle(node).backgroundImage,
-    getComputedStyle(node).backgroundSize,
+    getComputedStyle(node).backgroundColor,
+    getComputedStyle(node).color,
   ]);
-  const color = gradientLayerColor(image!, 0);
-  const brandForeground = await page
-    .locator('html')
-    .evaluate((node) => getComputedStyle(node).getPropertyValue('--brand-foreground').trim());
-  expect(await colorPixels(page, [color!, brandForeground])).toEqual(
-    await colorPixels(page, [brandForeground, brandForeground])
+  expect(image).toBe('none');
+  const [brand, brandForeground] = await page.locator('html').evaluate((node) => {
+    const css = getComputedStyle(node);
+    return [
+      css.getPropertyValue('--brand').trim(),
+      css.getPropertyValue('--brand-foreground').trim(),
+    ];
+  });
+  expect(await colorPixels(page, [fill!, ink!])).toEqual(
+    await colorPixels(page, [brand!, brandForeground!])
   );
-  expect(size).toMatch(/^100% 100%(, 100% 100%){0,2}$/);
 }
 
 async function expectViewfinderFocus(page: Page, locator: Locator) {
@@ -476,7 +481,9 @@ async function expectHoverState(page: Page, buttonName: string) {
         .getByRole('link')
         .first();
       await highlighter.hover();
-      await expect(highlighter).toHaveCSS('background-size', '0% 100%, 100% 100%, 0% 100%');
+      // Hovering a highlighter link paints no fill: only focus does.
+      await expect(highlighter).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(highlighter).toHaveCSS('background-image', 'none');
       const viewfinder = page
         .locator('#beyond-ring')
         .getByRole('article')

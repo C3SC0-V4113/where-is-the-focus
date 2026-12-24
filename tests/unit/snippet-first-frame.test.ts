@@ -5,7 +5,7 @@ import { snippets } from '@/lib/focus/snippets';
 // The code shown in the gallery must teach the same rule as the demos: focus appears complete on
 // the first frame, and only leaving animates.
 describe('gallery snippets show the first-frame rule', () => {
-  it.each(['campo', 'nav', 'subrayador', 'visor', 'capa'] as const)(
+  it.each(['campo', 'nav', 'visor', 'capa'] as const)(
     '%s switches its transition off when focused',
     (name) => {
       expect(snippets[name].css).toMatch(/transition: none/);
@@ -13,8 +13,15 @@ describe('gallery snippets show the first-frame rule', () => {
     }
   );
 
-  it('keeps the highlighter box complete on wrapped links, prefix included', () => {
-    expect(snippets.subrayador.css).toContain('-webkit-box-decoration-break: clone');
-    expect(snippets.subrayador.tw).toContain('box-decoration-clone');
+  it('shows the highlighter as a plain fill, with the clone declarations on the resting rule', () => {
+    const { css, tw } = snippets.subrayador;
+    expect(css + tw).not.toMatch(
+      /background-clip|linear-gradient|text-transparent|transparent;\s*$/m
+    );
+    const resting = /a \{([^}]*)\}/.exec(css)![1]!;
+    expect(resting).toContain('-webkit-box-decoration-break: clone');
+    expect(resting).toContain('box-decoration-break: clone');
+    expect(tw).toContain('box-decoration-clone');
+    expect(tw).not.toContain('focus-visible:box-decoration');
   });
 });

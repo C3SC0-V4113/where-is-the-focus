@@ -36,7 +36,6 @@ async function focusAndSample(target: Locator) {
       bar: bar ? getComputedStyle(bar).scale : null,
       background: getComputedStyle(element).backgroundColor,
       underline: getComputedStyle(element, '::after').transform,
-      size: getComputedStyle(element).backgroundSize,
       corners: getComputedStyle(element, '::before').opacity,
       veil: veil ? getComputedStyle(veil).opacity : null,
     };
@@ -81,7 +80,7 @@ for (const route of routes) {
       await page.keyboard.press('Shift');
       const sample = await focusAndSample(link);
       expect(sample.transitions).toEqual([]);
-      expect(sample.size).toMatch(/^100% 100%(, 100% 100%){0,2}$/);
+      expect(sample.background).not.toBe('rgba(0, 0, 0, 0)');
     });
 
     test('viewfinder corners are whole as soon as the card has focus', async ({ page }) => {
@@ -110,18 +109,6 @@ for (const route of routes) {
           .filter((animation) => animation instanceof CSSTransition).length;
       });
       expect(leaving).toBeGreaterThan(0);
-    });
-
-    test('the wrapped highlighter link paints a complete fill on every line', async ({ page }) => {
-      const link = demo(page, 3).getByRole('link').first();
-      const clone = await link.evaluate((node) => {
-        const style = getComputedStyle(node);
-        return (
-          style.getPropertyValue('box-decoration-break') ||
-          style.getPropertyValue('-webkit-box-decoration-break')
-        );
-      });
-      expect(clone).toBe('clone');
     });
   });
 }

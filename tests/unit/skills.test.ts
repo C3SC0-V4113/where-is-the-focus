@@ -183,28 +183,34 @@ describe('focus-creative patterns', () => {
 
   it('has no pattern in the CSS reference that animates its entrance', () => {
     const offenders = sections(read('references/css.md'))
-      .filter(({ body }) =>
-        /transition:\s*(?!none)[^;]*[\w.]/.test(body.replace(/transition:\s*none/g, ''))
-      )
-      .filter(({ body }) => !/:focus[^{}]*\{[^}]*transition:\s*none/.test(body))
+      .filter(({ body }) => {
+        const code = (body.match(/```css\n[\s\S]*?```/g) ?? []).join('\n');
+        const animated = [...code.matchAll(/transition:(?!\s*none)[^;]+;/g)].length;
+        // Every animated transition needs its own focused rule that switches it off.
+        const off = [...code.matchAll(/:focus[^{}]*\{[^}]*transition:\s*none/g)].length;
+        return animated > off;
+      })
       .map(({ title }) => title);
     expect(offenders).toEqual([]);
   });
 
   it('has no pattern in the Tailwind reference that animates its entrance', () => {
-    const offenders = sections(read('references/tailwind.md'))
-      .filter(({ body }) =>
-        /(?<![:\w-])(?:supports-\[[^\]]+\]:)?(?:motion-safe:)?(?:after:)?transition(?:-[a-z[]|\s|")/.test(
-          body.replace(/motion-reduce:transition-none/g, '')
-        )
-      )
-      .filter(
-        ({ body }) =>
-          !/(focus-visible|focus-within|peer-focus|group-focus-visible)[^\s"]*:transition-none|transition: none/.test(
-            body
-          )
-      )
-      .map(({ title }) => title);
+    const animatedToken = /^(?:[\w-]+:)*transition(?:-(?!none$)[\w[\]-]+)?$/;
+    const offenders: string[] = [];
+    for (const { title, body } of sections(read('references/tailwind.md'))) {
+      for (const match of body.matchAll(/class="([^"]*)"/g)) {
+        const tokens = match[1]!.split(/\s+/).filter(Boolean);
+        const animated = tokens.filter(
+          (token) => animatedToken.test(token) && !token.includes('motion-reduce')
+        );
+        const off = tokens.filter((token) =>
+          /focus[\w-]*:(?:[\w-]+:)*transition-none$/.test(token)
+        );
+        // Each element with a transition class needs a focused variant that switches it off.
+        if (animated.length > 0 && off.length === 0)
+          offenders.push(`${title}: ${match[1]!.trim().slice(0, 60)}`);
+      }
+    }
     expect(offenders).toEqual([]);
   });
 
@@ -217,10 +223,28 @@ describe('focus-creative patterns', () => {
     }
   });
 
-  it('clones the box of a wrapped highlighter link, prefix included', () => {
-    const css = read('references/css.md');
-    expect(css).toMatch(/-webkit-box-decoration-break:\s*clone;\s*box-decoration-break:\s*clone/);
-    expect(read('references/tailwind.md')).toContain('box-decoration-clone');
+  it('builds the highlighter as a plain fill that never mixes text-clipped layers', () => {
+    const css = sections(read('references/css.md')).find(({ title }) => /Highlighter/.test(title))!;
+    const tailwind = sections(read('references/tailwind.md')).find(({ title }) =>
+      /Highlighter/.test(title)
+    )!;
+    for (const code of [css, tailwind].map(({ body }) =>
+      body.match(/```[\s\S]*?```/g)!.join('\n')
+    )) {
+      expect(code).not.toMatch(
+        /background-clip|\)\s*0 0\s*\/|\[background-clip|text-transparent|color:\s*transparent/
+      );
+    }
+    // The clone declarations, prefix included, sit on the resting rule so focus moves nothing.
+    const resting = /\na \{([^}]*)\}/.exec(css.body)![1]!;
+    expect(resting).toMatch(
+      /-webkit-box-decoration-break:\s*clone;\s*box-decoration-break:\s*clone/
+    );
+    const focused = /a:focus-visible \{([^}]*)\}/.exec(css.body)![1]!;
+    expect(focused).not.toMatch(/box-decoration/);
+    expect(tailwind.body).toMatch(
+      /class="[^"]*\bbox-decoration-clone\b(?![^"]*focus-visible:box-decoration)[^"]*"/
+    );
   });
 });
 
@@ -235,6 +259,14 @@ describe('shadcn focus reference', () => {
     expect(rule![1]).not.toMatch(/@layer/);
     expect(source.indexOf('## 2. One global rule')).toBeLessThan(source.indexOf('## Fallback'));
     expect(source).toMatch(/^## Fallback: edit the components you own/m);
+    // The ring goes on the parent where focus lands on a different element, and the opt-out cancels the component's own ring and transition.
+    expect(rule![1]).toMatch(/input-group[^{]*:has\(:focus-visible\)/);
+    expect(rule![1]).toMatch(/slider-thumb/);
+    // A suffix match would also exclude the focusable tab panel (tabs-content).
+    expect(rule![1]).not.toMatch(/\$=/);
+    expect(rule![1]).toContain("[data-slot='dialog-content']");
+    expect(source).toContain('focus-visible:ring-0 focus-visible:transition-none');
+    expect(source).toMatch(/Tailwind v3/);
   });
 });
 
