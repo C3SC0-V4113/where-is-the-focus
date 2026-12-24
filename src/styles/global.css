@@ -366,12 +366,16 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-@utility focus-ring {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
+@utility focus-ring-shadow {
   box-shadow:
     0 0 0 2px var(--background),
     0 0 0 5px var(--ring);
+}
+
+@utility focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  @apply focus-ring-shadow;
 }
 
 @utility focus-corners {

@@ -1,9 +1,18 @@
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 
-import { Button } from '@/components/ui/button';
+import { buttonVariants as shadcnButtonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 import type { ComponentProps } from 'react';
+
+// The shadcn button's own classes for the default variant and size, minus the ones that draw focus
+// or animate it. A specimen draws its own focus, so it must not inherit the primitive's ring,
+// outline or transition-all. Derived, not copied: a CLI update flows through.
+const specimenBase = shadcnButtonVariants({ variant: 'default', size: 'default' })
+  .split(/\s+/)
+  .filter((name) => !/^(?:outline-none|transition-all|focus-visible:ring-.*)$/.test(name))
+  .join(' ');
 
 const buttonVariants = cva(
   'h-auto max-w-full text-base font-semibold whitespace-normal break-words transition-none',
@@ -72,7 +81,7 @@ type SpecimenVariant = NonNullable<VariantProps<typeof buttonVariants>['variant'
 type SpecimenSurface = NonNullable<VariantProps<typeof buttonVariants>['surface']>;
 type SpecimenSimulation = NonNullable<VariantProps<typeof buttonVariants>['simulation']>;
 
-type SpecimenButtonProps = Omit<ComponentProps<typeof Button>, 'variant'> & {
+type SpecimenButtonProps = ComponentProps<typeof ButtonPrimitive> & {
   variant: SpecimenVariant;
   surface?: SpecimenSurface;
   simulation?: SpecimenSimulation;
@@ -85,11 +94,13 @@ export function SpecimenButton({
   simulation,
   ...props
 }: SpecimenButtonProps) {
+  // data-focus="custom" keeps the site's primitive focus rules (focus.css) off this button.
   return (
-    <Button
+    <ButtonPrimitive
+      data-focus="custom"
+      data-slot="button"
       {...props}
-      className={cn(buttonVariants({ surface, variant, simulation }), className)}
-      variant="default"
+      className={cn(specimenBase, buttonVariants({ surface, variant, simulation }), className)}
     />
   );
 }

@@ -6,16 +6,16 @@ import { Button, buttonVariants } from '../../src/components/ui/button';
 
 const variants = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const;
 
-describe('Button focus ring classes', () => {
-  it.each(variants)('keeps the global focus ring for the %s variant', (variant) => {
+describe('Button as the shadcn CLI delivers it', () => {
+  it.each(variants)('adds nothing of its own to the %s variant', (variant) => {
     const label = `Action ${variant}`;
     render(<Button variant={variant}>{label}</Button>);
     const button = screen.getByRole('button', { name: label });
-    const classes = button.className.split(/\s+/);
 
-    expect(classes).not.toContain('outline-none');
-    expect(classes.some((className) => className.startsWith('focus-visible:ring-'))).toBe(false);
+    // Focus and transitions are fixed in src/styles/focus.css, not in the primitive.
+    expect(button.getAttribute('data-slot')).toBe('button');
     expect(button.className).toBe(cn(buttonVariants({ variant })));
+    expect(button.className.split(/\s+/)).toContain('focus-visible:ring-3');
   });
 });
 
@@ -25,6 +25,6 @@ describe('Button transition classes', () => {
     const classes = screen.getByRole('button', { name: 'Download report' }).className.split(/\s+/);
 
     expect(classes).toContain('transition-none');
-    expect(classes).not.toContain('transition-surface');
+    expect(classes).not.toContain('transition-all');
   });
 });

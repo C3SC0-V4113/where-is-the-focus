@@ -54,6 +54,19 @@ describe.each([
   });
 });
 
+it('draws its own focus: it opts out of the primitive focus rules and carries none of the primitive ring classes', () => {
+  const view = render(<SpecimenButton variant="inverse">Save</SpecimenButton>);
+  unmounts.push(view.unmount);
+  const button = screen.getByRole('button', { name: 'Save' });
+  const classes = button.className.split(/\s+/);
+
+  expect(button.getAttribute('data-focus')).toBe('custom');
+  expect(button.getAttribute('data-slot')).toBe('button');
+  expect(classes).not.toContain('outline-none');
+  expect(classes.some((name) => name.startsWith('focus-visible:ring-'))).toBe(false);
+  expect(classes).not.toContain('transition-all');
+});
+
 it.each([
   {
     surface: 'auto',

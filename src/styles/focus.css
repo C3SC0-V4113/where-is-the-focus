@@ -554,18 +554,6 @@
     transition: none;
   }
 
-  /*
-   * shadcn tabs, toggles and toggle-group items ship `transition-all`, which would animate the
-   * ring's box-shadow and border. Limit them to color and background so the ring is complete on
-   * the first frame, without editing src/components/ui. Same specificity as the utility, so
-   * source order wins: this file loads after Tailwind's utilities.
-   */
-  [data-slot='tabs-trigger'],
-  [data-slot='toggle'],
-  [data-slot='toggle-group-item'] {
-    transition-property: color, background-color;
-  }
-
   @media (forced-colors: active) {
     a[data-focus='marker']:focus-visible,
     [data-slot='closing'] a[data-focus='marker']:focus-visible,
@@ -578,6 +566,77 @@
     [data-focus='badge']:focus-visible [data-compliance],
     [data-slot='toc-link']:focus-visible [data-slot='toc-number'] {
       box-shadow: none;
+    }
+  }
+}
+
+/*
+ * shadcn primitives, untouched.
+ *
+ * src/components/ui holds the files exactly as the shadcn CLI delivers them, so a CLI update never
+ * erases our focus. Everything the site changes about their focus, transition and forced-colors
+ * behavior lives here, keyed by the data-slot each primitive already sets. The rules:
+ *
+ * - The block sits in utilities, after Tailwind's output, so it beats the primitives' own
+ *   `outline-none`, `focus-visible:ring-*` and `transition-all` at equal specificity.
+ * - The outline is written at the lowest specificity that still wins over `outline-none` (one
+ *   class), so a call site's own `focus-visible:outline-*` classes win over it. The shadow has to
+ *   beat `focus-visible:ring-*`, `aria-invalid:ring-*` and `data-active:shadow-sm`, so it carries
+ *   `:not([data-focus])` for the extra class.
+ * - An element with data-focus draws its own focus (the gestures above, SpecimenButton, the gallery
+ *   input) and is left out of every rule here. A call site that styles the focus of a primitive with
+ *   classes must also drop the primitive's own with `outline-hidden focus-visible:ring-0`, which
+ *   tailwind-merge applies, and add data-focus.
+ * - Some components render a primitive under another data-slot (AlertDialogTrigger, AlertDialogAction,
+ *   AlertDialogCancel), so the list names those slots as well.
+ */
+@layer utilities {
+  /* The controls that draw the double ring. */
+  :is(
+    [data-slot='button'],
+    [data-slot='alert-dialog-trigger'],
+    [data-slot='alert-dialog-action'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='code-block-copy-button'],
+    [data-slot='input'],
+    [data-slot='toggle'],
+    [data-slot='toggle-group-item'],
+    [data-slot='tabs-trigger']
+  ) {
+    /* Outline: the global transparent outline, restored over `outline-none`. */
+    &:where(:focus-visible:not([data-focus])) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+
+    /* Shadow: the global double ring, restored over `focus-visible:ring-*`. */
+    &:focus-visible:not([data-focus]) {
+      @apply focus-ring-shadow;
+    }
+
+    /* Transitions: color and background only, so the ring is complete on the first frame. Input keeps its own. */
+    &:where(:not([data-focus], [data-slot='input'], [data-slot='radio-group-item'])) {
+      transition-property: color, background-color;
+    }
+
+    /* Forced colors: a system-color outline and no shadow; `outline-none` would hide it. */
+    @media (forced-colors: active) {
+      &:where(:focus-visible:not([data-focus])) {
+        outline: 3px solid Highlight;
+      }
+
+      &:focus-visible:not([data-focus]) {
+        box-shadow: none;
+      }
+    }
+  }
+
+  /* Tabs: shadcn also draws a 1px ring-colored outline over its ring; ours replaces both. */
+  [data-slot='tabs-trigger']:focus-visible:not([data-focus]) {
+    outline: 2px solid transparent;
+
+    @media (forced-colors: active) {
+      outline: 3px solid Highlight;
     }
   }
 }
