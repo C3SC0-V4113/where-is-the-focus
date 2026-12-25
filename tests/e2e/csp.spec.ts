@@ -129,6 +129,13 @@ for (const path of ['/', '/en/']) {
       await expect(
         page.locator('[data-testid="code-example-content"]:visible .text-code-hi').first()
       ).toBeVisible();
+      const install = page.locator('#skills [data-testid="install-block"]');
+      await install.scrollIntoViewIfNeeded();
+      await expect(page.locator('#skills astro-island[ssr]')).toHaveCount(0);
+      const claudeTab = install.getByRole('tab').last();
+      await claudeTab.click();
+      await expect(claudeTab).toHaveAttribute('aria-selected', 'true');
+      await expect(install.getByRole('tabpanel').getByTestId('install-command')).toHaveCount(2);
       await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
       expect(
         await page.evaluate(
