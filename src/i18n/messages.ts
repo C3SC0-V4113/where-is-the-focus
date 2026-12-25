@@ -19,6 +19,8 @@ export const es = {
   tocEntry06: 'Que nada lo tape',
   tocEntry07: 'A dónde va el foco',
   tocEntry08: 'Preguntas frecuentes',
+  tocEntry09: 'Llévatelo a tu proyecto',
+  heroSkillsLink: 'Instala las skills en tu proyecto',
   ogImageAlt: 'Cuadrado azul de la marca y el título «Dónde está el foco».',
   skipLink: 'Saltar al contenido',
   languageLabel: 'Idioma',
@@ -402,6 +404,27 @@ export const es = {
         },
       ],
     },
+    skills: {
+      number: '09 · Skills para agentes',
+      title: 'Llévatelo a tu proyecto',
+      paragraphs: [
+        'Nueve skills de código abierto, con licencia MIT, para agentes de programación. Detectan si el proyecto usa CSS, Tailwind o shadcn/ui y cargan la skill adecuada para diseñar, revisar o arreglar el foco.',
+      ],
+      install: {
+        tabsLabel: 'Forma de instalación',
+        cliTab: 'skills CLI',
+        claudeTab: 'Claude Code',
+        copyCommand: 'Copiar el comando',
+        of: 'de',
+        claudeHint:
+          'Claude Code recibe los comandos de uno en uno: copia y pega cada uno por separado.',
+      },
+      more: {
+        label: 'Más: ',
+        separator: ' · ',
+        links: [{ text: 'las skills en GitHub' }, { text: 'la página en skills.sh' }],
+      },
+    },
     closing: {
       title: '¿Sabes dónde está el foco en tu interfaz ahora mismo?',
       paragraph:
@@ -437,6 +460,8 @@ export const en = {
   tocEntry06: 'Nothing should cover it',
   tocEntry07: 'Where focus goes',
   tocEntry08: 'Frequently asked questions',
+  tocEntry09: 'Take it to your project',
+  heroSkillsLink: 'Install the skills in your project',
   ogImageAlt: 'Blue brand square and the title “Where is the focus”.',
   skipLink: 'Skip to content',
   languageLabel: 'Language',
@@ -819,6 +844,26 @@ export const en = {
           hint: '2.4.1 · this page has one',
         },
       ],
+    },
+    skills: {
+      number: '09 · Agent skills',
+      title: 'Take it to your project',
+      paragraphs: [
+        'Nine skills for coding agents, open source under the MIT license. They detect whether a project uses CSS, Tailwind or shadcn/ui and load the right skill to design, review or fix focus.',
+      ],
+      install: {
+        tabsLabel: 'Install method',
+        cliTab: 'skills CLI',
+        claudeTab: 'Claude Code',
+        copyCommand: 'Copy the command',
+        of: 'of',
+        claudeHint: 'Claude Code takes commands one at a time: copy and paste each one separately.',
+      },
+      more: {
+        label: 'More: ',
+        separator: ' · ',
+        links: [{ text: 'the skills on GitHub' }, { text: 'the page on skills.sh' }],
+      },
     },
     closing: {
       title: 'Do you know where focus is in your interface right now?',

@@ -17,6 +17,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      # Let the other shard finish so every failing test shows up in one run.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -56,13 +61,22 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
 
-      - name: Run Playwright tests
-        run: pnpm exec playwright test --project=chromium --project=mobile-chromium
+      # --global-timeout (15 min) sits below the 20 minute job limit, leaving room
+      # for setup and upload: Playwright stops by itself, marks unfinished tests as
+      # interrupted, writes the HTML report and exits with an error. The job limit
+      # stays as the backstop. `list` names every failing test in the job log.
+      - name: Run Playwright tests (shard ${{ matrix.shard }}/2)
+        run: >-
+          pnpm exec playwright test
+          --project=chromium --project=mobile-chromium
+          --shard=${{ matrix.shard }}/2
+          --reporter=list,html
+          --global-timeout=900000
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report-shard-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 7
