@@ -458,6 +458,8 @@ for (const route of routes) {
       await expect(chevron).toBeVisible();
       await expectInstantDurations(panel);
       await expectInstantDurations(chevron);
+      // The question itself has no transition either (focus.css must not override transition-none).
+      await expect(trigger).toHaveCSS('transition-property', 'none');
     });
   });
 }

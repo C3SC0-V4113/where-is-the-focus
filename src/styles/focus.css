@@ -584,9 +584,14 @@
  *   beat `focus-visible:ring-*`, `aria-invalid:ring-*` and `data-active:shadow-sm`, so it carries
  *   `:not([data-focus])` for the extra class.
  * - An element with data-focus draws its own focus (the gestures above, SpecimenButton, the gallery
- *   input) and is left out of every rule here. A call site that styles the focus of a primitive with
- *   classes must also drop the primitive's own with `outline-hidden focus-visible:ring-0`, which
- *   tailwind-merge applies, and add data-focus.
+ *   input) and is left out of every focus, hover-ring and transition rule here. A call site that
+ *   styles the focus of a primitive with classes must also drop the primitive's own with
+ *   `outline-hidden focus-visible:ring-0`, which tailwind-merge applies, and add data-focus. The
+ *   forced-colors checked and unchecked states are not focus styles, so they apply to every element.
+ * - The shared transition list also beats a call site's own `transition-none` or
+ *   `motion-reduce:transition-none` (same layer, later in source). Where a call site needs no
+ *   transition under reduced motion, give its component a rule of its own below, as the accordion
+ *   trigger has.
  * - Some components render a primitive under another data-slot (AlertDialogTrigger, AlertDialogAction,
  *   AlertDialogCancel), so the list names those slots as well.
  */
@@ -645,20 +650,20 @@
 
   /* Checkbox and switch keep their border when focused; the ring replaces shadcn's `focus-visible:border-ring`. */
   @media (forced-colors: none) {
-    [data-slot='checkbox']:focus-visible:not([aria-invalid='true']) {
+    [data-slot='checkbox']:focus-visible:not([aria-invalid='true'], [data-focus]) {
       border-color: var(--input);
     }
 
-    [data-slot='checkbox'][data-checked]:focus-visible:not([aria-invalid='true']) {
+    [data-slot='checkbox'][data-checked]:focus-visible:not([aria-invalid='true'], [data-focus]) {
       border-color: var(--primary);
     }
 
-    [data-slot='switch']:focus-visible:not([aria-invalid='true']) {
+    [data-slot='switch']:focus-visible:not([aria-invalid='true'], [data-focus]) {
       border-color: transparent;
     }
   }
 
-  /* Checked and unchecked states in forced colors, in system colors. `:root` lifts the specificity over the dark: variants. */
+  /* Checked and unchecked states in forced colors, in system colors. They are state colors, not focus styles, so data-focus does not opt out. `:root` lifts the specificity over the dark: variants. */
   @media (forced-colors: active) {
     :root :is([data-slot='checkbox'], [data-slot='switch'])[data-checked] {
       background-color: Highlight;
@@ -689,7 +694,9 @@
 
   /* Accordion: viewfinder corners (focus-corners) instead of a ring, and no border color change. */
   [data-slot='accordion-trigger']:not([data-focus]) {
-    transition-property: color, background-color;
+    /* The trigger changes no color or background, so it has no transition; this also keeps the FAQ's
+       transition-none (reduced motion, keyboard activation) true. */
+    transition-property: none;
 
     @apply focus-corners;
 
@@ -710,11 +717,11 @@
     transition-property: color, background-color;
   }
 
-  [data-slot='slider-thumb']:is(:hover, :active) {
+  [data-slot='slider-thumb']:is(:hover, :active):not([data-focus]) {
     box-shadow: none;
   }
 
-  [data-slot='slider-thumb']:has(:focus-visible) {
+  [data-slot='slider-thumb']:has(:focus-visible):not([data-focus]) {
     @apply focus-ring;
 
     @media (forced-colors: active) {
@@ -724,7 +731,7 @@
   }
 
   /* Code block: an inner outline plus a gap, so the ring is not clipped by the container's overflow-hidden. */
-  [data-slot='code-block-content']:focus-visible {
+  [data-slot='code-block-content']:focus-visible:not([data-focus]) {
     outline: 2px solid var(--ring);
     outline-offset: -2px;
     box-shadow: inset 0 0 0 4px var(--background);
@@ -734,7 +741,7 @@
     }
   }
 
-  [data-slot='code-block']:has(> [data-slot='code-block-content']:focus-visible) {
+  [data-slot='code-block']:has(> [data-slot='code-block-content']:focus-visible:not([data-focus])) {
     box-shadow: none;
   }
 

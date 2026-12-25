@@ -171,6 +171,16 @@ async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
         height: Number.parseFloat(pseudo.height),
         offsets: boundsOf(pseudo),
         backgroundSize: pseudo.backgroundSize,
+        // Browsers disagree on keyword or percentage notation, so compare as percentages.
+        backgroundPosition: pseudo.backgroundPosition
+          .split(', ')
+          .map((position) =>
+            position
+              .replaceAll('left', '0%')
+              .replaceAll('top', '0%')
+              .replaceAll('right', '100%')
+              .replaceAll('bottom', '100%')
+          ),
         gradientCount: pseudo.backgroundImage.match(/linear-gradient\(/g)?.length ?? 0,
         backgroundImage: pseudo.backgroundImage,
         contrast:
@@ -213,6 +223,17 @@ async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
     '3px 18px',
     '18px 3px',
     '3px 18px',
+  ]);
+  // One strip pair per corner: top left, top right, bottom left, bottom right.
+  expect(result.pseudo.backgroundPosition).toEqual([
+    '0% 0%',
+    '0% 0%',
+    '100% 0%',
+    '100% 0%',
+    '0% 100%',
+    '0% 100%',
+    '100% 100%',
+    '100% 100%',
   ]);
   expect(result.pseudo.backgroundImage).toBe(Array(8).fill(result.expectedGradient).join(', '));
   expect(result.pseudo.contrast).toBeGreaterThanOrEqual(3);
@@ -259,6 +280,7 @@ async function expectNoFocusRingTransition(trigger: Locator) {
   });
 
   expect(result.runningTransitions).toEqual([]);
+  expect(result.transitionProperties).toEqual(['none']);
   expect(result.transitionProperties).not.toContain('all');
   expect(result.transitionProperties).not.toContain('box-shadow');
   expect(result.transitionProperties.some((property) => property.startsWith('outline'))).toBe(
