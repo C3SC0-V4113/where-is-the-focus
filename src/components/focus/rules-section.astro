@@ -11,6 +11,7 @@ import {
 } from './section';
 import { en, es, type Locale } from '../../i18n/messages';
 import { ComplianceBadge } from '../common/compliance-badge';
+import { TextLink } from '../common/text-link';
 
 interface Props {
   locale: Locale;
@@ -66,13 +67,9 @@ const states = ['ok', 'warn', 'bad'] as const;
           )}
         </div>
         <h3 class="m-0 font-sans text-lg leading-tight font-semibold">
-          <a
-            data-focus="marker"
-            class="text-foreground decoration-border underline-offset-4 hover:decoration-brand-text"
-            href={href}
-          >
+          <TextLink variant="title" href={href}>
             {titles[index]}
-          </a>
+          </TextLink>
         </h3>
         <p class="m-0 max-w-prose text-base leading-normal text-muted-foreground">
           {descriptions[index]}

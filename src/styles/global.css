@@ -193,6 +193,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --inset-shadow-point: inset 0 -3px 0 var(--brand-text);
+  --radius-point: 3px;
+  --color-highlight: Highlight;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-text: var(--brand-text);
