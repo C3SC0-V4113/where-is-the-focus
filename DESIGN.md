@@ -6,7 +6,7 @@ This file is the UI/UX source of truth for this app.
 
 - Treat this as an editorial page for long-form reading, with a column around 66ch and serif Literata prose.
 - Make the labs the product surface: dense, calm, and easy to scan.
-- Treat visible focus as a first-class requirement: show it only with `:focus-visible`, maintain at least 3:1 contrast against its background, and respect `forced-colors`. Controls keep the `focus-ring` double ring; text, badges, the index and the header logo use the designed gestures below.
+- Treat visible focus as a first-class requirement: show it only with `:focus-visible`, maintain at least 3:1 contrast against its background, and respect `forced-colors`. Controls keep the `focus-ring` double ring; text, badges, the index and the header logo use the designed gestures below, built into each component.
 - Use semantic tokens from `src/styles/global.css`; add new tokens in the PR that first uses them.
 - Keep each lab's scenario colors scoped to that lab in OKLCH, without theme variants.
 - Register only colors consumed by utilities in `@theme` in the feature stylesheet; keep `global.css` for semantic tokens.
@@ -33,23 +33,26 @@ Compose each lab with `Lab`, `LabHeader`, `LabTitle`, `LabTask` and `LabBody` fr
 
 The ring is the default, not the only answer. Pick the gesture by what the element is:
 
-| Element                                                                                       | Gesture                                                                                                                                                                     | Where it lives                                           |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Buttons, radios, switches, checkboxes, sliders, tabs, theme toggle, skip link                 | Double ring (`focus-ring`)                                                                                                                                                  | `global.css` base                                        |
-| Links inside prose and answers, "More:" lines, rule titles, footer links, the language switch | Marker: solid `--brand` fill, `--brand-foreground` text, no underline, `box-decoration-break: clone`, 1px bleed. Flipped (pale fill, blue text) on the blue closing section | `data-focus="marker"`, `focus.css`                       |
-| Linked WCAG badges                                                                            | Badge: the badge's own state colors swapped (text becomes fill, fill becomes text)                                                                                          | `data-focus="badge"` plus `data-compliance`, `focus.css` |
-| Index rows                                                                                    | Point: the number turns into a `--brand` square and a 3px line runs under the row; the square's width is reserved at rest                                                   | `data-slot="toc-link"`, `focus.css`                      |
-| Header logo, FAQ questions (and anything that needs a frame)                                  | Viewfinder: four corners, the same as the accordion                                                                                                                         | `focus-corners` utility, `global.css`                    |
+| Element                                                                                       | Gesture                                                                                                                                                                     | Where it lives                                                                         |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Buttons, radios, switches, checkboxes, sliders, tabs, theme toggle, skip link                 | Double ring (`focus-ring`)                                                                                                                                                  | `global.css` base                                                                      |
+| Links inside prose and answers, "More:" lines, rule titles, footer links, the language switch | Marker: solid `--brand` fill, `--brand-foreground` text, no underline, `box-decoration-break: clone`, 1px bleed. Flipped (pale fill, blue text) on the blue closing section | `TextLink` in `src/components/common/text-link.tsx`, classes in its `cva`              |
+| Linked WCAG badges                                                                            | Badge: the badge's own state colors swapped (text becomes fill, fill becomes text)                                                                                          | `group-focus-visible/criterion:` classes in `compliance-badge.tsx`, group on the `<a>` |
+| Index rows                                                                                    | Point: the number turns into a `--brand` square and a 3px line runs under the row; the square's width is reserved at rest                                                   | `focus-visible:` and `group-focus-visible/toc:` classes in `home-intro.astro`          |
+| Header logo, FAQ questions (and anything that needs a frame)                                  | Viewfinder: four corners                                                                                                                                                    | `focus-corners` utility, `global.css`                                                  |
 
 Rules every gesture follows:
 
-- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. The site stylesheet (`focus.css`) limits shadcn tabs, toggles and toggle-group items to color and background transitions; `src/components/ui` is not edited for focus.
+- Tailwind first. Focus lives in the component, as classes: in `src/components/ui/` for shadcn primitives (the accordion trigger, tabs and toggle already carry theirs) and in `src/components/common/` for ours. Do not add a stylesheet rule or a `data-` attribute that a call site must remember to set; the component decides how it focuses.
+- Use CSS files only for what classes cannot express legibly: keyframes, multi-gradient utilities such as `focus-corners`, and lab scenarios. A gesture that fits in a `cva` base or a variant stays there.
+- After a shadcn CLI update of a `ui/` file, review the diff and keep our focus classes; the update does not know about them.
+- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. Tabs and toggles use `transition-surface`, which limits them to color and background.
 - Only `:focus-visible`; a mouse click shows nothing.
 - Layout never moves: focus changes paint only, never size, padding or weight.
-- A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline while text stays readable.
+- A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline (`forced-colors:focus-visible:outline-highlight`, beside the gesture) while text stays readable.
 - At least 3:1 against the surface it sits on, and 4.5:1 for text inside the gesture. In dark mode `--brand` against the page measures 3.34:1; do not use a darker brand for a fill.
-- Distinct from hover (hover only underlines or tints, and only on hover-capable pointers) and from the current state (`aria-current` is a thin underline, never a fill).
-- Keep the styles in one place and choose them with the attribute; never repeat them link by link. Labs and gallery demos keep their own focus, since that focus is the lesson.
+- Distinct from hover (hover only underlines or tints, and only on hover-capable pointers) and from the current state (`aria-current` is a thin underline, never a fill). When a parent or a state class sets a color on the same element, make the focus color win with `not-focus-visible:` on the other state rather than a stronger selector.
+- Render text links with `TextLink`, never a raw `<a>` with marker classes; a unit test fails if one appears. Labs and gallery demos keep their own focus, since that focus is the lesson.
 
 ## Lint Enforcement
 
