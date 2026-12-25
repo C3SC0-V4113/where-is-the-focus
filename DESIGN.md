@@ -43,7 +43,7 @@ The ring is the default, not the only answer. Pick the gesture by what the eleme
 
 Rules every gesture follows:
 
-- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. The site stylesheet (`focus.css`) limits the shadcn primitives to color and background transitions; `src/components/ui` is not edited for focus.
+- Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. The site stylesheet (`focus.css`) limits the shadcn primitives to color and background transitions (input keeps `transition-colors`, radio has none, the accordion trigger has none); `src/components/ui` is not edited for focus.
 - Only `:focus-visible`; a mouse click shows nothing.
 - Layout never moves: focus changes paint only, never size, padding or weight.
 - A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline while text stays readable.
@@ -53,12 +53,13 @@ Rules every gesture follows:
 
 ### shadcn primitives
 
-`src/components/ui` holds the files exactly as the shadcn CLI delivers them (only import paths may differ), so a CLI update never erases our focus and anyone can copy a primitive with its design system. Focus and state fixes live in the last block of `src/styles/focus.css`, keyed by the `data-slot` each primitive already sets:
+`src/components/ui` holds the files byte for byte as the shadcn CLI delivers them, so a CLI update never erases our focus and anyone can copy a primitive with its design system. Focus and state fixes live in the last block of `src/styles/focus.css`, keyed by the `data-slot` each primitive already sets:
 
-- The ring (the same double ring as `global.css`), the transition list (color and background), forced-colors outlines and checked/unchecked colors, the accordion's viewfinder corners (`focus-corners`), the slider thumb's ring and the code block's inner outline are all written there once, as shared lists, not one block per component.
+- The ring (the same double ring as `global.css`), the transition list (color and background), forced-colors outlines and checked/unchecked colors, the accordion's viewfinder corners (`focus-corners`), the slider thumb's ring and the code block's inner outline are written there once. The controls that draw the double ring share one list; tabs, accordion, slider, code block and alert dialog each have a small block of their own for what is specific to them.
 - The block sits in `utilities`, after Tailwind's output, so it beats the primitives' own `outline-none`, `focus-visible:ring-*` and `transition-all`. A component that renders a primitive under another `data-slot` (`AlertDialogAction`, `CodeBlockCopyButton`) is named in the list too.
 - An element that draws its own focus carries a `data-focus` attribute and is skipped by that block. It must also drop the primitive's ring with `outline-hidden focus-visible:ring-0` (tailwind-merge removes the originals), as the gallery input does.
-- Product behavior goes in a wrapper in `src/components/common` or `src/components/focus`, never in `ui/`. The unit test `tests/unit/ui-primitives.test.ts` fails if a site-specific utility, token or import enters `ui/`.
+- Product behavior goes in a wrapper in `src/components/common` or `src/components/focus`, never in `ui/`. The unit test `tests/unit/ui-primitives.test.ts` pins each `ui/` file to the SHA-256 of the CLI version, so any hand edit fails; after a legitimate CLI update, review the diff and record the new hash.
+- This rule takes precedence over the `shadcn-component-boundaries` skill, whose rule 9 advises adding a variant to the primitive. That skill is reinstalled from another repository, so it is not edited here: in this project a variant goes in a wrapper, and focus and state fixes go in `focus.css`.
 
 ## Lint Enforcement
 
@@ -71,7 +72,7 @@ The `lint` script enforces these rules with `@shadcn/lint`, and each error point
 - `shadcn/require-static-classes`: keep component classes readable by the linter; do not interpolate them, as in `bg-${color}`.
 - `shadcn/no-unknown-classes`: only use classes Tailwind can generate.
 
-Fix a violation with a token, variant, or size from the design system, and add one to the component only when the design calls for it. Do not disable the rules.
+Fix a violation with a token, variant, or size from the design system, and add one to a wrapper in `src/components/common` or `src/components/focus` only when the design calls for it, never to `src/components/ui`. Do not disable the rules.
 
 ## Motion
 
