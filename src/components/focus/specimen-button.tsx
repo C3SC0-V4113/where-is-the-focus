@@ -6,12 +6,14 @@ import { cn } from '@/lib/utils';
 
 import type { ComponentProps } from 'react';
 
-// The shadcn button's own classes for the default variant and size, minus the ones that draw focus
-// or animate it. A specimen draws its own focus, so it must not inherit the primitive's ring,
-// outline or transition-all. Derived, not copied: a CLI update flows through.
+// The shadcn button's own classes for the default variant and size, minus every class of the
+// families that draw or animate focus: all `focus-visible:*`, `outline-*` and `transition*` classes.
+// A specimen draws its own focus, so it must inherit none of them, whatever a CLI update adds.
+// Derived, not copied: the rest of the button still follows the CLI.
+const focusFamily = /^(?:[a-z-]*:)*(?:focus-visible:|outline-|transition)/;
 const specimenBase = shadcnButtonVariants({ variant: 'default', size: 'default' })
   .split(/\s+/)
-  .filter((name) => !/^(?:outline-none|transition-all|focus-visible:ring-.*)$/.test(name))
+  .filter((name) => !focusFamily.test(name))
   .join(' ');
 
 const buttonVariants = cva(

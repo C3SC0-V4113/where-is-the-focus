@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SpecimenButton } from '@/components/focus/specimen-button';
+import { buttonVariants as shadcnButtonVariants } from '@/components/ui/button';
 
 const unmounts: (() => void)[] = [];
 
@@ -62,9 +63,14 @@ it('draws its own focus: it opts out of the primitive focus rules and carries no
 
   expect(button.getAttribute('data-focus')).toBe('custom');
   expect(button.getAttribute('data-slot')).toBe('button');
-  expect(classes).not.toContain('outline-none');
-  expect(classes.some((name) => name.startsWith('focus-visible:ring-'))).toBe(false);
-  expect(classes).not.toContain('transition-all');
+  // No class of the focus, outline or transition families survives from the shadcn button; only the
+  // specimen's own variant classes may use them.
+  const inherited = shadcnButtonVariants({ variant: 'default', size: 'default' }).split(/\s+/);
+  const leaked = inherited.filter(
+    (name) =>
+      classes.includes(name) && /^(?:[a-z-]*:)*(?:focus-visible:|outline-|transition)/.test(name)
+  );
+  expect(leaked).toEqual([]);
 });
 
 it.each([
