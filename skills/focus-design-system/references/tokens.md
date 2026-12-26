@@ -62,7 +62,7 @@ Define a light and a dark mode for `focus.color` and `focus.gap`, and let surfac
 
 - **CSS:** as custom properties (`--focus-color`, `--focus-gap`, `--focus-width`, `--focus-offset`, `--focus-color-on-dark`). See `focus-indicator`, CSS reference.
 - **Tailwind v4:** in `@theme` (`--color-focus`, `--color-focus-gap`, `--color-focus-on-dark`). See `focus-indicator`, Tailwind reference. Tailwind v3: the same values under `theme.extend.colors` in `tailwind.config.js`.
-- **shadcn/ui:** the `--ring` token plays `focus.color` (and `--background` plays `focus.gap`). See `focus-indicator`, shadcn reference. A global rule outside any `@layer` that targets the primitives by `data-slot` and `:focus-visible` keeps components from diverging without editing them.
+- **shadcn/ui:** the `--ring` token plays `focus.color` (and `--background` plays `focus.gap`). See `focus-indicator`, shadcn reference. Edit the components in `components/ui/` to use the same ring (see the shadcn reference in `focus-indicator`), so every component draws the same focus. A global rule outside any `@layer` that targets the primitives by `data-slot` is the alternative when you do not want to edit them.
 - **Style Dictionary / Tokens Studio:** export `focus.*` to the CSS custom properties above; the names must match what `focus-indicator` uses.
 
 ## Contrast check

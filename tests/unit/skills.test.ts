@@ -251,14 +251,25 @@ describe('focus-creative patterns', () => {
 describe('shadcn focus reference', () => {
   const source = readFileSync('skills/focus-indicator/references/shadcn.md', 'utf8');
 
-  it('fixes focus with tokens and an unlayered global rule before editing components', () => {
+  it('recommends editing the components and documents the unlayered global rule as an alternative', () => {
     const rule = /```css\n\/\* globals\.css, outside any @layer \*\/\n([\s\S]*?)```/.exec(source);
     expect(rule).not.toBeNull();
     expect(rule![1]).toMatch(/\[data-slot\][^{]*:focus-visible/);
     expect(rule![1]).toMatch(/transition:\s*none/);
     expect(rule![1]).not.toMatch(/@layer/);
-    expect(source.indexOf('## 2. One global rule')).toBeLessThan(source.indexOf('## Fallback'));
-    expect(source).toMatch(/^## Fallback: edit the components you own/m);
+    // Editing the components is the recommended route; the global rule is the documented alternative.
+    expect(source).toMatch(/^## 2\. Edit the components \(recommended\)/m);
+    expect(source).toMatch(/^## 3\. Alternative: one global rule/m);
+    expect(source.indexOf('## 2. Edit the components')).toBeLessThan(
+      source.indexOf('## 3. Alternative: one global rule')
+    );
+    expect(source).toMatch(/^## Choose one route/m);
+    const route = /```css\n\/\* route A: globals\.css \*\/\n([\s\S]*?)```/.exec(source);
+    expect(route).not.toBeNull();
+    expect(route![1]).toMatch(/@layer base[\s\S]*:focus-visible/);
+    for (const name of ['button', 'invalid', 'tab', 'slider', 'menu-item']) {
+      expect(source).toContain(`<!-- focus-case: ${name} -->`);
+    }
     // The ring goes on the parent where focus lands on a different element, and the opt-out cancels the component's own ring and transition.
     // The parent selectors sit in their own rule, so a browser without :has() keeps the main ring.
     const blocks = rule![1]!.split(/\n(?=\/\* \d\. )/).filter((block) => block.startsWith('/*'));

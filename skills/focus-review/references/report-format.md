@@ -18,9 +18,9 @@ One line with what was reviewed, the detected stack and what was left out.
 
 Ordered by severity and, within each, by how many places it reaches.
 
-| Severity | Finding                                                 | Criterion | Where             | Before                                                       | After                                                                       |
-| -------- | ------------------------------------------------------- | --------- | ----------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| HIGH     | The primary button shows no focus in high contrast mode | 2.4.7     | `app/globals.css` | `outline-none ring-3` from the shadcn button, no global rule | a global `:focus-visible` rule outside any `@layer` (see `focus-indicator`) |
+| Severity | Finding                                                 | Criterion | Where                      | Before                                       | After                                                                                                                    |
+| -------- | ------------------------------------------------------- | --------- | -------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| HIGH     | The primary button shows no focus in high contrast mode | 2.4.7     | `components/ui/button.tsx` | `outline-none ring-3` from the shadcn button | drop `outline-none` and the ring classes in the component, or add a global `:focus-visible` rule (see `focus-indicator`) |
 
 - **HIGH:** prevents knowing where focus is, or loses it (no indicator, invisible in high contrast, completely covered, lost after closing or deleting).
 - **MEDIUM:** makes focus harder to follow (low contrast on one background, a clipped ring, no skip link).
