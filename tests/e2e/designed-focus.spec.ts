@@ -6,8 +6,8 @@ const routes = ['/', '/en/'] as const;
 const themes = ['light', 'dark'] as const;
 
 const gestureSelectors = {
-  marker: '[data-focus="marker"]',
-  badge: '[data-focus="badge"]',
+  marker: '[data-slot="text-link"]',
+  badge: '[data-slot="pattern-criteria"] a',
   point: '[data-slot="toc-link"]',
   viewfinder: 'header > a.focus-corners',
 } as const;
@@ -94,6 +94,13 @@ function paint(locator: Locator, pseudo?: string) {
   }, pseudo);
 }
 
+/** The painted layers of a computed box-shadow, without the transparent ones Tailwind composes in. */
+function visibleShadows(boxShadow: string) {
+  return boxShadow
+    .split(/,\s*(?![^()]*\))/)
+    .filter((layer) => layer !== 'none' && !layer.includes('rgba(0, 0, 0, 0)'));
+}
+
 /** Geometry of the element and everything around it, to prove focus moves nothing. */
 function surroundings(locator: Locator) {
   return locator.evaluate((element) => {
@@ -134,7 +141,7 @@ for (const route of routes) {
       });
 
       test('marker: brand fill behind the words, stable and readable', async ({ page }) => {
-        const link = await firstOf(page, '[data-focus="marker"]', 'main');
+        const link = await firstOf(page, gestureSelectors.marker, 'main');
         const rootStyle = await page.evaluate(() => {
           const style = getComputedStyle(document.documentElement);
           return {
@@ -160,8 +167,9 @@ for (const route of routes) {
         expect(focused.transitionDuration).toBe('0s');
         expect(focused.outlineStyle).toBe('solid');
         expect(focused.outlineColor).toBe('rgba(0, 0, 0, 0)');
-        expect(focused.boxShadow).toContain('1px');
-        expect(focused.boxShadow.split('),')).toHaveLength(1);
+        // Tailwind composes box-shadow from several layers; only the painted ones count.
+        expect(visibleShadows(focused.boxShadow)).toHaveLength(1);
+        expect(visibleShadows(focused.boxShadow)[0]).toContain('1px');
         expect(focused.backgroundColor).not.toBe(rest.backgroundColor);
         expect(contrast(foreground, brand)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(brand, background)).toBeGreaterThanOrEqual(3);
@@ -169,7 +177,7 @@ for (const route of routes) {
       });
 
       test('marker flips on the blue closing section', async ({ page }) => {
-        const link = await firstOf(page, '[data-focus="marker"]', '[data-slot="closing"]');
+        const link = await firstOf(page, gestureSelectors.marker, '[data-slot="closing"]');
         await keyboardFocus(page, link);
         const focused = await paint(link);
         const closingBackground = await toRgb(
@@ -198,7 +206,7 @@ for (const route of routes) {
         const triggers = page.locator('#questions [data-slot="accordion-trigger"]');
         for (const trigger of await triggers.all()) await trigger.click();
         const link = page.locator(
-          '#questions [data-slot="accordion-content"] a[data-focus="marker"]'
+          '#questions [data-slot="accordion-content"] a[data-slot="text-link"]'
         );
         await expect(link).toHaveCount(1);
         await expect(link).toBeVisible();
@@ -208,7 +216,7 @@ for (const route of routes) {
         // Reach the link with a real Tab press from its question while the pointer rests on it.
         const item = page
           .locator('#questions [data-slot="accordion-item"]')
-          .filter({ has: page.locator('a[data-focus="marker"]') });
+          .filter({ has: page.locator('a[data-slot="text-link"]') });
         await item.locator('[data-slot="accordion-trigger"]').focus();
         await page.keyboard.press('Tab');
         await expect(link).toBeFocused();
@@ -232,7 +240,7 @@ for (const route of routes) {
       test('badge: its own state colors inverted, at least 4.5:1', async ({ page }) => {
         for (const state of ['ok', 'warn']) {
           const link = page
-            .locator(`[data-focus="badge"]:has([data-compliance="${state}"])`)
+            .locator(`${gestureSelectors.badge}:has([data-compliance="${state}"])`)
             .first();
           const badge = link.locator('[data-compliance]');
           const rest = await paint(badge);
@@ -396,9 +404,9 @@ for (const route of routes) {
           expect(after.boxShadow, name).toBe(before.boxShadow);
           expect(after.color, name).toBe(before.color);
         }
-        const badge = page.locator('[data-focus="badge"] [data-compliance]').first();
+        const badge = page.locator(`${gestureSelectors.badge} [data-compliance]`).first();
         const before = await paint(badge);
-        await page.locator('[data-focus="badge"]').first().click();
+        await page.locator(gestureSelectors.badge).first().click();
         expect((await paint(badge)).backgroundColor).toBe(before.backgroundColor);
       });
     });
@@ -461,19 +469,19 @@ for (const route of routes) {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(route);
     const wrapped = await page.evaluate(() => {
-      const links = [...document.querySelectorAll<HTMLElement>('[data-focus="marker"]')];
+      const links = [...document.querySelectorAll<HTMLElement>('[data-slot="text-link"]')];
       const index = links.findIndex((link) => link.getClientRects().length > 1);
       return index;
     });
     expect(wrapped, 'no marker link wraps at 320px').toBeGreaterThanOrEqual(0);
-    const link = page.locator('[data-focus="marker"]').nth(wrapped);
+    const link = page.locator(gestureSelectors.marker).nth(wrapped);
     await prepare(page, link);
     const geometry = await surroundings(link);
     await keyboardFocus(page, link);
     const focused = await paint(link);
     expect(focused.boxDecorationBreak).toBe('clone');
     expect(focused.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
-    expect(focused.boxShadow).toContain('1px');
+    expect(visibleShadows(focused.boxShadow)[0]).toContain('1px');
     expectSameGeometry(geometry, await surroundings(link));
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -528,7 +536,13 @@ for (const route of routes) {
     expect(expectedCount).toBeGreaterThan(20);
 
     // Tab through the whole page until focus leaves it (<body>) or wraps to the first stop.
-    const walked: { index: number; label: string; body: boolean; native: boolean }[] = [];
+    const walked: {
+      index: number;
+      label: string;
+      href: string | null;
+      body: boolean;
+      native: boolean;
+    }[] = [];
     for (let step = 0; step < expectedCount + 40; step += 1) {
       await page.keyboard.press('Tab');
       walked.push(
@@ -538,6 +552,7 @@ for (const route of routes) {
           return {
             index: stops.indexOf(active),
             label: active.outerHTML.slice(0, 60),
+            href: active.getAttribute('href'),
             body: active === document.body,
             // Firefox makes scrollable boxes tab stops on its own; they are not part of the page's order.
             native: stops.indexOf(active) === -1 && active.scrollHeight > active.clientHeight,
@@ -557,7 +572,6 @@ for (const route of routes) {
       `Tab never left or wrapped the page; last stops: ${JSON.stringify(reached.slice(-4))}`
     ).toBeGreaterThan(20);
     const stops = reached.slice(0, end);
-    const seen = stops.map(({ label }) => label);
 
     // Every stop is a real DOM stop, and the order never goes backwards anywhere on the page.
     stops.forEach(({ index, label }, position) => {
@@ -583,11 +597,12 @@ for (const route of routes) {
       stops.map(({ index }) => index)
     );
     expect(skipped).toEqual([]);
-    expect(seen.slice(0, 4).map((stop) => stop.slice(0, 20))).toEqual([
-      '<a href="#content" c',
-      '<a href="#content" c',
-      '<a href="/" hreflang',
-      '<a href="/en/" hrefl',
+    // The skip link (twice: the page link and the logo), then the two language links.
+    expect(stops.slice(0, 4).map(({ href }) => href)).toEqual([
+      '#content',
+      '#content',
+      '/',
+      '/en/',
     ]);
   });
 }

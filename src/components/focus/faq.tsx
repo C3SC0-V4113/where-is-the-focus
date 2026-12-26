@@ -1,4 +1,5 @@
 import { RichText } from '@/components/common/rich-text';
+import { TextLink } from '@/components/common/text-link';
 import {
   Accordion,
   AccordionContent,
@@ -26,9 +27,9 @@ function Answer({ text, linkText }: AnswerProps) {
   return (
     <>
       <RichText text={text.slice(0, criterionIndex)} />
-      <a data-focus="marker" href={wcagFocusVisibleHref}>
+      <TextLink variant="answer" href={wcagFocusVisibleHref}>
         {linkText}
-      </a>
+      </TextLink>
       <RichText text={text.slice(criterionIndex + linkText.length)} />
     </>
   );

@@ -118,7 +118,10 @@ async function expectLanguageMarker(link: Locator, forcedColors: boolean) {
   expect(focus.outlineWidth).toBe('2px');
   expect(focus.outlineColor).toBe('rgba(0, 0, 0, 0)');
   expect(focus.backgroundColor).toBe(focus.brand);
-  expect(splitShadowLayers(focus.boxShadow)).toHaveLength(1);
+  // Tailwind composes box-shadow from several layers; only the painted ones count.
+  expect(
+    splitShadowLayers(focus.boxShadow).filter((layer) => !layer.startsWith('rgba(0, 0, 0, 0)'))
+  ).toHaveLength(1);
 }
 
 for (const locale of locales) {
