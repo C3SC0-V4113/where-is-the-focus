@@ -249,7 +249,10 @@ for (const locale of locales) {
       };
     });
     expect(focus.focusVisible).toBe(true);
-    const layers = focus.boxShadow.split(/,\s*(?=(?:rgba?|oklch|oklab|color|hsla?|hwb)\()/);
+    // Tailwind composes box-shadow from several layers; only the painted ones count.
+    const layers = focus.boxShadow
+      .split(/,\s*(?=(?:rgba?|oklch|oklab|color|hsla?|hwb)\()/)
+      .filter((layer) => !layer.startsWith('rgba(0, 0, 0, 0)'));
     // Marker flipped for the blue section: pale fill with a 1px bleed, brand-colored words.
     expect(layers).toHaveLength(1);
     expect(layers[0]).toContain(focus.brandForeground);

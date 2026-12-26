@@ -536,7 +536,13 @@ for (const route of routes) {
     expect(expectedCount).toBeGreaterThan(20);
 
     // Tab through the whole page until focus leaves it (<body>) or wraps to the first stop.
-    const walked: { index: number; label: string; body: boolean; native: boolean }[] = [];
+    const walked: {
+      index: number;
+      label: string;
+      href: string | null;
+      body: boolean;
+      native: boolean;
+    }[] = [];
     for (let step = 0; step < expectedCount + 40; step += 1) {
       await page.keyboard.press('Tab');
       walked.push(
@@ -546,6 +552,7 @@ for (const route of routes) {
           return {
             index: stops.indexOf(active),
             label: active.outerHTML.slice(0, 60),
+            href: active.getAttribute('href'),
             body: active === document.body,
             // Firefox makes scrollable boxes tab stops on its own; they are not part of the page's order.
             native: stops.indexOf(active) === -1 && active.scrollHeight > active.clientHeight,
@@ -565,7 +572,6 @@ for (const route of routes) {
       `Tab never left or wrapped the page; last stops: ${JSON.stringify(reached.slice(-4))}`
     ).toBeGreaterThan(20);
     const stops = reached.slice(0, end);
-    const seen = stops.map(({ label }) => label);
 
     // Every stop is a real DOM stop, and the order never goes backwards anywhere on the page.
     stops.forEach(({ index, label }, position) => {
@@ -591,11 +597,12 @@ for (const route of routes) {
       stops.map(({ index }) => index)
     );
     expect(skipped).toEqual([]);
-    expect(seen.slice(0, 4).map((stop) => stop.slice(0, 20))).toEqual([
-      '<a href="#content" c',
-      '<a href="#content" c',
-      '<a href="/" hreflang',
-      '<a href="/en/" hrefl',
+    // The skip link (twice: the page link and the logo), then the two language links.
+    expect(stops.slice(0, 4).map(({ href }) => href)).toEqual([
+      '#content',
+      '#content',
+      '/',
+      '/en/',
     ]);
   });
 }

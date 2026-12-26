@@ -116,7 +116,22 @@ async function readCorners(trigger: Locator) {
   return trigger.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const pseudo = getComputedStyle(element, '::before');
-    const topLevel = (value: string) => value.split(/,(?![^()]*\))/).map((part) => part.trim());
+    const topLevel = (value: string) => {
+      const parts: string[] = [];
+      let depth = 0;
+      let start = 0;
+      for (let index = 0; index < value.length; index += 1) {
+        const char = value[index];
+        if (char === '(') depth += 1;
+        else if (char === ')') depth -= 1;
+        else if (char === ',' && depth === 0) {
+          parts.push(value.slice(start, index).trim());
+          start = index + 1;
+        }
+      }
+      parts.push(value.slice(start).trim());
+      return parts;
+    };
     const sizes = topLevel(pseudo.backgroundSize).map((size) => size.split(' ').map(parseFloat));
     const places = topLevel(pseudo.backgroundPosition).map((place) => place.split(' '));
     const images = topLevel(pseudo.backgroundImage);
