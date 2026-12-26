@@ -139,7 +139,8 @@ async function readCorners(trigger: Locator) {
     const boxTop = rect.top + element.clientTop + parseFloat(pseudo.top);
     const boxRight = boxLeft + parseFloat(pseudo.width);
     const boxBottom = boxTop + parseFloat(pseudo.height);
-    const bars = images.map((image, index) => {
+    // Forced colors removes the pseudo-element, so there is nothing to measure.
+    const bars = (pseudo.display === 'none' ? [] : images).map((image, index) => {
       const [width, height] = sizes[index]!;
       const [x, y] = places[index]!;
       const left = x === '0%' ? boxLeft : boxRight - width!;
@@ -153,7 +154,8 @@ async function readCorners(trigger: Locator) {
         top,
         right: left + width!,
         bottom: top + height!,
-        color: stops[0]!,
+        // Computed stops carry their position (`0px`); only the color matters here.
+        color: stops[0]!.replace(/\s+0px$/, ''),
         flat: stops.length === 2 && stops[0] === stops[1],
       };
     });
@@ -278,6 +280,7 @@ async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
 /** The four 18x18 corner squares the viewfinder paints, as page rectangles. */
 async function cornerSquares(trigger: Locator) {
   const { bars } = await readCorners(trigger);
+  if (bars.length === 0) return [];
   return [-1, 1].flatMap((x) =>
     [-1, 1].map((y) => {
       const own = bars.filter(({ side }) => side[0] === x && side[1] === y);
