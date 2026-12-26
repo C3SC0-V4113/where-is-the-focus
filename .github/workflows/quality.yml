@@ -39,11 +39,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The base may be a stacked PR's parent branch, not main.
+      # Always compared with main, even for a PR stacked on another branch: what matters is the
+      # version users already have. A PR on top of an unreleased bump passes; a stale branch that
+      # reuses a version main has already released fails.
       - name: Check skills version bump
         if: github.event_name == 'pull_request'
         env:
-          BASE_REF: origin/${{ github.base_ref }}
+          BASE_REF: origin/main
         run: node scripts/check-skills-version.ts
 
       - name: Run quality checks
