@@ -1,4 +1,5 @@
 ---
+import { TextLink } from './text-link';
 import { en, es, type Locale } from '../../i18n/messages';
 
 interface Props {
@@ -8,30 +9,25 @@ interface Props {
 
 const { locale, current = locale } = Astro.props;
 const messages = locale === 'en' ? en : es;
-const linkClass =
-  'inline-flex min-h-7 min-w-7 items-center justify-center rounded-sm border border-transparent px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-background aria-[current=page]:border-border aria-[current=page]:bg-background aria-[current=page]:text-foreground not-focus-visible:aria-[current=page]:shadow-xs forced-colors:not-focus-visible:aria-[current=page]:outline-1 forced-colors:not-focus-visible:aria-[current=page]:outline-solid forced-colors:not-focus-visible:aria-[current=page]:outline-current';
 ---
 
-<nav
-  aria-label={messages.languageLabel}
-  class="flex items-center gap-0.5 rounded-md border border-border bg-muted p-0.5"
->
-  <a
+<nav aria-label={messages.languageLabel} class="flex items-center gap-3">
+  <TextLink
+    variant="language"
     href="/"
-    hreflang="es"
+    hrefLang="es"
     lang="es"
     aria-current={current === 'es' ? 'page' : undefined}
-    class={linkClass}
   >
     ES<span class="sr-only"> (Español)</span>
-  </a>
-  <a
+  </TextLink>
+  <TextLink
+    variant="language"
     href="/en/"
-    hreflang="en"
+    hrefLang="en"
     lang="en"
     aria-current={current === 'en' ? 'page' : undefined}
-    class={linkClass}
   >
     EN<span class="sr-only"> (English)</span>
-  </a>
+  </TextLink>
 </nav>

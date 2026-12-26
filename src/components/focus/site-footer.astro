@@ -1,5 +1,6 @@
 ---
 import { en, es, type Locale } from '../../i18n/messages';
+import { TextLink } from '../common/text-link';
 
 interface Props {
   locale: Locale;
@@ -48,9 +49,9 @@ const socialHrefs = ['https://cescovalle.com', 'https://github.com/Valle-Aracari
       >
         {messages.footer.social.map((label, index) => (
           <li>
-            <a class="text-brand-text underline underline-offset-3" href={socialHrefs[index]}>
+            <TextLink variant="footer" href={socialHrefs[index]}>
               {label}
-            </a>
+            </TextLink>
           </li>
         ))}
       </ul>
@@ -68,9 +69,9 @@ const socialHrefs = ['https://cescovalle.com', 'https://github.com/Valle-Aracari
     >
       {messages.footer.references.map((label, index) => (
         <li>
-          <a class="text-brand-text underline underline-offset-3" href={referenceHrefs[index]}>
+          <TextLink variant="footer" href={referenceHrefs[index]}>
             {label}
-          </a>
+          </TextLink>
         </li>
       ))}
     </ul>

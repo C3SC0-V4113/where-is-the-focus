@@ -40,6 +40,7 @@ async function readIndicator(locator: Locator) {
       ],
       borderStyle: style.borderTopStyle,
       boxShadow: style.boxShadow,
+      textDecorationLine: style.textDecorationLine,
       outlineStyle: style.outlineStyle,
       outlineWidth: Number.parseFloat(style.outlineWidth),
     };
@@ -85,24 +86,23 @@ function splitShadowLayers(boxShadow: string) {
   return layers;
 }
 
-async function expectFocusRing(link: Locator, forcedColors: boolean) {
+async function expectLanguageMarker(link: Locator, forcedColors: boolean) {
   const focus = await link.evaluate((element) => {
     const style = getComputedStyle(element);
-    const colorProbe = document.createElement('span');
-    colorProbe.style.color = getComputedStyle(document.documentElement)
-      .getPropertyValue('--ring')
+    const probe = document.createElement('span');
+    probe.style.color = getComputedStyle(document.documentElement)
+      .getPropertyValue('--brand')
       .trim();
-    document.body.append(colorProbe);
-    const ringColor = getComputedStyle(colorProbe).color;
-    colorProbe.remove();
-
+    document.body.append(probe);
+    const brand = getComputedStyle(probe).color;
+    probe.remove();
     return {
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
       outlineColor: style.outlineColor,
-      outlineOffset: style.outlineOffset,
       boxShadow: style.boxShadow,
-      ringColor,
+      backgroundColor: style.backgroundColor,
+      brand,
     };
   });
 
@@ -114,12 +114,14 @@ async function expectFocusRing(link: Locator, forcedColors: boolean) {
     return;
   }
 
+  // Marker: solid brand fill with a transparent outline underneath for forced colors.
   expect(focus.outlineWidth).toBe('2px');
   expect(focus.outlineColor).toBe('rgba(0, 0, 0, 0)');
-  expect(focus.outlineOffset).toBe('2px');
-  const shadowLayers = splitShadowLayers(focus.boxShadow);
-  expect(shadowLayers).toHaveLength(2);
-  expect(shadowLayers[1]?.startsWith(focus.ringColor)).toBe(true);
+  expect(focus.backgroundColor).toBe(focus.brand);
+  // Tailwind composes box-shadow from several layers; only the painted ones count.
+  expect(
+    splitShadowLayers(focus.boxShadow).filter((layer) => !layer.startsWith('rgba(0, 0, 0, 0)'))
+  ).toHaveLength(1);
 }
 
 for (const locale of locales) {
@@ -311,19 +313,21 @@ for (const locale of locales) {
             readIndicator(otherTheme),
           ]);
 
-        expect(selectedLanguageStyle.borderWidths).toEqual([1, 1, 1, 1]);
-        expect(otherLanguageStyle.borderWidths).toEqual([1, 1, 1, 1]);
-        expect(selectedLanguageStyle.borderStyle).toBe('solid');
+        // The language switch is two plain text links: the current one is underlined, not boxed.
+        expect(selectedLanguageStyle.borderWidths).toEqual([0, 0, 0, 0]);
+        expect(otherLanguageStyle.borderWidths).toEqual([0, 0, 0, 0]);
+        expect(selectedLanguageStyle.textDecorationLine).toBe('underline');
+        expect(otherLanguageStyle.textDecorationLine).toBe('none');
         expect(selectedThemeStyle.borderWidths).toEqual([1, 1, 1, 1]);
         expect(otherThemeStyle.borderWidths).toEqual([1, 1, 1, 1]);
         expect(selectedThemeStyle.borderStyle).toBe('solid');
-        expect(selectedLanguageStyle.boxShadow !== 'none' || colorMode.isForcedColors).toBe(true);
+        expect(selectedLanguageStyle.boxShadow).toBe('none');
         expect(otherLanguageStyle.boxShadow).toBe('none');
         expect(selectedThemeStyle.boxShadow !== 'none' || colorMode.isForcedColors).toBe(true);
         expect(otherThemeStyle.boxShadow).toBe('none');
         expect(
           selectedLanguageStyle.outlineStyle !== 'none' && selectedLanguageStyle.outlineWidth > 0
-        ).toBe(colorMode.isForcedColors);
+        ).toBe(false);
         expect(
           otherLanguageStyle.outlineStyle !== 'none' && otherLanguageStyle.outlineWidth > 0
         ).toBe(false);
@@ -339,7 +343,7 @@ for (const locale of locales) {
 
   for (const colorMode of colorModes) {
     test(
-      'keeps the language focus ring' + colorMode.name + ' at ' + locale.route,
+      'marks the focused language link' + colorMode.name + ' at ' + locale.route,
       async ({ page }) => {
         await page.emulateMedia({ forcedColors: colorMode.forcedColors });
         await page.goto(locale.route);
@@ -350,7 +354,7 @@ for (const locale of locales) {
         for (const languageName of ['ES (Español)', 'EN (English)']) {
           await page.keyboard.press('Tab');
           await expect(page.getByRole('link', { name: languageName })).toBeFocused();
-          await expectFocusRing(
+          await expectLanguageMarker(
             page.getByRole('link', { name: languageName }),
             colorMode.isForcedColors
           );
