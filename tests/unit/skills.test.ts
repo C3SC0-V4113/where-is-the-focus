@@ -269,7 +269,16 @@ describe('shadcn focus reference', () => {
     const route = /```css\n\/\* route A: globals\.css \*\/\n([\s\S]*?)```/.exec(source);
     expect(route).not.toBeNull();
     expect(route![1]).toMatch(/@layer base[\s\S]*:focus-visible/);
-    for (const name of ['button', 'invalid', 'tab', 'slider', 'menu-item']) {
+    for (const name of [
+      'button',
+      'invalid',
+      'tab',
+      'tab-new-york',
+      'tab-line',
+      'slider',
+      'menu-item',
+      'input-group-invalid',
+    ]) {
       expect(source).toContain(`<!-- focus-case: ${name} -->`);
     }
     // The ring goes on the parent where focus lands on a different element, and the opt-out cancels the component's own ring and transition.

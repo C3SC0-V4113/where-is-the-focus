@@ -36,10 +36,18 @@ const expectations: Expectation[] = [
   { name: 'checkbox', focus: 'checkbox', draws: 'checkbox' },
   { name: 'invalid', focus: 'invalid', draws: 'invalid' },
   { name: 'tab', focus: 'tab', draws: 'tab' },
+  { name: 'tab-new-york', focus: 'tab-new-york', draws: 'tab-new-york' },
+  { name: 'tab-line', focus: 'tab-line', draws: 'tab-line' },
   { name: 'slider', focus: 'slider-input', draws: 'slider' },
   { name: 'slider-radix', focus: 'slider-radix', draws: 'slider-radix' },
   { name: 'menu-item', focus: 'menu-item', draws: 'menu-item', inset: true },
   { name: 'input-group', focus: 'group-input', draws: 'group', inner: 'group-input' },
+  {
+    name: 'input-group-invalid',
+    focus: 'group-invalid-input',
+    draws: 'group-invalid',
+    inner: 'group-invalid-input',
+  },
   { name: 'command', focus: 'command-input', draws: 'command', inner: 'command-input' },
 ];
 
@@ -260,6 +268,63 @@ test.describe('Route A: the recommended edited-component classes', () => {
       }
     });
   }
+
+  for (const { label, star } of variants) {
+    // What a reader gets by following the text before the V1 and V2 fixes: the same snippets
+    // with the data-variant shadow or the invalid group ring written without the guard.
+    const oldAdvice: Array<{ name: string; html: string; focus: string; draws: string }> = [
+      {
+        name: 'active tab (nova) with data-active:shadow-sm',
+        html: cases['tab']!.replace('not-focus-visible:shadow-sm', 'shadow-sm'),
+        focus: 'tab',
+        draws: 'tab',
+      },
+      {
+        name: 'active tab (new-york) with data-[state=active]:shadow-sm',
+        html: cases['tab-new-york']!.replace('not-focus-visible:shadow-sm', 'shadow-sm'),
+        focus: 'tab-new-york',
+        draws: 'tab-new-york',
+      },
+      {
+        name: 'line tab with data-active:shadow-none',
+        html: cases['tab-line']!.replace('not-focus-visible:shadow-none', 'shadow-none'),
+        focus: 'tab-line',
+        draws: 'tab-line',
+      },
+      {
+        name: 'invalid input group without not-has',
+        html: cases['input-group-invalid']!.replaceAll(
+          'not-has-[[data-slot=input-group-control]:focus-visible]:',
+          ''
+        ),
+        focus: 'group-invalid-input',
+        draws: 'group-invalid',
+      },
+    ];
+    for (const item of oldAdvice) {
+      test(`${label}: following the old text fails (${item.name})`, async ({ page }) => {
+        expect(item.html).not.toBe(
+          cases[item.draws === 'group-invalid' ? 'input-group-invalid' : item.draws]
+        );
+        await render(page, item.html, star);
+        const state = await paintResult(page, { focus: item.focus, draws: item.draws });
+        expect(ringProblems(state).length, JSON.stringify(state)).toBeGreaterThan(0);
+      });
+    }
+  }
+
+  test('an invalid input group shows its red ring at rest and the focus ring when focused', async ({
+    page,
+  }) => {
+    await render(page, allCases, true);
+    const state = await paintResult(page, {
+      focus: 'group-invalid-input',
+      draws: 'group-invalid',
+    });
+    expect(state.rest.shadow).not.toBe('');
+    expect(state.rest.shadow).not.toContain('5px');
+    expect(state.first.shadow).toContain('5px');
+  });
 
   test('every case still draws an outline in forced colors', async ({ page, browserName }) => {
     // eslint-disable-next-line playwright/no-skipped-test

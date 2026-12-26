@@ -44,14 +44,15 @@ shadcn components are code you own: they are copied into your project so you can
 }
 ```
 
-**The ring has to be in the component, not only in `@layer base`.** Every Tailwind utility beats a rule in a layer, and a resting `shadow-xs` or `shadow-sm` also sets `box-shadow`, so it erases a ring that lives only in the base layer. That is the new-york style's outline button, input, textarea, checkbox, radio, switch, select trigger and Radix slider thumb. The variant `focus-visible:focus-ring` sits in the utilities layer and wins over a resting shadow, so each focusable component carries it.
+**The ring has to be in the component, not only in `@layer base`.** Every Tailwind utility beats a rule in a layer, and a resting `shadow-xs` or `shadow-sm` also sets `box-shadow`, so it erases a ring that lives only in the base layer. That is the new-york style's outline button, input, textarea, checkbox, radio, switch, select trigger and Radix slider thumb. The variant `focus-visible:focus-ring` sits in the utilities layer and wins over a plain resting shadow, so each focusable component carries it. A shadow behind a `data-*` variant is the exception (step 2).
 
 Do this to every focusable component:
 
-1. **Add** `focus-visible:focus-ring focus-visible:transition-none`. Keep the resting `shadow-*`; the variant wins over it. `transition-none` matters: `transition-colors` also animates `outline-color` and `border-color`, which would start the ring half drawn.
-2. **Remove** `outline-none`, `outline-hidden`, `focus-visible:ring-*`, `focus-visible:outline-*` and `ring-ring/50`.
-3. **Replace** `transition-all`, `transition-[color,box-shadow]` and `transition-shadow` with `transition-colors`. It is only for hover and for leaving; the focused state carries `transition-none`.
-4. **Invalid state:** `aria-invalid:ring-*` becomes `aria-invalid:not-focus-visible:ring-*`, so the red ring does not compete with the focus ring. The red border stays; `focus-visible:border-ring` loses to `aria-invalid:border-destructive`.
+1. **Add** `focus-visible:focus-ring focus-visible:transition-none`. Keep a plain resting `shadow-*`; the variant wins over it. `transition-none` matters: `transition-colors` also animates `outline-color` and `border-color`, which would start the ring half drawn.
+2. **Shadows behind a `data-*` variant need `not-focus-visible:`.** Tailwind sorts `data-active:`, `data-[state=active]:` and `data-[state=open]:` after `focus-visible:`, so a shadow written behind them wins over the ring: `data-active:shadow-sm` and `data-[state=active]:shadow-sm` on tabs, `data-active:shadow-none` on line tabs, a call site's `data-[state=open]:shadow-md`. The active tab is where Tab lands, so this is the common case. Write `data-active:not-focus-visible:shadow-sm` (and `data-active:not-focus-visible:shadow-none`). In Tailwind v3: `[&:not(:focus-visible)]:data-[state=active]:shadow-sm`.
+3. **Remove** `outline-none`, `outline-hidden`, `focus-visible:ring-*`, `focus-visible:outline-*` and `ring-ring/50`.
+4. **Replace** `transition-all`, `transition-[color,box-shadow]` and `transition-shadow` with `transition-colors`. It is only for hover and for leaving; the focused state carries `transition-none`.
+5. **Invalid state:** `aria-invalid:ring-*` becomes `aria-invalid:not-focus-visible:ring-*`, so the red ring does not compete with the focus ring (an input group: see its section). The red border stays; `focus-visible:border-ring` loses to `aria-invalid:border-destructive`.
 
 ### Button
 
@@ -121,7 +122,7 @@ New-york input, textarea, checkbox, radio, switch and select trigger ship `shado
 
 ### Tabs trigger
 
-Remove the trigger's `focus-visible:ring-*` and `focus-visible:outline-*`; replace `transition-all`. The active tab has a resting shadow (`data-active:shadow-sm`); the variant wins over it, and `not-focus-visible:` keeps the shadow from competing at all.
+Remove the trigger's `focus-visible:ring-*` and `focus-visible:outline-*`; replace `transition-all`. The active tab has a shadow behind a data variant (`data-active:shadow-sm` in nova, `data-[state=active]:shadow-sm` in new-york, `data-active:shadow-none` on line tabs), which wins over the ring unless it carries `not-focus-visible:` (step 2). All three need it.
 
 ```html
 <!-- focus-case: tab -->
@@ -131,6 +132,34 @@ Remove the trigger's `focus-visible:ring-*` and `focus-visible:outline-*`; repla
   data-active
   role="tab"
   class="relative inline-flex h-8 items-center justify-center rounded-md border border-transparent px-1.5 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground focus-visible:border-ring focus-visible:focus-ring focus-visible:transition-none data-active:bg-background data-active:text-foreground data-active:not-focus-visible:shadow-sm"
+>
+  Overview
+</button>
+```
+
+New-york and line tabs, same rule:
+
+```html
+<!-- focus-case: tab-new-york -->
+<button
+  id="tab-new-york"
+  data-slot="tabs-trigger"
+  data-state="active"
+  role="tab"
+  class="relative inline-flex h-8 items-center justify-center rounded-md border border-transparent px-2 py-1 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground focus-visible:border-ring focus-visible:focus-ring focus-visible:transition-none data-[state=active]:bg-background data-[state=active]:not-focus-visible:shadow-sm"
+>
+  Overview
+</button>
+```
+
+```html
+<!-- focus-case: tab-line -->
+<button
+  id="tab-line"
+  data-slot="tabs-trigger"
+  data-active
+  role="tab"
+  class="relative inline-flex h-8 items-center justify-center rounded-md border border-transparent bg-transparent px-1.5 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground focus-visible:border-ring focus-visible:focus-ring focus-visible:transition-none data-active:bg-transparent data-active:not-focus-visible:shadow-none"
 >
   Overview
 </button>
@@ -187,7 +216,7 @@ The same classes work for select items and menubar triggers. Combobox options ar
 
 ### Input group and command
 
-Here focus lands on an inner input, so the group draws the ring and the input must not. In the registry, the group has `has-[[data-slot=input-group-control]:focus-visible]:ring-3 …:ring-ring/50` and the input has `ring-0`. Replace the group's ring classes with the focus ones below, and keep `ring-0` and `outline-none` on the input. A button inside the group keeps its own ring and does not light the group.
+Here focus lands on an inner input, so the group draws the ring and the input must not. In the registry, the group has `has-[[data-slot=input-group-control]:focus-visible]:ring-3 …:ring-ring/50` and the input has `ring-0`. Replace the group's ring classes with the focus ones below, and keep `ring-0` and `outline-none` on the input. A button inside the group keeps its own ring and does not light the group. The registry group also has `has-[[data-slot][aria-invalid=true]]:ring-3` with a 20% red; it would beat the focus ring, so put `not-has-[[data-slot=input-group-control]:focus-visible]:` before `ring-` in those classes: the red ring shows at rest and gives way to the focus ring.
 
 ```html
 <!-- focus-case: input-group -->
@@ -208,6 +237,23 @@ Here focus lands on an inner input, so the group draws the ring and the input mu
   >
     Go
   </button>
+</div>
+```
+
+```html
+<!-- focus-case: input-group-invalid -->
+<div
+  id="group-invalid"
+  data-slot="input-group"
+  role="group"
+  class="relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:focus-ring has-[[data-slot=input-group-control]:focus-visible]:transition-none has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:not-has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:not-has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/20"
+>
+  <input
+    id="group-invalid-input"
+    data-slot="input-group-control"
+    aria-invalid="true"
+    class="h-8 w-full min-w-0 flex-1 border-0 bg-transparent px-2.5 ring-0 outline-none focus-visible:ring-0 aria-invalid:ring-0"
+  />
 </div>
 ```
 
@@ -244,6 +290,7 @@ grep -rnE "outline-none|outline-hidden|transition-all|transition-shadow|transiti
 - `@utility` does not exist: define `.focus-ring` inside `@layer components`, and write the shadow with channels, `hsl(var(--background))` and `hsl(var(--ring))`, when the tokens are channels (`--background: 0 0% 100%`). A bare `var(--background)` makes the shadow invalid and focus disappears.
 - `outline-hidden` is called `outline-none` in v3 (it already leaves a transparent outline); there is no `outline-solid`: use plain `outline` for `outline-style: solid`. There is no `outline-3`: write `outline-[3px]`.
 - `inset-ring-*` and `not-focus-visible:` do not exist. Write the inner ring as `focus-visible:shadow-[inset_0_0_0_2px_hsl(var(--ring))]` and the unfocused invalid ring as `[&:not(:focus-visible)]:aria-[invalid=true]:ring-[3px]` (v3 has no `aria-invalid:` variant and no `ring-3`).
+- The Route A opt-out `focus-visible:shadow-none!` generates nothing in v3, where important goes in front: `focus-visible:!shadow-none` (a plain `focus-visible:shadow-none` sorts before the ring and loses).
 - v3 has no `not-forced-colors:` variant: use `[@media(forced-colors:none)]:` or leave the ring on in both modes, since the transparent outline already shows in forced colors.
 - Write `@layer base` rules in the same stylesheet as `@tailwind base`. The v3 class names above were compiled with Tailwind 3.4.17; a full v3 project was not tested.
 
@@ -357,7 +404,7 @@ The shadcn CLI adds components with `transition-all` (button, badge, toggle, tab
 
 For a single component that should use a creative pattern, pass the pattern's classes through `className` (see `focus-creative`).
 
-- **Route A:** the component already carries `focus-visible:focus-ring focus-visible:transition-none`, so the pattern does not fade in. Add `focus-visible:shadow-none!` next to it to remove the ring. The `!` is needed: `focus-ring` writes three properties, so Tailwind sorts it after `shadow-none` and a plain `focus-visible:shadow-none` loses. A pattern that draws with its own `box-shadow` needs the same, `focus-visible:shadow-[…]!`.
+- **Route A:** the component already carries `focus-visible:focus-ring focus-visible:transition-none`, so the pattern does not fade in. Add `focus-visible:shadow-none!` (v3: `focus-visible:!shadow-none`) next to it to remove the ring. The `!` is needed: `focus-ring` writes three properties, so Tailwind sorts it after `shadow-none` and a plain `focus-visible:shadow-none` loses. A pattern that draws with its own `box-shadow` needs the same, `focus-visible:shadow-[…]!`.
 - **Route B:** add `data-focus="custom" focus-visible:ring-0 focus-visible:transition-none`.
 
 A one-off does not justify editing the shared component file.
