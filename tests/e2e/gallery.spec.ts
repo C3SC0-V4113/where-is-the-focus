@@ -36,7 +36,7 @@ const cases = [
       'soporte',
       ' si tu pedido no llega.',
       'Subrayador en enlaces de texto',
-      'Un fondo de color barre el enlace y el texto pasa a blanco para conservar el contraste. Se lee como un rotulador.',
+      'Un fondo de color cubre el enlace al instante y el texto pasa a blanco para conservar el contraste. Se lee como un rotulador.',
     ],
     viewfinder: [
       'Plan Equipo',
@@ -94,7 +94,7 @@ const cases = [
       'support',
       ' if your order doesn’t arrive.',
       'Highlighter on text links',
-      'A color fill sweeps across the link and the text turns white to keep contrast. It reads like a marker pen.',
+      'A color fill covers the link at once and the text turns white to keep contrast. It reads like a marker pen.',
     ],
     viewfinder: [
       'Team plan',
@@ -379,34 +379,25 @@ async function expectNavFocus(page: Page, locator: Locator) {
   expect(underline).toBe('matrix(1, 0, 0, 1, 0, 0)');
 }
 
-const gradientLayerColor = (image: string, layer: number) => {
-  const body = image.split('linear-gradient(')[layer + 1] ?? '';
-  let depth = 0;
-  for (let index = 0; index < body.length; index += 1) {
-    if (body[index] === '(') depth += 1;
-    if (body[index] === ')') depth -= 1;
-    if (depth === 0 && (body[index] === ',' || body[index] === ')')) return body.slice(0, index);
-  }
-  return body;
-};
-
-const restingInk = (color: string, image: string) =>
-  color === 'rgba(0, 0, 0, 0)' ? gradientLayerColor(image, 1) : color;
-
 async function expectHighlighterFocus(page: Page, locator: Locator) {
   await expectTransparentOutline(locator);
-  const [image, size] = await locator.evaluate((node) => [
+  // A plain fill and a text color: no gradient layers and no text clipping.
+  const [image, fill, ink] = await locator.evaluate((node) => [
     getComputedStyle(node).backgroundImage,
-    getComputedStyle(node).backgroundSize,
+    getComputedStyle(node).backgroundColor,
+    getComputedStyle(node).color,
   ]);
-  const color = gradientLayerColor(image!, 0);
-  const brandForeground = await page
-    .locator('html')
-    .evaluate((node) => getComputedStyle(node).getPropertyValue('--brand-foreground').trim());
-  expect(await colorPixels(page, [color!, brandForeground])).toEqual(
-    await colorPixels(page, [brandForeground, brandForeground])
+  expect(image).toBe('none');
+  const [brand, brandForeground] = await page.locator('html').evaluate((node) => {
+    const css = getComputedStyle(node);
+    return [
+      css.getPropertyValue('--brand').trim(),
+      css.getPropertyValue('--brand-foreground').trim(),
+    ];
+  });
+  expect(await colorPixels(page, [fill!, ink!])).toEqual(
+    await colorPixels(page, [brand!, brandForeground!])
   );
-  expect(size).toMatch(/^100% 100%(, 100% 100%){0,2}$/);
 }
 
 async function expectViewfinderFocus(page: Page, locator: Locator) {
@@ -476,7 +467,9 @@ async function expectHoverState(page: Page, buttonName: string) {
         .getByRole('link')
         .first();
       await highlighter.hover();
-      await expect(highlighter).toHaveCSS('background-size', '0% 100%, 100% 100%, 0% 100%');
+      // Hovering a highlighter link paints no fill: only focus does.
+      await expect(highlighter).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(highlighter).toHaveCSS('background-image', 'none');
       const viewfinder = page
         .locator('#beyond-ring')
         .getByRole('article')
@@ -798,13 +791,9 @@ for (const item of cases) {
         const card = cards.nth(index);
         const demoStyle = await demoLocators[index]!(card)
           .first()
-          .evaluate((node) => [
-            getComputedStyle(node).color,
-            getComputedStyle(node).backgroundImage,
-          ]);
-        // The highlighter paints its text through background-clip, so its resting ink is the second layer.
-        const demoInk = restingInk(demoStyle[0]!, demoStyle[1]!);
-        expect(await contrast(page, demoInk, surfaces[0]!)).toBeGreaterThanOrEqual(4.5);
+          .evaluate((node) => getComputedStyle(node).color);
+        // Every demo, the highlighter included, keeps a real text color at rest.
+        expect(await contrast(page, demoStyle, surfaces[0]!)).toBeGreaterThanOrEqual(4.5);
         const [heading] = await colors(card.locator('h3'));
         const [description] = await colors(card.locator('[data-slot=pattern-info] > p'));
         const [surface] = await card.evaluate((node) => [getComputedStyle(node).backgroundColor]);

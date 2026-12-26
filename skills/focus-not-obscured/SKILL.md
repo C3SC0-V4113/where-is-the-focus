@@ -33,6 +33,10 @@ Load the reference for the stack:
 
 `scroll-margin` on the focusable element reserves room for the ring (and for any decoration drawn outside it) against the viewport edge. Without it, a ring that reaches 7 px past the control is cut by the window after a real Tab. Use `scroll-margin` equal to the widest extent of the indicator (`scroll-my-2` for an 8 px decoration).
 
+## Covered: a neighbor's background
+
+A later sibling (the next tab, segment or button in a group) can paint over the part of the ring that reaches into it. Raise the focused one with `position: relative; z-index: 1`; see `focus-indicator`.
+
 ## Clipped: overflow
 
 `overflow: hidden` or `auto` on a parent cuts everything that leaves it, and the ring sits outside the element. In carousels and scrolling lists, the top and bottom are not visible.

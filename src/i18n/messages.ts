@@ -211,7 +211,7 @@ export const es = {
           end: ' si tu pedido no llega.',
           title: 'Subrayador en enlaces de texto',
           description:
-            'Un fondo de color barre el enlace y el texto pasa a blanco para conservar el contraste. Se lee como un rotulador.',
+            'Un fondo de color cubre el enlace al instante y el texto pasa a blanco para conservar el contraste. Se lee como un rotulador.',
         },
         viewfinder: {
           plan: 'Plan Equipo',
@@ -652,7 +652,7 @@ export const en = {
           end: ' if your order doesn’t arrive.',
           title: 'Highlighter on text links',
           description:
-            'A color fill sweeps across the link and the text turns white to keep contrast. It reads like a marker pen.',
+            'A color fill covers the link at once and the text turns white to keep contrast. It reads like a marker pen.',
         },
         viewfinder: {
           plan: 'Team plan',

@@ -173,6 +173,137 @@ describe('published focus skills', () => {
   });
 });
 
+describe('focus-creative patterns', () => {
+  const read = (file: string) => readFileSync(join(skillsRoot, 'focus-creative', file), 'utf8');
+  const sections = (source: string) =>
+    source
+      .split(/^## (?=\d+\. )/m)
+      .slice(1)
+      .map((section) => ({ title: section.split('\n')[0]!, body: section }));
+
+  it('has no pattern in the CSS reference that animates its entrance', () => {
+    const offenders = sections(read('references/css.md'))
+      .filter(({ body }) => {
+        const code = (body.match(/```css\n[\s\S]*?```/g) ?? []).join('\n');
+        const animated = [...code.matchAll(/transition:(?!\s*none)[^;]+;/g)].length;
+        // Every animated transition needs its own focused rule that switches it off.
+        const off = [...code.matchAll(/:focus[^{}]*\{[^}]*transition:\s*none/g)].length;
+        return animated > off;
+      })
+      .map(({ title }) => title);
+    expect(offenders).toEqual([]);
+  });
+
+  it('has no pattern in the Tailwind reference that animates its entrance', () => {
+    const animatedToken = /^(?:[\w-]+:)*transition(?:-(?!none$)[\w[\]-]+)?$/;
+    const offenders: string[] = [];
+    for (const { title, body } of sections(read('references/tailwind.md'))) {
+      for (const match of body.matchAll(/class="([^"]*)"/g)) {
+        const tokens = match[1]!.split(/\s+/).filter(Boolean);
+        const animated = tokens.filter(
+          (token) => animatedToken.test(token) && !token.includes('motion-reduce')
+        );
+        const off = tokens.filter((token) =>
+          /focus[\w-]*:(?:[\w-]+:)*transition-none$/.test(token)
+        );
+        // Each element with a transition class needs a focused variant that switches it off.
+        if (animated.length > 0 && off.length === 0)
+          offenders.push(`${title}: ${match[1]!.trim().slice(0, 60)}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps the marked row from moving the text', () => {
+    for (const file of ['references/css.md', 'references/tailwind.md']) {
+      const row = sections(read(file)).find(({ title }) => /Marked row/.test(title))!;
+      const code = row.body.match(/```[\s\S]*?```/g)!.join('\n');
+      expect(code).not.toMatch(/font-weight|font-bold|focus-visible:font-/);
+      expect(code).toMatch(/visibility:\s*hidden|before:invisible/);
+    }
+  });
+
+  it('builds the highlighter as a plain fill that never mixes text-clipped layers', () => {
+    const css = sections(read('references/css.md')).find(({ title }) => /Highlighter/.test(title))!;
+    const tailwind = sections(read('references/tailwind.md')).find(({ title }) =>
+      /Highlighter/.test(title)
+    )!;
+    for (const code of [css, tailwind].map(({ body }) =>
+      body.match(/```[\s\S]*?```/g)!.join('\n')
+    )) {
+      expect(code).not.toMatch(
+        /background-clip|\)\s*0 0\s*\/|\[background-clip|text-transparent|color:\s*transparent/
+      );
+    }
+    // The clone declarations, prefix included, sit on the resting rule so focus moves nothing.
+    const resting = /\na \{([^}]*)\}/.exec(css.body)![1]!;
+    expect(resting).toMatch(
+      /-webkit-box-decoration-break:\s*clone;\s*box-decoration-break:\s*clone/
+    );
+    const focused = /a:focus-visible \{([^}]*)\}/.exec(css.body)![1]!;
+    expect(focused).not.toMatch(/box-decoration/);
+    expect(tailwind.body).toMatch(
+      /class="[^"]*\bbox-decoration-clone\b(?![^"]*focus-visible:box-decoration)[^"]*"/
+    );
+  });
+});
+
+describe('shadcn focus reference', () => {
+  const source = readFileSync('skills/focus-indicator/references/shadcn.md', 'utf8');
+
+  it('recommends editing the components and documents the unlayered global rule as an alternative', () => {
+    const rule = /```css\n\/\* route B: globals\.css, outside any @layer \*\/\n([\s\S]*?)```/.exec(
+      source
+    );
+    expect(rule).not.toBeNull();
+    expect(rule![1]).toMatch(/\[data-slot\][^{]*:focus-visible/);
+    expect(rule![1]).toMatch(/transition:\s*none/);
+    expect(rule![1]).not.toMatch(/@layer/);
+    // Editing the components is the recommended route; the global rule is the documented alternative.
+    expect(source).toMatch(/^## 2\. Route A: edit the components \(recommended\)/m);
+    expect(source).toMatch(/^## 3\. Route B: one global rule/m);
+    expect(source.indexOf('## 2. Route A: edit the components')).toBeLessThan(
+      source.indexOf('## 3. Route B: one global rule')
+    );
+    expect(source).toMatch(/^## Choose one route/m);
+    const route = /```css\n\/\* route A: globals\.css \*\/\n([\s\S]*?)```/.exec(source);
+    expect(route).not.toBeNull();
+    expect(route![1]).toMatch(/@layer base[\s\S]*:focus-visible/);
+    for (const name of [
+      'button',
+      'invalid',
+      'tab',
+      'tab-new-york',
+      'tab-line',
+      'slider',
+      'menu-item',
+      'input-group-invalid',
+    ]) {
+      expect(source).toContain(`<!-- focus-case: ${name} -->`);
+    }
+    // The ring goes on the parent where focus lands on a different element, and the opt-out cancels the component's own ring and transition.
+    // The parent selectors sit in their own rule, so a browser without :has() keeps the main ring.
+    const blocks = rule![1]!.split(/\n(?=\/\* \d\. )/).filter((block) => block.startsWith('/*'));
+    const withHas = blocks.filter((block) => block.includes(':has('));
+    expect(withHas).toHaveLength(1);
+    expect(blocks[0]).not.toContain(':has(');
+    for (const slot of ['input-group-control', 'command-input', 'combobox-chip-input']) {
+      expect(blocks[0]).toContain(`[data-slot='${slot}']`);
+      expect(withHas[0]).toContain(`[data-slot='${slot}']:focus-visible`);
+    }
+    // Menu items and menubar triggers get an inner ring and a forced-colors outline; a bare listbox is not excluded.
+    expect(rule![1]).toMatch(/\[role\^='menuitem'\][^{]*\{[^}]*inset 0 0 0 2px var\(--ring\)/);
+    expect(rule![1]).toMatch(/@media \(forced-colors: active\)[\s\S]*Highlight/);
+    expect(rule![1]).not.toContain("[role='listbox']");
+    expect(rule![1]).toMatch(/slider-thumb/);
+    // A suffix match would also exclude the focusable tab panel (tabs-content).
+    expect(rule![1]).not.toMatch(/\$=/);
+    expect(rule![1]).toContain("[data-slot='dialog-content']");
+    expect(source).toContain('focus-visible:ring-0 focus-visible:transition-none');
+    expect(source).toMatch(/Tailwind v3/);
+  });
+});
+
 describe('repository publishing surface', () => {
   it('ships the canonical MIT text in skills/ and in every skill directory', () => {
     const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
