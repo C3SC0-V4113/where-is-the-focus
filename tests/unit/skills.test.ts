@@ -252,16 +252,18 @@ describe('shadcn focus reference', () => {
   const source = readFileSync('skills/focus-indicator/references/shadcn.md', 'utf8');
 
   it('recommends editing the components and documents the unlayered global rule as an alternative', () => {
-    const rule = /```css\n\/\* globals\.css, outside any @layer \*\/\n([\s\S]*?)```/.exec(source);
+    const rule = /```css\n\/\* route B: globals\.css, outside any @layer \*\/\n([\s\S]*?)```/.exec(
+      source
+    );
     expect(rule).not.toBeNull();
     expect(rule![1]).toMatch(/\[data-slot\][^{]*:focus-visible/);
     expect(rule![1]).toMatch(/transition:\s*none/);
     expect(rule![1]).not.toMatch(/@layer/);
     // Editing the components is the recommended route; the global rule is the documented alternative.
-    expect(source).toMatch(/^## 2\. Edit the components \(recommended\)/m);
-    expect(source).toMatch(/^## 3\. Alternative: one global rule/m);
-    expect(source.indexOf('## 2. Edit the components')).toBeLessThan(
-      source.indexOf('## 3. Alternative: one global rule')
+    expect(source).toMatch(/^## 2\. Route A: edit the components \(recommended\)/m);
+    expect(source).toMatch(/^## 3\. Route B: one global rule/m);
+    expect(source.indexOf('## 2. Route A: edit the components')).toBeLessThan(
+      source.indexOf('## 3. Route B: one global rule')
     );
     expect(source).toMatch(/^## Choose one route/m);
     const route = /```css\n\/\* route A: globals\.css \*\/\n([\s\S]*?)```/.exec(source);

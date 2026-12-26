@@ -15,7 +15,9 @@ const optOut = cn(c.button, 'focus-visible:ring-0 focus-visible:transition-none'
 // registry's own class strings. Each focusable control must show exactly one indicator, drawn by the
 // element the reader will look at.
 const reference = readFileSync('skills/focus-indicator/references/shadcn.md', 'utf8');
-const rule = /```css\n(\/\* globals\.css, outside any @layer \*\/[\s\S]*?)```/.exec(reference)![1]!;
+const rule = /```css\n(\/\* route B: globals\.css, outside any @layer \*\/[\s\S]*?)```/.exec(
+  reference
+)![1]!;
 
 const theme = `@import "tailwindcss";
 @custom-variant dark (&:is(.dark *));

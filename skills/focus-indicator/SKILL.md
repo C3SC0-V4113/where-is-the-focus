@@ -65,7 +65,7 @@ In segmented controls, tabs, button groups and rows of adjacent links, a later s
 
 The ring appears complete on the first frame. Someone pressing Tab quickly must never see it half drawn, so do not put a transition on the focused state. If the exit animates, keep the transition in the resting rule and set `transition: none` (`focus-visible:transition-none`) in the focused one. Under `prefers-reduced-motion: reduce` nothing animates.
 
-**`transition: all` animates the ring.** `outline`, `box-shadow` and Tailwind's `ring-*` are transitionable, so `transition: all` (`transition-all`) fades the ring in over 150 ms or more. List only the properties you mean (`transition-colors`, `transition-[color,background-color,border-color]`). Several shadcn/ui components ship `transition-all` (see `references/shadcn.md`).
+**`transition: all` animates the ring.** `outline`, `box-shadow` and Tailwind's `ring-*` are transitionable, so `transition: all` (`transition-all`) fades the ring in over 150 ms or more. List only the properties you mean, and know what a shorthand includes: `transition-colors` also animates `outline-color` and `border-color`, and `transition-[color,box-shadow]` and `transition-shadow` animate the ring. Pair any of them with `transition-none` on the focused state (`focus-visible:transition-none`). Several shadcn/ui components ship `transition-all`, `transition-[color,box-shadow]` or `transition-shadow` (see `references/shadcn.md`).
 
 ## What to look for in a review
 

@@ -67,10 +67,10 @@ This is only the restore half. The `…` stands for the background layers that m
 
 ## shadcn/ui
 
-Components in `components/ui/` often pair `outline-none` with `focus-visible:ring-*`, which erases focus in forced colors. Edit them (the default route in `focus-indicator`, shadcn reference): remove the `outline-none` and let a `focus-ring` rule or utility set a transparent outline that forced colors repaint. If you prefer not to edit them, the global rule in the same reference, placed outside any `@layer`, does the same without touching the files.
+Components in `components/ui/` often pair `outline-none` with `focus-visible:ring-*`, which erases focus in forced colors. Edit them (Route A in the `focus-indicator` shadcn reference): remove the `outline-none` and add `focus-visible:focus-ring`, a utility that sets a transparent outline that forced colors repaint. If you prefer not to edit them, Route B in the same reference, a global rule placed outside any `@layer`, does the same without touching the files.
 
 ```bash
-grep -rn "outline-none" components/ui | grep "ring"
+grep -rn "outline-none" --include=*.tsx components/ui src/components/ui 2>/dev/null | grep "ring"
 ```
 
 A bare `outline-hidden` on a control paints a 2px system-color outline at rest in forced colors, so the focused control cannot be told apart. Put it behind `focus-visible:`. Where a global `:focus-visible` rule already supplies the focus outline (as in a shadcn project that applies one `focus-ring` utility), `not-forced-colors:outline-hidden` removes the outline in normal mode only and leaves forced colors to that global rule.
