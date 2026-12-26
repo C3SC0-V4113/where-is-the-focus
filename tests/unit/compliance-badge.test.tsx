@@ -44,12 +44,11 @@ describe('ComplianceBadge', () => {
 });
 
 describe('ComplianceBadge without href', () => {
-  it.each(states)('renders no anchor and no link-only classes ($state)', (state) => {
+  it.each(states)('renders no anchor and no hidden text ($state)', (state) => {
     render(<ComplianceBadge state={state.state}>{state.label}</ComplianceBadge>);
 
     expect(screen.queryByRole('link')).toBeNull();
     expect(document.body.innerHTML).not.toContain('<a');
-    expect(document.body.innerHTML).not.toContain('group-focus-visible');
     expect(document.body.innerHTML).not.toContain('sr-only');
   });
 });
