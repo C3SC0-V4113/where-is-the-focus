@@ -57,7 +57,7 @@ describe('TextLink', () => {
     expect(tokens).toContain('focus-visible:ring-1');
     expect(tokens).toContain('focus-visible:outline-transparent');
     expect(tokens).toContain('forced-colors:focus-visible:outline-highlight');
-    expect(tokens).toContain('forced-colors:focus-visible:ring-0');
+    expect(tokens).toContain('forced-colors:focus-visible:shadow-reset');
     expect(tokens.filter((token) => /(^|:)transition/.test(token))).toEqual([]);
   });
 

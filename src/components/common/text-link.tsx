@@ -11,7 +11,7 @@ import type { ComponentProps } from 'react';
  * turn into `Highlight`.
  */
 const marker =
-  'focus-visible:rounded-xs focus-visible:bg-brand focus-visible:text-brand-foreground focus-visible:decoration-transparent focus-visible:box-decoration-clone focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-solid focus-visible:outline-transparent forced-colors:focus-visible:ring-0 forced-colors:focus-visible:outline-3 forced-colors:focus-visible:outline-highlight';
+  'focus-visible:rounded-xs focus-visible:bg-brand focus-visible:text-brand-foreground focus-visible:decoration-transparent focus-visible:box-decoration-clone focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-solid focus-visible:outline-transparent forced-colors:focus-visible:shadow-reset forced-colors:focus-visible:outline-3 forced-colors:focus-visible:outline-highlight';
 
 const textLinkVariants = cva(marker, {
   variants: {
@@ -47,4 +47,4 @@ function TextLink({
   );
 }
 
-export { TextLink, textLinkVariants };
+export { TextLink };

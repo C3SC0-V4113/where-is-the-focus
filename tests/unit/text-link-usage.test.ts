@@ -9,49 +9,64 @@ function filesIn(path: string): string[] {
   return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = join(path, entry.name);
     if (entry.isDirectory()) return filesIn(entryPath);
-    return /\.(astro|tsx)$/.test(entry.name) ? [entryPath] : [];
+    return /\.(astro|tsx|ts|jsx|js|mdx)$/.test(entry.name) ? [entryPath] : [];
   });
 }
 
-/** Every opening `<a ...>` tag in a source file, with attributes that may span lines. */
-function anchorTags(source: string) {
-  return (
-    source.match(/<a(?=[\s>])(?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*>/g) ?? []
-  );
-}
+// Each signal is checked on its own, across the whole file: the classes may sit in a const,
+// a variable or a helper far from the `<a>` that uses them.
+const signals = {
+  // data-focus=marker, data-focus="marker", data-focus={'marker'}, data-focus={"marker"}
+  dataFocusMarker: /data-focus\s*=\s*(?:\{\s*)?["'`]marker["'`]/,
+  // The Marker's wrapped-line fill. specimen-button also uses focus-visible:bg-brand, so that is not a signal.
+  boxDecorationClone: /focus-visible:box-decoration-clone/,
+};
 
-const markerSignals = [
-  /data-focus=["']marker["']/,
-  /focus-visible:bg-brand/,
-  /focus-visible:box-decoration-clone/,
-];
+function hits(source: string) {
+  return Object.entries(signals)
+    .filter(([, pattern]) => pattern.test(source))
+    .map(([name]) => name);
+}
 
 describe('the Marker lives only in TextLink', () => {
-  const files = filesIn(join('src', 'components')).filter((file) => file !== textLinkFile);
+  const files = filesIn('src').filter((file) => file !== textLinkFile);
 
-  it('scans the component sources', () => {
-    expect(files.length).toBeGreaterThan(30);
+  it('scans components, layouts and pages', () => {
+    expect(files.some((file) => file.startsWith(join('src', 'components')))).toBe(true);
+    expect(files.some((file) => file.startsWith(join('src', 'layouts')))).toBe(true);
+    expect(files.some((file) => file.startsWith(join('src', 'pages')))).toBe(true);
   });
 
-  it('finds the raw anchors it is supposed to inspect', () => {
-    const tags = files.flatMap((file) => anchorTags(readFileSync(file, 'utf8')));
-
-    expect(tags.length).toBeGreaterThan(3);
+  it('knows where the Marker really is', () => {
+    expect(hits(readFileSync(textLinkFile, 'utf8'))).toEqual(['boxDecorationClone']);
   });
 
-  it('flags a raw anchor that carries marker classes or data-focus="marker"', () => {
-    const offender = '<a data-focus="marker" class="focus-visible:bg-brand" href="/">x</a>';
-
-    expect(
-      anchorTags(offender).some((tag) => markerSignals.some((signal) => signal.test(tag)))
-    ).toBe(true);
+  it.each([
+    ['data-focus="marker"', '<a data-focus="marker" href="/">x</a>'],
+    ["data-focus='marker'", "<a data-focus='marker' href='/'>x</a>"],
+    ['data-focus={"marker"}', '<a data-focus={"marker"} href="/">x</a>'],
+    ["data-focus={'marker'}", "<a data-focus={'marker'} href='/'>x</a>"],
+  ])('flags %s on its own', (_label, sample) => {
+    expect(hits(sample)).toEqual(['dataFocusMarker']);
   });
 
-  it('has no raw anchor outside text-link with marker classes or data-focus="marker"', () => {
+  it.each([
+    ['inline class', '<a class="focus-visible:box-decoration-clone" href="/">x</a>'],
+    [
+      'class in a const',
+      'const linkClass = \'underline focus-visible:box-decoration-clone\';\n<a class={linkClass} href="/">x</a>',
+    ],
+  ])('flags focus-visible:box-decoration-clone on its own (%s)', (_label, sample) => {
+    expect(hits(sample)).toEqual(['boxDecorationClone']);
+  });
+
+  it('ignores unrelated focus classes, such as the lab specimens', () => {
+    expect(hits('focus-visible:bg-brand data-focus-release')).toEqual([]);
+  });
+
+  it('has no file under src with the Marker outside text-link', () => {
     const offenders = files.flatMap((file) =>
-      anchorTags(readFileSync(file, 'utf8'))
-        .filter((tag) => markerSignals.some((signal) => signal.test(tag)))
-        .map((tag) => `${file}: ${tag.slice(0, 80)}`)
+      hits(readFileSync(file, 'utf8')).map((name) => `${file}: ${name}`)
     );
 
     expect(offenders).toEqual([]);

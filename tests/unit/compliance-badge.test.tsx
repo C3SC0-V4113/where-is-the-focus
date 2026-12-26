@@ -40,3 +40,22 @@ describe('ComplianceBadge', () => {
     expect(classTokens).toContain('uppercase');
   });
 });
+
+describe('ComplianceBadge inside a linked criterion', () => {
+  it.each(states)(
+    'swaps its own colors on link focus and resets the shadow in forced colors ($state)',
+    (state) => {
+      render(<ComplianceBadge state={state.state}>{state.label}</ComplianceBadge>);
+
+      const tokens = screen
+        .getByText(state.label, { selector: '[data-slot="badge"]' })
+        .className.split(/\s+/);
+      const color = { ok: 'success', warn: 'warning', bad: 'destructive' }[state.state];
+
+      expect(tokens).toContain(`group-focus-visible/criterion:bg-${color}-text`);
+      expect(tokens).toContain(`group-focus-visible/criterion:text-${color}-muted`);
+      expect(tokens).toContain('group-focus-visible/criterion:duration-0');
+      expect(tokens).toContain('forced-colors:group-focus-visible/criterion:shadow-reset');
+    }
+  );
+});

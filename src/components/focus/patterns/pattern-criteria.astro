@@ -15,7 +15,7 @@ const criteriaBase = 'https://www.w3.org/WAI/WCAG22/Understanding/';
 <div data-slot="pattern-criteria" class="flex flex-wrap gap-1.5 pb-2.5">
   {criteria.map(([id, page, state]) => (
     <a
-      class="group/criterion no-underline hover:underline hover:underline-offset-3 focus-visible:no-underline focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-transparent forced-colors:focus-visible:outline-3 forced-colors:focus-visible:outline-highlight"
+      class="group/criterion no-underline hover:underline hover:underline-offset-3 focus-visible:no-underline focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-transparent forced-colors:focus-visible:shadow-reset forced-colors:focus-visible:outline-3 forced-colors:focus-visible:outline-highlight"
       href={`${criteriaBase}${page}`}
     >
       <ComplianceBadge state={state}>{id}</ComplianceBadge>

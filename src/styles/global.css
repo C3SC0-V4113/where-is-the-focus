@@ -377,6 +377,11 @@
     0 0 0 5px var(--ring);
 }
 
+/* A real `box-shadow: none`: Tailwind's shadow utilities compose transparent layers, which WebKit keeps in forced colors. */
+@utility shadow-reset {
+  box-shadow: none;
+}
+
 @utility focus-corners {
   position: relative;
   scroll-margin: 8px;

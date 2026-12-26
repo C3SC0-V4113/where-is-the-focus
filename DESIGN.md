@@ -49,10 +49,10 @@ Rules every gesture follows:
 - Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. Tabs and toggles use `transition-surface`, which limits them to color and background.
 - Only `:focus-visible`; a mouse click shows nothing.
 - Layout never moves: focus changes paint only, never size, padding or weight.
-- A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline (`forced-colors:focus-visible:outline-highlight`, beside the gesture) while text stays readable.
+- A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline while text stays readable. Gestures built from classes set it beside the gesture (`forced-colors:focus-visible:outline-highlight`, with `forced-colors:focus-visible:shadow-reset` where they paint a shadow); the viewfinder only hides its corners and takes the outline from the base rule in `global.css`.
 - At least 3:1 against the surface it sits on, and 4.5:1 for text inside the gesture. In dark mode `--brand` against the page measures 3.34:1; do not use a darker brand for a fill.
 - Distinct from hover (hover only underlines or tints, and only on hover-capable pointers) and from the current state (`aria-current` is a thin underline, never a fill). When a parent or a state class sets a color on the same element, make the focus color win with `not-focus-visible:` on the other state rather than a stronger selector.
-- Render text links with `TextLink`, never a raw `<a>` with marker classes; a unit test fails if one appears. Labs and gallery demos keep their own focus, since that focus is the lesson.
+- Render text links with `TextLink`, never a raw `<a>` with the Marker: a unit test fails if a file under `src` carries `data-focus="marker"` or `focus-visible:box-decoration-clone` outside `text-link.tsx`. Labs and gallery demos keep their own focus, since that focus is the lesson.
 
 ## Lint Enforcement
 
