@@ -1,11 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkSkillsVersion, collectInput, isHigher } from '../../scripts/check-skills-version';
+import {
+  checkSkillsVersion,
+  collectInput,
+  envWithoutGit,
+  isHigher,
+} from '../../scripts/check-skills-version';
 
 const skill = ['skills/focus/SKILL.md'];
 const changelog = '# Changelog\n\n## 0.2.0 (unreleased)\n\n- x\n\n## 0.1.0 - 2026-12-16\n';
@@ -88,6 +93,9 @@ describe('collectInput, through a real git repository', () => {
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
       cwd: dir,
       encoding: 'utf8',
+      // Never inherit GIT_DIR: these tests also run inside the pre-push hook, where it points at
+      // this repository and the commits below would land in it.
+      env: envWithoutGit(),
     });
   const put = (file: string, content: string) => {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
@@ -103,6 +111,9 @@ describe('collectInput, through a real git repository', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'skills-version-'));
     git('init', '-q', '-b', 'main');
+    // Stop before the first commit if git is looking at any other repository.
+    const root = realpathSync(git('rev-parse', '--show-toplevel').trim());
+    if (root !== realpathSync(dir)) throw new Error(`git is using ${root}, not the test repo`);
     put('.claude-plugin/plugin.json', manifest('0.1.0'));
     put('skills/focus/SKILL.md', 'one\n');
     put('skills/bye/SKILL.md', 'bye\n');
@@ -110,7 +121,18 @@ describe('collectInput, through a real git repository', () => {
     commit('base');
     git('switch', '-q', '-c', 'feature');
   });
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('ignores the GIT_DIR that a hook exports', () => {
+    vi.stubEnv('GIT_DIR', join(dir, 'not-a-repository'));
+    vi.stubEnv('GIT_INDEX_FILE', join(dir, 'not-an-index'));
+    put('skills/focus/SKILL.md', 'two\n');
+    commit('change');
+    expect(collectInput('main', dir).changedFiles).toEqual(['skills/focus/SKILL.md']);
+  });
 
   it('catches a skill file renamed out of skills/', () => {
     mkdirSync(join(dir, 'docs'));

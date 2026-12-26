@@ -63,8 +63,23 @@ export function checkSkillsVersion(input: SkillsVersionInput): string[] {
   return problems;
 }
 
+/**
+ * The environment without git's own variables. Inside a hook git exports GIT_DIR and GIT_INDEX_FILE,
+ * which win over `cwd` and would point every command at the repository that runs the hook.
+ */
+export function envWithoutGit(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(env).filter(([name]) => !name.startsWith('GIT_'))
+  ) as NodeJS.ProcessEnv;
+}
+
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  return execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    env: envWithoutGit(),
+    maxBuffer: 64 * 1024 * 1024,
+  });
 }
 
 function versionOf(source: string): string | null {
