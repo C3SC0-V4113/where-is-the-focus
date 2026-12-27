@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
-          # Full history so the check can find the merge base with main.
+          # All branches, so the skills version check can read origin/main.
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -45,7 +45,7 @@ jobs:
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
-          changed=$(git diff --name-only origin/main...HEAD -- skills ':!skills/README.md' ':!skills/CHANGELOG.md')
+          changed=$(git diff --name-only origin/main HEAD -- skills ':!skills/README.md' ':!skills/CHANGELOG.md')
           released=$(git show origin/main:.claude-plugin/plugin.json | jq -er .version)
           current=$(jq -er .version .claude-plugin/plugin.json)
           if [ -n "$changed" ] && [ "$current" = "$released" ]; then
