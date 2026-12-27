@@ -49,6 +49,7 @@ Rules every gesture follows:
 - Complete on the first frame. No transition or animation on appearance, not even color or background, and no `transition-all` that would catch the ring. Tabs and toggles use `transition-surface`, which limits them to color and background.
 - Only `:focus-visible`; a mouse click shows nothing.
 - Layout never moves: focus changes paint only, never size, padding or weight.
+- State must survive forced colors as well as focus: components in `src/components/ui` paint what is selected or filled with `Highlight`, outline their tracks, and hide spare transparent borders with `Canvas`.
 - A transparent outline stays underneath, and under `forced-colors: active` every gesture draws a 3px `Highlight` outline while text stays readable. Gestures built from classes set it beside the gesture (`forced-colors:focus-visible:outline-highlight`, with `forced-colors:focus-visible:shadow-reset` where they paint a shadow); the viewfinder only hides its corners and takes the outline from the base rule in `global.css`.
 - At least 3:1 against the surface it sits on, and 4.5:1 for text inside the gesture. In dark mode `--brand` against the page measures 3.34:1; do not use a darker brand for a fill.
 - Distinct from hover (hover only underlines or tints, and only on hover-capable pointers) and from the current state (`aria-current` is a thin underline, never a fill). When a parent or a state class sets a color on the same element, make the focus color win with `not-focus-visible:` on the other state rather than a stronger selector.
