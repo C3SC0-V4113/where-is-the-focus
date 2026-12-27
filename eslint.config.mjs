@@ -107,7 +107,7 @@ const eslintConfig = defineConfig([
         ui: '@/components/ui',
         componentImports: ['^@/components/ui(/|$)'],
         mergeFunctions: ['cn'],
-        variantFunctions: ['cva', 'buttonVariants'],
+        variantFunctions: ['cva', 'buttonVariants', 'complianceBadgeVariants'],
         themeImports: ['(?:^|/)styles/global\\.css$'],
       },
     },

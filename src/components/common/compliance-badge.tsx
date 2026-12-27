@@ -1,10 +1,26 @@
-import { cn } from 'cn';
+import { cva, type VariantProps } from 'class-variance-authority';
 
 import { Badge } from '@/components/ui/badge';
 
 import type { ReactNode } from 'react';
 
-type ComplianceState = 'ok' | 'warn' | 'bad';
+// The base carries the focus swap's group classes once. They only act inside the link
+// (a `group/criterion`), where keyboard focus turns the text into the fill and the fill into the
+// text; on an unlinked badge they match nothing. Each state adds its resting colors and its swap.
+const complianceBadgeVariants = cva(
+  'h-auto rounded-sm font-mono leading-normal font-semibold tracking-wider uppercase group-focus-visible/criterion:ring-2 group-focus-visible/criterion:transition-none group-focus-visible/criterion:duration-0 forced-colors:group-focus-visible/criterion:shadow-reset',
+  {
+    variants: {
+      state: {
+        ok: 'bg-success-muted text-success-text group-focus-visible/criterion:bg-success-text group-focus-visible/criterion:text-success-muted group-focus-visible/criterion:ring-success-text',
+        warn: 'bg-warning-muted text-warning-text group-focus-visible/criterion:bg-warning-text group-focus-visible/criterion:text-warning-muted group-focus-visible/criterion:ring-warning-text',
+        bad: 'bg-destructive-muted text-destructive-text group-focus-visible/criterion:bg-destructive-text group-focus-visible/criterion:text-destructive-muted group-focus-visible/criterion:ring-destructive-text',
+      },
+    },
+  }
+);
+
+type ComplianceState = NonNullable<VariantProps<typeof complianceBadgeVariants>['state']>;
 
 type LinkProps =
   | { href?: undefined; hiddenLabel?: never }
@@ -18,25 +34,9 @@ type Props = {
 
 const icons: Record<ComplianceState, string> = { ok: '✓', warn: '◐', bad: '✕' };
 
-// The shared base carries the focus swap's group classes once. They only act inside the link
-// (a `group/criterion`), where keyboard focus turns the text into the fill and the fill into the
-// text; on an unlinked badge they match nothing. Each state adds its resting colors and its swap.
-// The strings stay static consts because shadcn/require-static-classes cannot read a cva call on <Badge>.
-const base =
-  'h-auto rounded-sm font-mono leading-normal font-semibold tracking-wider uppercase group-focus-visible/criterion:ring-2 group-focus-visible/criterion:transition-none group-focus-visible/criterion:duration-0 forced-colors:group-focus-visible/criterion:shadow-reset';
-const ok =
-  'bg-success-muted text-success-text group-focus-visible/criterion:bg-success-text group-focus-visible/criterion:text-success-muted group-focus-visible/criterion:ring-success-text';
-const warn =
-  'bg-warning-muted text-warning-text group-focus-visible/criterion:bg-warning-text group-focus-visible/criterion:text-warning-muted group-focus-visible/criterion:ring-warning-text';
-const bad =
-  'bg-destructive-muted text-destructive-text group-focus-visible/criterion:bg-destructive-text group-focus-visible/criterion:text-destructive-muted group-focus-visible/criterion:ring-destructive-text';
-
 export function ComplianceBadge({ state, children, href, hiddenLabel }: Props) {
   const badge = (
-    <Badge
-      data-compliance={state}
-      className={cn(base, state === 'ok' && ok, state === 'warn' && warn, state === 'bad' && bad)}
-    >
+    <Badge data-compliance={state} className={complianceBadgeVariants({ state })}>
       <span aria-hidden="true">{icons[state]}</span>
       {children}
     </Badge>
