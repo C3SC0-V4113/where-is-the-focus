@@ -60,7 +60,7 @@ An effect that paints text through its background (`color: transparent` plus `ba
 @supports (background: linear-gradient(#000 0 0) text) {
   a {
     color: transparent;
-    /* … the text-clipped background layers; see focus-creative, pattern 5 */
+    /* … the text-clipped background layers; your own effect */
   }
 }
 @media (forced-colors: active) {
@@ -71,7 +71,7 @@ An effect that paints text through its background (`color: transparent` plus `ba
 }
 ```
 
-Put the `forced-colors` block after the `@supports` block, or raise its specificity, so it wins the cascade. The guard in the `@supports` block is covered in `focus-creative`.
+Put the `forced-colors` block after the `@supports` block, or raise its specificity, so it wins the cascade. Guard the exact syntax your effect uses (see the `focus-creative` checklist).
 
 ## Quick comparison
 

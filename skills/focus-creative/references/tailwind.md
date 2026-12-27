@@ -1,6 +1,6 @@
 # Creative focus · Tailwind
 
-Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the project's token. All of them keep `focus-visible:outline-hidden` (or `focus:outline-hidden` on text fields), which leaves a transparent outline for high contrast mode. In Tailwind v3, use `outline-none` instead, and see the v3 table in `focus-indicator` for the values that need arbitrary syntax (`border-b-[3px]`, `bg-[length:…]`, `bg-gradient-to-r`).
+Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the project's token. All of them keep `focus-visible:outline-hidden` (or `focus:outline-hidden` on text fields), which leaves a transparent outline for high contrast mode. The focused state appears whole on the first frame: the `transition-*` class stays on the resting element and the focused variant adds `transition-none` (`focus-visible:`, `group-focus-visible:`, `peer-focus:`), so only leaving animates. In Tailwind v3, use `outline-none` instead, and see the v3 table in `focus-indicator` for the values that need arbitrary syntax (`border-b-[3px]`, `bg-[length:…]`, `bg-gradient-to-r`).
 
 ## 1. Growing line under the field
 
@@ -9,7 +9,7 @@ Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the proj
   <label class="text-sm text-stone-600 group-focus-within:text-blue-700">Email</label>
   <input class="peer border-b-[1.5px] border-stone-500 bg-transparent py-2 focus:outline-hidden" />
   <span
-    class="absolute inset-x-0 bottom-0 h-[3px] scale-x-0 bg-blue-700 transition-transform peer-focus:scale-x-100 motion-reduce:transition-none"
+    class="absolute inset-x-0 bottom-0 h-[3px] scale-x-0 bg-blue-700 transition-transform peer-focus:scale-x-100 peer-focus:transition-none motion-reduce:transition-none"
   ></span>
 </div>
 ```
@@ -36,7 +36,7 @@ Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the proj
 
 ```html
 <a
-  class="relative py-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-blue-700 after:transition-transform hover:after:scale-x-35 focus-visible:text-blue-700 focus-visible:outline-hidden focus-visible:after:scale-x-100"
+  class="relative py-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-blue-700 after:transition-transform hover:after:scale-x-35 focus-visible:text-blue-700 focus-visible:outline-hidden focus-visible:after:scale-x-100 focus-visible:after:transition-none"
 >
   Products
 </a>
@@ -44,17 +44,15 @@ Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the proj
 
 ## 5. Highlighter
 
-Three layers sweep together. The `supports-[…]` variant uses the same guard as the CSS reference, the `text` keyword in the `background` shorthand. That is the stricter test: the class list sets the layers with `bg-(image:…)` and the clip with a longhand, but only browsers that parse the shorthand form get the transparent text. `forced-colors:` brings the text back.
+A plain fill and a text color, instant in both directions. `box-decoration-clone` gives every line of a wrapped link a complete box and sits on the resting element, together with any padding, so focus moves nothing. Tailwind v4 emits both `-webkit-box-decoration-break` (the only form WebKit reads) and the plain property; v3 emits only the plain one, so keep Autoprefixer. Do not build a sweep with text-clipped layers: Firefox paints them wrongly (see the CSS reference).
 
 ```html
 <a
-  class="text-neutral-900 underline decoration-blue-700 [--sweep:linear-gradient(#fff,#fff),linear-gradient(#171717,#171717),linear-gradient(var(--color-blue-700),var(--color-blue-700))] focus-visible:outline-2 focus-visible:outline-blue-700 supports-[background:linear-gradient(#000_0_0)_text]:bg-(image:--sweep) supports-[background:linear-gradient(#000_0_0)_text]:bg-size-[0%_100%,100%_100%,0%_100%] supports-[background:linear-gradient(#000_0_0)_text]:[background-clip:text,text,border-box] supports-[background:linear-gradient(#000_0_0)_text]:bg-no-repeat supports-[background:linear-gradient(#000_0_0)_text]:text-transparent supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:bg-size-[100%_100%] supports-[background:linear-gradient(#000_0_0)_text]:focus-visible:outline-transparent supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:transition-[background-size] supports-[background:linear-gradient(#000_0_0)_text]:motion-safe:duration-250 forced-colors:bg-none forced-colors:text-[LinkText]"
+  class="box-decoration-clone px-0.5 text-neutral-900 underline decoration-blue-700 focus-visible:bg-blue-700 focus-visible:text-white focus-visible:outline-hidden"
 >
   shipping terms
 </a>
 ```
-
-The two text layers are clipped to the text (`text`) and the fill to the border box. Without `@supports` support the link keeps its dark color and a plain outline. This is long on purpose; if the project has several, extract it into a `@utility` in the entry CSS (see 6).
 
 ## 6. Viewfinder corners
 
@@ -74,6 +72,7 @@ With this many backgrounds, a custom utility in the entry CSS is better:
   &:focus-visible::before {
     opacity: 1;
     transform: none;
+    transition: none;
   }
   @media (forced-colors: active) {
     &::before {
@@ -102,7 +101,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 <a class="group relative block overflow-hidden rounded-lg focus-visible:outline-hidden">
   <img src="route.jpg" alt="" />
   <span
-    class="absolute inset-0 grid place-items-center bg-blue-950/90 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-white"
+    class="absolute inset-0 grid place-items-center bg-blue-950/90 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-white group-focus-visible:transition-none"
   >
     See route →
   </span>
@@ -116,7 +115,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
   <img
     src="…"
     alt=""
-    class="rounded-xl transition group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-xl group-focus-visible:-translate-y-1 group-focus-visible:scale-[1.02] group-focus-visible:shadow-xl group-focus-visible:ring-3 group-focus-visible:ring-blue-700 motion-reduce:transition-none"
+    class="rounded-xl group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-xl group-focus-visible:-translate-y-1 group-focus-visible:scale-[1.02] group-focus-visible:shadow-xl group-focus-visible:ring-3 group-focus-visible:ring-blue-700"
   />
   <span
     class="decoration-blue-700 decoration-3 underline-offset-5 group-hover:underline group-focus-visible:underline"
@@ -132,7 +131,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
   <img
     src="…"
     alt=""
-    class="grayscale transition-[filter] group-hover:grayscale-0 group-focus-visible:grayscale-0"
+    class="grayscale transition-[filter] group-hover:grayscale-0 group-focus-visible:grayscale-0 group-focus-visible:transition-none"
   />
   <span
     class="decoration-blue-700 decoration-3 underline-offset-4 group-focus-visible:underline group-focus-visible:after:content-['_→'_/_'']"
@@ -144,9 +143,11 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 
 ## 10. Marked row
 
+The cursor's place is reserved at rest (`before:invisible`), so focus changes only paint and the text never moves. No bold: it changes the width of the text.
+
 ```html
 <button
-  class="w-full px-3 py-2 text-left focus-visible:bg-blue-50 focus-visible:font-bold focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden focus-visible:before:content-['›'_/_'']"
+  class="w-full px-3 py-2 text-left before:invisible before:me-[0.5ch] before:content-['›'_/_''] focus-visible:bg-blue-50 focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden focus-visible:before:visible"
 >
   Move to folder
 </button>
@@ -168,13 +169,13 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 ></a>
 ```
 
-## 13. Frame that draws itself
+## 13. Offset frame
 
 ```html
 <a class="group relative block focus-visible:outline-hidden">
   <img src="…" alt="" class="rounded-2xl" />
   <span
-    class="pointer-events-none absolute -inset-1.5 scale-95 rounded-[18px] border-3 border-blue-700 opacity-0 transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+    class="pointer-events-none absolute -inset-1.5 scale-95 rounded-[18px] border-3 border-blue-700 opacity-0 transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-focus-visible:scale-100 group-focus-visible:opacity-100 group-focus-visible:transition-none motion-reduce:transition-none"
   ></span>
 </a>
 ```
@@ -185,7 +186,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 <a class="group relative block focus-visible:outline-hidden">
   <img src="…" alt="" class="rounded-2xl" />
   <span
-    class="absolute bottom-3 left-3 translate-y-1.5 rounded-full bg-blue-700 px-3 py-1.5 font-semibold text-white opacity-0 transition group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+    class="absolute bottom-3 left-3 translate-y-1.5 rounded-full bg-blue-700 px-3 py-1.5 font-semibold text-white opacity-0 transition group-focus-visible:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:transition-none motion-reduce:transition-none"
   >
     See collection →
   </span>
@@ -194,4 +195,4 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 
 ## shadcn/ui
 
-shadcn components already draw a global ring from `--ring`. To use a creative pattern on one component, cancel the ring on that component (`focus-visible:ring-0`, `focus-visible:shadow-none` if the project applies it as a shadow) and keep `focus-visible:outline-hidden`. When a global `:focus-visible` rule supplies the outline (as in a project that applies one `focus-ring` utility to every focusable element), use `not-forced-colors:outline-hidden` so forced colors fall to that rule. Do not edit `components/ui/` for a one-off pattern: pass it through `className`.
+shadcn components already draw a ring from `--ring` (see `focus-indicator`, shadcn reference). For one component with a creative pattern, pass the pattern's classes through `className` and cancel the ring: with Route A (edited components, which already carry `focus-visible:transition-none`) add `focus-visible:shadow-none!` (Tailwind v3: `focus-visible:!shadow-none`) (or draw the pattern with its own `focus-visible:shadow-[…]!`; the `!` is needed because the ring utility sorts after them); with Route B (global rule) add `data-focus="custom" focus-visible:ring-0 focus-visible:transition-none` (the rule excludes `[data-focus]`, but the component's own `focus-visible:ring-3 ring-ring/50` and `transition-all` stay unless you cancel them). Keep `focus-visible:outline-hidden` (or `not-forced-colors:outline-hidden` when a global `:focus-visible` rule supplies the outline in forced colors). Do not edit `components/ui/` for a one-off pattern.

@@ -23,6 +23,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          # All branches, so the skills version check can read origin/main.
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -35,6 +38,20 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # Claude Code plugin users only get an update when this version changes. Always compared with
+      # main, even for a stacked PR: what matters is the version users already have.
+      - name: Check skills version bump
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          changed=$(git diff --name-only origin/main HEAD -- skills ':!skills/README.md' ':!skills/CHANGELOG.md')
+          released=$(git show origin/main:.claude-plugin/plugin.json | jq -er .version)
+          current=$(jq -er .version .claude-plugin/plugin.json)
+          if [ -n "$changed" ] && [ "$current" = "$released" ]; then
+            echo "::error file=.claude-plugin/plugin.json::skills/ changed but the version is still $released. Raise it and add a skills/CHANGELOG.md entry."
+            exit 1
+          fi
 
       - name: Run quality checks
         run: pnpm run check

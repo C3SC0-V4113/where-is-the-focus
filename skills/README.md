@@ -51,6 +51,10 @@ In Claude Code, as a plugin:
 
 Or copy the folders in `skills/` into your project's `.claude/skills/`. Installed with the skills CLI or copied, they are invoked as `/focus`, `/focus-review` and so on; installed as a plugin, they are namespaced (`/focus:focus-review`).
 
+## Updates
+
+See the [changelog](CHANGELOG.md) for what changed in each version. With the skills CLI, run `npx skills update`. As a Claude Code plugin, run `/plugin marketplace update focus`, then `claude plugin update focus@focus`. Copied folders must be copied again.
+
 ## Tailwind versions
 
 Examples use Tailwind v4 syntax. Where v3 differs, each Tailwind reference says how; the v3 table in `focus-indicator/references/tailwind.md` lists the renames (`outline-hidden` and `outline-none`, ring widths, arbitrary values).

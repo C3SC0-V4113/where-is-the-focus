@@ -234,40 +234,59 @@ test('button focus rings appear without a box-shadow or outline transition', asy
   }
 });
 
-test('gallery Button focus ring does not transition its outline color', async ({ page }) => {
+test('gallery Button animates its exit but shows focus complete on the first frame', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const button = page
     .locator('#beyond-ring')
     .getByRole('button', { name: 'Descargar informe', exact: true });
+
+  const properties = (element: Element) =>
+    getComputedStyle(element)
+      .transitionProperty.split(',')
+      .map((property) => property.trim());
+
+  // At rest the transition stays on color and background-color, so leaving focus still animates.
+  const rest = await button.evaluate(properties);
+  expect(rest).toContain('color');
+  expect(rest).toContain('background-color');
+  expect(rest).not.toContain('all');
+  expect(rest).not.toContain('box-shadow');
+  expect(rest.some((property) => property.startsWith('outline'))).toBe(false);
+
   await focusFirstButtonWithTab(page, button);
 
+  // Focused: no transition at all, and the inverted colors are already final on the first read.
   const result = await button.evaluate((element) => {
-    const computed = getComputedStyle(element);
-    const runningRingTransitions = element
-      .getAnimations()
-      .filter(
-        (animation): animation is CSSTransition =>
-          animation instanceof CSSTransition &&
-          animation.playState === 'running' &&
-          /^(box-shadow|outline(?:-|$))/.test(animation.transitionProperty)
-      )
-      .map((animation) => animation.transitionProperty);
-
+    const first = getComputedStyle(element);
+    const firstColors = [first.backgroundColor, first.color];
     return {
       focusVisible: element.matches(':focus-visible'),
-      runningRingTransitions,
-      transitionProperties: computed.transitionProperty
-        .split(',')
-        .map((property) => property.trim()),
+      transitionProperty: first.transitionProperty,
+      running: element
+        .getAnimations()
+        .map((animation) =>
+          animation instanceof CSSTransition ? animation.transitionProperty : 'animation'
+        ),
+      firstColors,
     };
   });
+  const settled = await button.evaluate(
+    (element) =>
+      new Promise<string[]>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const later = getComputedStyle(element);
+            resolve([later.backgroundColor, later.color]);
+          })
+        )
+      )
+  );
 
   expect(result.focusVisible).toBe(true);
-  expect(result.runningRingTransitions).toEqual([]);
-  expect(result.transitionProperties).toContain('color');
-  expect(result.transitionProperties).toContain('background-color');
-  expect(result.transitionProperties.some((property) => property.startsWith('outline'))).toBe(
-    false
-  );
+  expect(result.transitionProperty).toBe('none');
+  expect(result.running).toEqual([]);
+  expect(result.firstColors).toEqual(settled);
 });

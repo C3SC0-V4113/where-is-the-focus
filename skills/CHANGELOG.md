@@ -1,0 +1,20 @@
+# Changelog
+
+Changes to the focus skills. The version is the one in `.claude-plugin/plugin.json`.
+
+## 0.2.0
+
+Focus effects now appear complete on the first frame, and the shadcn/ui guidance now recommends editing the components, with a global rule as the alternative.
+
+- **No half-drawn focus.** The focused state carries no transition. Only leaving or hover may animate. `transition-all`, `transition-shadow` and `transition-[color,box-shadow]` are called out because they animate the ring, and `transition-colors` must be paired with `transition-none` when focused.
+- **Highlighter** (`focus-creative`, pattern 5) is now a plain fill with light text, instant in both directions. The sweep built with `color: transparent` and `background-clip: text` is gone because it broke in Firefox.
+- **Marked row** (pattern 10) reserves the cursor's place and drops the bold, so the text never shifts.
+- **Pattern 13** is renamed "Offset frame".
+- **One language per site.** New guidance in `focus-creative` on choosing a few gestures by element type and keeping the ring for controls, plus rules for fills that must win over hover colors and for brand-colored surfaces.
+- **shadcn/ui** (`focus-indicator`): two routes, choose one. Route A, the default, edits the components with Tailwind classes: each focusable component carries `focus-visible:focus-ring focus-visible:transition-none` (so a resting `shadow-xs` cannot erase the ring), drops `outline-none`, `ring-ring/50` and `transition-all`, and keeps the invalid ring off while focused. It has recipes for button, input, checkbox, tabs, Base UI and Radix sliders, menu items, input group, command and forced colors, tested against the new-york and nova registry classes. Route B is one global rule, outside any `@layer`, that targets the primitives by `data-slot`, for teams that do not want to edit `ui/`. Mixing them does not work.
+- **New problems covered:** links that wrap across lines (`box-decoration-break: clone`) and neighbors that paint over the ring (`z-index` when focused).
+- `focus-forced-colors`, `focus-design-system` and `focus-review` follow the new guidance, with new review checks for first-frame focus, wrapped links and layout shifts.
+
+## 0.1.0 - 2026-12-16
+
+First release: the core `focus` skill and the indicator, forced colors, not obscured, management, composite, creative, design system and review skills, with CSS, Tailwind and shadcn/ui references.
