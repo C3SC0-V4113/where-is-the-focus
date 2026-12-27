@@ -108,9 +108,57 @@ async function expectNoVisibleBoxShadow(trigger: Locator) {
   expect(invisible).toBe(true);
 }
 
-async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
-  const result = await trigger.evaluate((element) => {
+/**
+ * Reads the viewfinder from the trigger's `focus-corners` pseudo-element: its box and its eight
+ * gradient bars (two per corner), resolved to the same geometry the old corner elements had.
+ */
+async function readCorners(trigger: Locator) {
+  return trigger.evaluate((element) => {
     const rect = element.getBoundingClientRect();
+    const pseudo = getComputedStyle(element, '::before');
+    const topLevel = (value: string) => {
+      const parts: string[] = [];
+      let depth = 0;
+      let start = 0;
+      for (let index = 0; index < value.length; index += 1) {
+        const char = value[index];
+        if (char === '(') depth += 1;
+        else if (char === ')') depth -= 1;
+        else if (char === ',' && depth === 0) {
+          parts.push(value.slice(start, index).trim());
+          start = index + 1;
+        }
+      }
+      parts.push(value.slice(start).trim());
+      return parts;
+    };
+    const sizes = topLevel(pseudo.backgroundSize).map((size) => size.split(' ').map(parseFloat));
+    const places = topLevel(pseudo.backgroundPosition).map((place) => place.split(' '));
+    const images = topLevel(pseudo.backgroundImage);
+    const boxLeft = rect.left + element.clientLeft + parseFloat(pseudo.left);
+    const boxTop = rect.top + element.clientTop + parseFloat(pseudo.top);
+    const boxRight = boxLeft + parseFloat(pseudo.width);
+    const boxBottom = boxTop + parseFloat(pseudo.height);
+    // Forced colors removes the pseudo-element, so there is nothing to measure.
+    const bars = (pseudo.display === 'none' ? [] : images).map((image, index) => {
+      const [width, height] = sizes[index]!;
+      const [x, y] = places[index]!;
+      const left = x === '0%' ? boxLeft : boxRight - width!;
+      const top = y === '0%' ? boxTop : boxBottom - height!;
+      const stops = topLevel(image.slice(image.indexOf('(') + 1, image.lastIndexOf(')')));
+      return {
+        side: [x === '0%' ? -1 : 1, y === '0%' ? -1 : 1] as [number, number],
+        width: width!,
+        height: height!,
+        left,
+        top,
+        right: left + width!,
+        bottom: top + height!,
+        // Computed stops carry their position (`0px`); only the color matters here.
+        color: stops[0]!.replace(/\s+0px$/, ''),
+        flat: stops.length === 2 && stops[0] === stops[1],
+      };
+    });
     const probe = document.createElement('span');
     probe.style.color = getComputedStyle(document.documentElement)
       .getPropertyValue('--brand-text')
@@ -134,12 +182,12 @@ async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
       });
       return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
     };
-    const effectiveBackground = (element: Element) => {
+    const effectiveBackground = () => {
       context.clearRect(0, 0, 1, 1);
       context.fillStyle = '#fff';
       context.fillRect(0, 0, 1, 1);
       const backgrounds: string[] = [];
-      for (let node = element.parentElement; node; node = node.parentElement) {
+      for (let node: Element | null = element; node; node = node.parentElement) {
         backgrounds.push(getComputedStyle(node).backgroundColor);
       }
       backgrounds.reverse().forEach((color) => {
@@ -149,87 +197,71 @@ async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
       const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
       return `rgb(${red} ${green} ${blue})`;
     };
-    const cornerElements = [
-      ...element.querySelectorAll<HTMLElement>('[data-slot="accordion-focus-corner"]'),
-    ];
+    const background = effectiveBackground();
+    const contrast = (color: string) =>
+      (Math.max(luminance(color), luminance(background)) + 0.05) /
+      (Math.min(luminance(color), luminance(background)) + 0.05);
     return {
       expectedColor: brandText,
-      corners: cornerElements.map((corner) => {
-        const style = getComputedStyle(corner);
-        const bounds = corner.getBoundingClientRect();
-        const borderColors = [
-          style.borderTopWidth,
-          style.borderRightWidth,
-          style.borderBottomWidth,
-          style.borderLeftWidth,
-        ];
-        const borderColor = [
-          style.borderTopColor,
-          style.borderRightColor,
-          style.borderBottomColor,
-          style.borderLeftColor,
-        ][borderColors.findIndex((width) => width === '3px')]!;
-        const background = effectiveBackground(corner);
-        return {
-          opacity: Number(style.opacity),
-          color: borderColor,
-          contrast:
-            (Math.max(luminance(borderColor), luminance(background)) + 0.05) /
-            (Math.min(luminance(borderColor), luminance(background)) + 0.05),
-          pointerEvents: style.pointerEvents,
-          borders: borderColors,
-          hiddenFromAccessibilityTree:
-            corner.getAttribute('aria-hidden') === 'true' ||
-            corner.closest('[aria-hidden="true"]') !== null,
-          bounds: {
-            left: bounds.left,
-            top: bounds.top,
-            right: bounds.right,
-            bottom: bounds.bottom,
-            width: bounds.width,
-            height: bounds.height,
-          },
-          position: style.position,
-        };
-      }),
+      display: pseudo.display,
+      content: pseudo.content,
+      opacity: Number(pseudo.opacity),
+      position: pseudo.position,
+      pointerEvents: pseudo.pointerEvents,
+      backgroundRepeat: pseudo.backgroundRepeat,
+      box: { left: boxLeft, top: boxTop, right: boxRight, bottom: boxBottom },
+      bars: bars.map((bar) => ({ ...bar, contrast: contrast(bar.color) })),
       trigger: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
     };
   });
+}
 
-  if (!visible && result.corners.length === 0) return;
+async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
+  const result = await readCorners(trigger);
 
-  expect(result.corners).toHaveLength(4);
-  const corners = result.corners;
+  // Eight bars, two per corner: a 18x3 across and a 3x18 down, each a flat brand-text fill.
+  expect(result.bars).toHaveLength(8);
+  expect(result.position).toBe('absolute');
+  expect(result.pointerEvents).toBe('none');
+  expect(result.opacity).toBe(visible ? 1 : 0);
+  // An empty generated box: nothing for the accessibility tree to announce.
+  expect(result.content).toBe('""');
+  expect(result.backgroundRepeat.split(',').every((repeat) => repeat.trim() === 'no-repeat')).toBe(
+    true
+  );
+  for (const bar of result.bars) {
+    expect(bar.flat).toBe(true);
+    expect(bar.color).toBe(result.expectedColor);
+    expect(bar.contrast).toBeGreaterThanOrEqual(3);
+    expect([bar.width, bar.height].sort((a, b) => a - b)).toEqual([3, 18]);
+  }
+  const corners = [-1, 1].flatMap((x) =>
+    [-1, 1].map((y) => ({
+      quadrant: [x, y],
+      bars: result.bars.filter(({ side }) => side[0] === x && side[1] === y),
+    }))
+  );
   for (const corner of corners) {
-    expect(corner.position).toBe('absolute');
-    expect(corner.bounds.width).toBe(18);
-    expect(corner.bounds.height).toBe(18);
-    expect(corner.color).toBe(result.expectedColor);
-    expect(corner.contrast).toBeGreaterThanOrEqual(3);
-    expect(corner.pointerEvents).toBe('none');
-    expect(corner.opacity).toBe(visible ? 1 : 0);
-    expect(corner.hiddenFromAccessibilityTree).toBe(true);
-    expect(corner.borders.filter((width) => width === '3px')).toHaveLength(2);
-    expect(corner.borders.filter((width) => width === '0px')).toHaveLength(2);
+    expect(corner.bars).toHaveLength(2);
+    expect(corner.bars.filter((bar) => bar.width === 18 && bar.height === 3)).toHaveLength(1);
+    expect(corner.bars.filter((bar) => bar.width === 3 && bar.height === 18)).toHaveLength(1);
   }
 
   if (visible) {
-    const positions = corners
-      .map((corner) => {
-        const leftSide = corner.borders[3] === '3px';
-        const topSide = corner.borders[0] === '3px';
-        const x = leftSide
-          ? corner.bounds.left - result.trigger.left
-          : corner.bounds.right - result.trigger.right;
-        const y = topSide
-          ? corner.bounds.top - result.trigger.top
-          : corner.bounds.bottom - result.trigger.bottom;
-        return { x, y, quadrant: [x < 0 ? -1 : 1, y < 0 ? -1 : 1] };
-      })
-      .sort(
-        (left, right) =>
-          left.quadrant[0]! - right.quadrant[0]! || left.quadrant[1]! - right.quadrant[1]!
-      );
+    const positions = corners.map(({ quadrant, bars }) => {
+      const [x, y] = quadrant as [number, number];
+      const left = Math.min(...bars.map((bar) => bar.left));
+      const top = Math.min(...bars.map((bar) => bar.top));
+      const right = Math.max(...bars.map((bar) => bar.right));
+      const bottom = Math.max(...bars.map((bar) => bar.bottom));
+      expect(right - left).toBe(18);
+      expect(bottom - top).toBe(18);
+      return {
+        x: x < 0 ? left - result.trigger.left : right - result.trigger.right,
+        y: y < 0 ? top - result.trigger.top : bottom - result.trigger.bottom,
+        quadrant,
+      };
+    });
     expect(positions.map(({ quadrant }) => quadrant)).toEqual([
       [-1, -1],
       [-1, 1],
@@ -243,6 +275,23 @@ async function expectViewfinderCorners(trigger: Locator, visible: boolean) {
       expect(Math.round(Math.abs(y))).toBeLessThanOrEqual(8);
     }
   }
+}
+
+/** The four 18x18 corner squares the viewfinder paints, as page rectangles. */
+async function cornerSquares(trigger: Locator) {
+  const { bars } = await readCorners(trigger);
+  if (bars.length === 0) return [];
+  return [-1, 1].flatMap((x) =>
+    [-1, 1].map((y) => {
+      const own = bars.filter(({ side }) => side[0] === x && side[1] === y);
+      return {
+        left: Math.min(...own.map((bar) => bar.left)),
+        top: Math.min(...own.map((bar) => bar.top)),
+        right: Math.max(...own.map((bar) => bar.right)),
+        bottom: Math.max(...own.map((bar) => bar.bottom)),
+      };
+    })
+  );
 }
 
 async function expectNoFocusRingTransition(trigger: Locator) {
@@ -259,24 +308,26 @@ async function expectNoFocusRingTransition(trigger: Locator) {
       .map((animation) => animation.transitionProperty);
     const durationInMs = (duration: string) =>
       duration.endsWith('ms') ? Number.parseFloat(duration) : Number.parseFloat(duration) * 1000;
-    const corners = [
-      ...element.querySelectorAll<HTMLElement>('[data-slot="accordion-focus-corner"]'),
-    ].map((corner) => {
-      const cornerStyle = getComputedStyle(corner);
-      const animationNames = cornerStyle.animationName.split(',').map((name) => name.trim());
-      const animationDurations = cornerStyle.animationDuration
+    const cornerStyle = getComputedStyle(element, '::before');
+    const animationNames = cornerStyle.animationName.split(',').map((name) => name.trim());
+    const animationDurations = cornerStyle.animationDuration
+      .split(',')
+      .map((duration) => durationInMs(duration.trim()));
+    const corners = {
+      runningAnimations: element
+        .getAnimations({ subtree: true })
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.pseudoElement === '::before'
+        ).length,
+      hasNonZeroTransitionDuration: cornerStyle.transitionDuration
         .split(',')
-        .map((duration) => durationInMs(duration.trim()));
-      return {
-        runningAnimations: corner.getAnimations().length,
-        hasNonZeroTransitionDuration: cornerStyle.transitionDuration
-          .split(',')
-          .some((duration) => durationInMs(duration.trim()) !== 0),
-        hasNonZeroAnimationDuration:
-          animationNames.some((name) => name !== 'none') &&
-          animationDurations.some((duration) => duration !== 0),
-      };
-    });
+        .some((duration) => durationInMs(duration.trim()) !== 0),
+      hasNonZeroAnimationDuration:
+        animationNames.some((name) => name !== 'none') &&
+        animationDurations.some((duration) => duration !== 0),
+    };
 
     return {
       runningTransitions,
@@ -293,12 +344,11 @@ async function expectNoFocusRingTransition(trigger: Locator) {
   expect(result.transitionProperties.some((property) => property.startsWith('outline'))).toBe(
     false
   );
-  expect(result.corners).toHaveLength(4);
-  for (const corner of result.corners) {
-    expect(corner.runningAnimations).toBe(0);
-    expect(corner.hasNonZeroTransitionDuration).toBe(false);
-    expect(corner.hasNonZeroAnimationDuration).toBe(false);
-  }
+  expect(result.corners.runningAnimations).toBe(0);
+  expect(result.corners.hasNonZeroTransitionDuration).toBe(false);
+  expect(result.corners.hasNonZeroAnimationDuration).toBe(false);
+  // All four corners come from the one pseudo-element that was just checked.
+  expect((await readCorners(trigger)).bars).toHaveLength(8);
 }
 
 async function expectFocusRingNotClipped(trigger: Locator) {
@@ -318,12 +368,6 @@ async function expectFocusRingNotClipped(trigger: Locator) {
         return Math.max(Math.abs(x) + blur + spread, Math.abs(y) + blur + spread, 0);
       });
     const extent = Math.max(0, outlineExtent, ...shadowExtent);
-    const cornerBoxes = [
-      ...element.querySelectorAll<HTMLElement>('[data-slot="accordion-focus-corner"]'),
-    ].map((corner) => {
-      const bounds = corner.getBoundingClientRect();
-      return { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom };
-    });
     const clippingAreas: Array<{
       left: number;
       top: number;
@@ -366,9 +410,9 @@ async function expectFocusRingNotClipped(trigger: Locator) {
         right: rect.right + extent,
         bottom: rect.bottom + extent,
       },
-      cornerBoxes,
     };
   });
+  const cornerBoxes = await cornerSquares(trigger);
 
   for (const area of geometry.clippingAreas) {
     if (area.clipsX) {
@@ -379,7 +423,7 @@ async function expectFocusRingNotClipped(trigger: Locator) {
       expect(geometry.ringBox.top).toBeGreaterThanOrEqual(area.top);
       expect(geometry.ringBox.bottom).toBeLessThanOrEqual(area.bottom);
     }
-    for (const corner of geometry.cornerBoxes) {
+    for (const corner of cornerBoxes) {
       if (area.clipsX) {
         expect(corner.left).toBeGreaterThanOrEqual(area.left);
         expect(corner.right).toBeLessThanOrEqual(area.right);
@@ -437,13 +481,10 @@ for (const route of routes) {
       await page.emulateMedia({ forcedColors: 'active' });
       expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
       await tabToTrigger(page, trigger);
-      const corners = trigger.locator('[data-slot="accordion-focus-corner"]');
-      await expect(corners).toHaveCount(4);
+      // One pseudo-element carries all four corners, and forced colors removes it.
       expect(
-        await corners.evaluateAll((elements) =>
-          elements.map((corner) => getComputedStyle(corner).display)
-        )
-      ).toEqual(['none', 'none', 'none', 'none']);
+        await trigger.evaluate((element) => getComputedStyle(element, '::before').display)
+      ).toBe('none');
 
       const styles = await trigger.evaluate((element) => {
         const computed = getComputedStyle(element);
@@ -487,36 +528,39 @@ for (const route of routes) {
         )
         .toBe(true);
 
-      const overlaps = await trigger.evaluate((element) => {
+      const textBoxes = await trigger.evaluate((element) => {
         const panelElement = element
           .closest('[data-slot="accordion-item"]')!
           .querySelector('[data-slot="accordion-content"]')!;
-        const textBoxes: DOMRect[] = [];
+        const boxes: { left: number; top: number; right: number; bottom: number }[] = [];
         const walker = document.createTreeWalker(panelElement, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           if (!node.textContent?.trim()) continue;
           const range = document.createRange();
           range.selectNodeContents(node);
-          textBoxes.push(...[...range.getClientRects()].filter((box) => box.width > 0));
+          boxes.push(
+            ...[...range.getClientRects()]
+              .filter((box) => box.width > 0)
+              .map(({ left, top, right, bottom }) => ({ left, top, right, bottom }))
+          );
         }
-        const corners = [
-          ...element.querySelectorAll<HTMLElement>('[data-slot="accordion-focus-corner"]'),
-        ].map((corner) => corner.getBoundingClientRect());
-        return {
-          textCount: textBoxes.length,
-          cornerCount: corners.length,
-          hits: corners.flatMap(
-            (corner) =>
-              textBoxes.filter(
-                (box) =>
-                  corner.left < box.right + 1 &&
-                  corner.right > box.left - 1 &&
-                  corner.top < box.bottom + 1 &&
-                  corner.bottom > box.top - 1
-              ).length
-          ),
-        };
+        return boxes;
       });
+      const corners = await cornerSquares(trigger);
+      const overlaps = {
+        textCount: textBoxes.length,
+        cornerCount: corners.length,
+        hits: corners.flatMap(
+          (corner) =>
+            textBoxes.filter(
+              (box) =>
+                corner.left < box.right + 1 &&
+                corner.right > box.left - 1 &&
+                corner.top < box.bottom + 1 &&
+                corner.bottom > box.top - 1
+            ).length
+        ),
+      };
 
       expect(overlaps.textCount).toBeGreaterThan(0);
       expect(overlaps.cornerCount).toBe(4);

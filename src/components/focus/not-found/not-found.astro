@@ -1,5 +1,6 @@
 ---
 import { en, es, type Locale } from '../../../i18n/messages';
+import { TextLink } from '../../common/text-link';
 import { Section, SectionEyebrow, SectionHeader, SectionIntro, SectionTitle } from '../section';
 
 interface Props {
@@ -19,10 +20,7 @@ const text = (locale === 'en' ? en : es).notFound;
   <SectionIntro>
     <p>{text.description}</p>
   </SectionIntro>
-  <a
-    class="w-fit text-brand-text font-medium underline underline-offset-3"
-    href={locale === 'en' ? '/en/' : '/'}
-  >
+  <TextLink className="w-fit" href={locale === 'en' ? '/en/' : '/'}>
     {text.home}
-  </a>
+  </TextLink>
 </Section>

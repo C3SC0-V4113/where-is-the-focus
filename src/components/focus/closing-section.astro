@@ -2,6 +2,7 @@
 import { SectionTitle } from './section';
 import { en, es, type Locale } from '../../i18n/messages';
 import { RichText } from '../common/rich-text';
+import { TextLink } from '../common/text-link';
 
 interface Props {
   locale: Locale;
@@ -17,11 +18,8 @@ const text = (locale === 'en' ? en : es).sections.closing;
     <p data-slot="closing-copy" class="m-0 font-serif leading-relaxed">
       <RichText text={text.paragraph} />
     </p>
-    <a
-      class="w-fit rounded-sm font-medium text-brand-foreground underline underline-offset-4"
-      href="#content"
-    >
+    <TextLink variant="inverse" className="w-fit" href="#content">
       {text.link}
-    </a>
+    </TextLink>
   </div>
 </section>

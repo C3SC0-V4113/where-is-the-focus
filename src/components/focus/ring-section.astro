@@ -13,6 +13,7 @@ import { en, es, type Locale } from '../../i18n/messages';
 import { getSnippetCode, snippets } from '../../lib/focus/snippets';
 import { CodeExample } from '../common/code-example';
 import { RichText } from '../common/rich-text';
+import { TextLink } from '../common/text-link';
 
 interface Props {
   locale: Locale;
@@ -40,9 +41,7 @@ const hrefs = [
   </SectionIntro>
   <SectionMore>
     {text.more.label}
-    <a class="text-brand-text font-medium underline underline-offset-3" href={hrefs[0]}>
-      {text.more.links[0]!.text}
-    </a>
+    <TextLink href={hrefs[0]}>{text.more.links[0]!.text}</TextLink>
     {text.more.after}
   </SectionMore>
   <Lab id="lab-ring">
@@ -69,9 +68,7 @@ const hrefs = [
   </SectionIntro>
   <SectionMore>
     {text.pullMore.label}
-    <a class="text-brand-text font-medium underline underline-offset-3" href={hrefs[1]}>
-      {text.pullMore.links[0]!.text}
-    </a>
+    <TextLink href={hrefs[1]}>{text.pullMore.links[0]!.text}</TextLink>
   </SectionMore>
   <CodeExample
     client:visible

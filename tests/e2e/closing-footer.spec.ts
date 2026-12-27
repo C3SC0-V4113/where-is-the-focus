@@ -199,7 +199,7 @@ for (const locale of locales) {
     });
   }
 
-  test(`${locale.route} closing link has the double ring and forced-colors outline`, async ({
+  test(`${locale.route} closing link has the flipped marker and forced-colors outline`, async ({
     page,
   }) => {
     await page.goto(locale.route);
@@ -239,19 +239,29 @@ for (const locale of locales) {
       return {
         focusVisible: element.matches(':focus-visible'),
         boxShadow: style.boxShadow,
+        backgroundColor: style.backgroundColor,
+        color: style.color,
+        outlineStyle: style.outlineStyle,
+        outlineColor: style.outlineColor,
         brandColor,
         brandForeground,
         outerContrast: Number(((light + 0.05) / (dark + 0.05)).toFixed(2)),
       };
     });
     expect(focus.focusVisible).toBe(true);
-    const layers = focus.boxShadow.split(/,\s*(?=(?:rgba?|oklch|oklab|color|hsla?|hwb)\()/);
-    expect(layers).toHaveLength(2);
-    expect(layers[0]).toContain(focus.brandColor);
-    expect(layers[0]).toContain('0px 0px 0px 2px');
-    expect(layers[1]).toContain(focus.brandForeground);
-    expect(layers[1]).toContain('0px 0px 0px 5px');
+    // Tailwind composes box-shadow from several layers; only the painted ones count.
+    const layers = focus.boxShadow
+      .split(/,\s*(?=(?:rgba?|oklch|oklab|color|hsla?|hwb)\()/)
+      .filter((layer) => !layer.startsWith('rgba(0, 0, 0, 0)'));
+    // Marker flipped for the blue section: pale fill with a 1px bleed, brand-colored words.
+    expect(layers).toHaveLength(1);
+    expect(layers[0]).toContain(focus.brandForeground);
+    expect(layers[0]).toContain('0px 0px 0px 1px');
+    expect(focus.backgroundColor).toBe(focus.brandForeground);
+    expect(focus.color).toBe(focus.brandColor);
     expect(focus.outerContrast).toBeGreaterThanOrEqual(3);
+    expect(focus.outlineStyle).toBe('solid');
+    expect(focus.outlineColor).toBe('rgba(0, 0, 0, 0)');
 
     await page.emulateMedia({ forcedColors: 'active' });
     await expect(topLink).toHaveCSS('outline-style', 'solid');

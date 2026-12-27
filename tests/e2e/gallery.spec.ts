@@ -316,13 +316,21 @@ async function expectTransparentOutline(locator: Locator) {
 }
 
 async function expectChipFocus(locator: Locator) {
+  // Badge gesture: the link keeps a transparent outline, the badge inside swaps its own colors.
   const style = await locator.evaluate((node) => {
     const css = getComputedStyle(node);
-    return [css.outlineStyle, css.outlineWidth, css.boxShadow];
+    const badge = getComputedStyle(node.querySelector('[data-compliance]')!);
+    return [
+      css.outlineStyle,
+      css.outlineWidth,
+      badge.boxShadow,
+      badge.backgroundColor,
+      badge.color,
+    ];
   });
   expect(style.slice(0, 2)).toEqual(['solid', '2px']);
   expect(style[2]).toContain('2px');
-  expect(style[2]).toContain('5px');
+  expect(style[3]).not.toBe(style[4]);
 }
 
 async function expectButtonFocus(page: Page, locator: Locator) {
