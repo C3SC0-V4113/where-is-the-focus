@@ -52,6 +52,39 @@
 }
 ```
 
+## Selected states, tracks and spare borders
+
+```css
+@media (forced-colors: active) {
+  .radio[aria-checked='true'] .dot,
+  .slider-range,
+  .progress-fill {
+    background: Highlight;
+  }
+  .tab[aria-selected='true'] {
+    forced-color-adjust: none; /* or Chromium hides the text behind a Canvas plate */
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+  .tab:focus-visible {
+    outline: 3px solid Highlight; /* a transparent outline stays transparent with the opt-out */
+    outline-offset: 2px;
+  }
+  /* An outline does not change the size of a thin track. */
+  .slider-track,
+  .progress-track {
+    outline: 1px solid CanvasText;
+  }
+  /* A transparent border would be painted next to the divider. Use the surface's own color. */
+  .accordion-trigger {
+    border-color: Canvas;
+  }
+}
+```
+
+When the active tab also has focus, keep an `outline-offset` of at least 2px. The fill and the outline are both `Highlight`, and without the gap they merge.
+
 ## Text that is transparent on purpose
 
 An effect that paints text through its background (`color: transparent` plus `background-clip: text`) loses the background in forced colors and the text with it. Restore both.
@@ -81,3 +114,4 @@ Put the `forced-colors` block after the `@supports` block, or raise its specific
 | `outline: 2px solid transparent` + `box-shadow` | Visible     | Visible (the system paints it)      |
 | `outline: none` + background change             | Visible     | **Disappears**                      |
 | `color: transparent` + `background-clip: text`  | Visible     | **Text disappears** unless restored |
+| Selected state shown only by a background       | Visible     | **Looks unselected**                |

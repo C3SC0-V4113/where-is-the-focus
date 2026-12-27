@@ -2,6 +2,11 @@
 
 Changes to the focus skills. The version is the one in `.claude-plugin/plugin.json`.
 
+## 0.2.1
+
+- **State in high contrast mode** (`focus-forced-colors`): selected states must stay visible, not only focus. New rules and CSS and Tailwind recipes for checked radios, active tabs, slider and progress tracks, and transparent borders that become visible. Found by testing the site in a real Windows contrast theme.
+- `focus-review` checks selected states during the high contrast walkthrough.
+
 ## 0.2.0
 
 Focus effects now appear complete on the first frame, and the shadcn/ui guidance now recommends editing the components, with a global rule as the alternative.
