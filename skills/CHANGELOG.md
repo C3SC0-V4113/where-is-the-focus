@@ -2,6 +2,11 @@
 
 Changes to the focus skills. The version is the one in `.claude-plugin/plugin.json`.
 
+## 0.2.2
+
+- **Text is not a Tab stop** (`focus-management`): why Tab skips paragraphs and headings in a screen reader, why `tabindex="0"` on text makes it worse, and what to do instead. Found by testing the site with Narrator.
+- `focus-review` flags static text with `tabindex="0"` as a recommendation.
+
 ## 0.2.1
 
 - **State in high contrast mode** (`focus-forced-colors`): selected states must stay visible, not only focus. New rules and CSS and Tailwind recipes for checked radios, active tabs, slider and progress tracks, and transparent borders that become visible. Found by testing the site in a real Windows contrast theme.

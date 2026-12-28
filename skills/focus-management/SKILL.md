@@ -1,6 +1,6 @@
 ---
 name: focus-management
-description: 'Decides where focus goes when modals open or close, views change in an SPA or items are deleted, and adds skip links and focusable scrolling regions (WCAG 2.4.3, 2.4.1, 2.1.1). Use it for a skip link, focus lost after closing a modal or deleting an item, or a tabindex on a large container.'
+description: 'Decides where focus goes when modals open or close, views change in an SPA or items are deleted, and adds skip links and focusable scrolling regions (WCAG 2.4.3, 2.4.1, 2.1.1). Use it for a skip link, focus lost after closing a modal or deleting an item, a tabindex on a large container, or text made focusable so screen readers read it.'
 license: MIT
 ---
 
@@ -65,9 +65,20 @@ A wide table, a code block or a fixed-height panel only scrolls with the keyboar
 
 ## tabindex
 
-- `0`: joins the natural order. For custom controls and scrollable regions.
+- `0`: joins the natural order. For custom controls and scrollable regions. Not for text.
 - `-1`: focusable only by script. For headings, status messages and inactive members of a composite component. Not for large containers.
 - Positive: never. Fix the DOM order instead.
+
+### Do not make text focusable for screen readers
+
+Tab moves through controls, not content. Hearing only links and buttons while tabbing is expected, not a bug. Screen readers read everything else with their own commands: in Narrator's scan mode, NVDA's browse mode and JAWS with the virtual cursor, the down arrow moves through the text and `H` jumps between headings. In a text field those keys go to the field instead.
+
+`tabindex="0"` on paragraphs, headings or non-interactive cards does not help those users, who can already read them, and gives every keyboard user stops where nothing can be done. This is about permanent Tab stops: a heading can still take `tabindex="-1"` to receive focus from a script, and a scrollable region still needs `0`. To help people find their way:
+
+- Use real headings in order, landmarks, and sections named by their heading.
+- Write link and button text that makes sense out of context, because someone tabbing hears it without the paragraph before it.
+- Connect help and error text to its field with `aria-describedby`, so it is announced when the field receives focus.
+- Test with both: Tab for the controls, the reading commands for the content.
 
 ## Check
 
@@ -78,3 +89,4 @@ A wide table, a code block or a fixed-height panel only scrolls with the keyboar
 - [ ] There is a skip link that shows when it receives focus.
 - [ ] Clicking inside the content and pressing Tab continues from the click (no permanent `tabindex` on a large container).
 - [ ] Every scrollable region can be focused and has a name.
+- [ ] No paragraph, heading or other static text has `tabindex="0"`.
