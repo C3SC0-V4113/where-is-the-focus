@@ -1,6 +1,8 @@
+import { protectCriteria } from '../lib/protect-criteria';
+
 export type Locale = 'es' | 'en';
 
-export const es = {
+export const es = protectCriteria({
   title: 'Dónde está el foco',
   description:
     'Quien navega con teclado no tiene puntero. Lo que le dice dónde está es el indicador de foco, así que merece el mismo cuidado que cualquier otro estado de un componente.',
@@ -82,6 +84,7 @@ export const es = {
       criterionText:
         'Todo lo que se opera con teclado tiene un indicador visible. Quitar el contorno sin sustituto es un fallo directo.|Nuevo en 2.2. El elemento enfocado no puede quedar tapado por completo por cabeceras fijas, banners o chats.|El indicador necesita 3:1 frente a los colores que tiene al lado.|Opcional, pero es buena referencia: un área al menos igual a la de un perímetro de 2 px de grosor y 3:1 entre el estado con foco y sin foco.',
       legend: 'Cómo leer los resultados de los laboratorios',
+      level: 'Nivel',
       stateLabels: 'Cumple|Parcial|No cumple',
       stateText:
         'cumple el criterio|cumple AA pero no AAA, o solo en parte de la superficie|falla un criterio AA',
@@ -438,7 +441,7 @@ export const es = {
       link: 'Volver al contenido',
     },
   },
-} as const;
+} as const);
 
 type Localized<T> = T extends readonly unknown[]
   ? { [Key in keyof T]: Localized<T[Key]> }
@@ -447,7 +450,7 @@ type Localized<T> = T extends readonly unknown[]
     : string;
 type MessageShape = Localized<typeof es>;
 
-export const en = {
+export const en = protectCriteria({
   title: 'Where is the focus',
   description:
     'People who use a keyboard have no pointer. The focus indicator is what shows them where they are, so it deserves the same care as any other component state.',
@@ -529,6 +532,7 @@ export const en = {
       criterionText:
         'Everything operable by keyboard has a visible indicator. Removing the outline with nothing in its place is a failure.|New in 2.2. The focused element can’t be fully hidden by sticky headers, banners or chat widgets.|The indicator needs 3:1 against the colors next to it.|Optional, but a good benchmark: an area at least as large as a 2 px perimeter, and 3:1 between the focused and unfocused states.',
       legend: 'How to read the lab results',
+      level: 'Level',
       stateLabels: 'Pass|Partial|Fail',
       stateText:
         'meets the criterion|meets AA but not AAA, or only on part of the surface|fails an AA criterion',
@@ -884,4 +888,4 @@ export const en = {
       link: 'Back to content',
     },
   },
-} satisfies MessageShape;
+} satisfies MessageShape);

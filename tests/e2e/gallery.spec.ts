@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { protectCriteria } from '@/lib/protect-criteria';
+
 const cases = [
   {
     route: '/',
@@ -8,7 +10,9 @@ const cases = [
       'Correo electrónico',
       'nombre@empresa.com',
       'Línea que crece bajo el campo',
-      'La línea inferior es el único indicador visual del foco: pasa de 1,5 px gris a 3 px de color. En campos de texto también aparece con el clic, porque indica dónde se escribe. Para 2.4.13 tendría que llegar a unos 5 px.',
+      protectCriteria(
+        'La línea inferior es el único indicador visual del foco: pasa de 1,5 px gris a 3 px de color. En campos de texto también aparece con el clic, porque indica dónde se escribe. Para 2.4.13 tendría que llegar a unos 5 px.'
+      ),
     ],
     button: [
       'Descargar informe',
@@ -66,7 +70,9 @@ const cases = [
       'Email',
       'name@company.com',
       'Line that grows under the field',
-      'The underline is the only visual focus indicator: it goes from 1.5 px gray to 3 px of color. In text fields it also appears on click because it shows where you’re typing. For 2.4.13 it would need to reach about 5 px.',
+      protectCriteria(
+        'The underline is the only visual focus indicator: it goes from 1.5 px gray to 3 px of color. In text fields it also appears on click because it shows where you’re typing. For 2.4.13 it would need to reach about 5 px.'
+      ),
     ],
     button: [
       'Download report',
@@ -558,11 +564,11 @@ for (const item of cases) {
       await expect(chips).toHaveCount(item.chips[index]!.length);
       const expectedChips = chipExpectationsByRoute.get(item.route)![index]!;
       for (const [position, expectedChip] of expectedChips.entries()) {
-        const { criterion } = expectedChip;
+        const criterion = protectCriteria(expectedChip.criterion);
         const chip = chips.nth(position);
         await expect(chip).toHaveAttribute('href', expectedChip.href);
         await expect(chip).toHaveAccessibleName(
-          `${criterion} ${item.criterionTitles[criterionTitleIndexes[criterion]!]}, ${expectedChip.status}`
+          `${criterion} ${item.criterionTitles[criterionTitleIndexes[expectedChip.criterion]!]}, ${expectedChip.status}`
         );
         await expect(chip.locator('[data-slot="badge"]')).toContainText(criterion);
         await expect(chip.locator('[data-slot="badge"]')).toHaveClass(expectedChip.badgeClass);

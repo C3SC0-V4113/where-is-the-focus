@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { es } from '@/i18n/messages';
 import { formatRingRowText } from '@/lib/focus/ring-row-text';
+import { protectCriteria } from '@/lib/protect-criteria';
 
 import type { RingVerdictRow } from '@/lib/focus/ring-verdict';
 
@@ -38,6 +39,6 @@ describe('formatRingRowText', () => {
       'Punteado. Los huecos dejan ver la imagen y el contorno se fragmenta.',
     ],
   ] satisfies [RingVerdictRow, string][])('formats %o exactly', (row, expected) => {
-    expect(formatRingRowText(row, text)).toBe(expected);
+    expect(formatRingRowText(row, text)).toBe(protectCriteria(expected));
   });
 });

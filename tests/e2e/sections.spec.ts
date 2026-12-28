@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test';
 
+import { protectCriteria } from '@/lib/protect-criteria';
+
 import { en, es } from '../../src/i18n/messages';
 
-const criteria = [
+const criteria = protectCriteria([
   ['2.4.7', 'AA', 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html'],
   ['2.4.11', 'AA', 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html'],
   ['1.4.11', 'AA', 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html'],
   ['2.4.13', 'AAA', 'https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html'],
-] as const;
+] as const);
 const split = (text: string) => text.split('|');
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const code = 'outline: none|:focus-visible|scroll-padding';
@@ -32,6 +34,7 @@ const copy = [
       titles: rules.criterionTitles,
       descriptions: rules.criterionText,
       legend: rules.legend,
+      level: rules.level,
       states: rules.stateLabels,
       stateText: rules.stateText,
       more: rules.more,
@@ -75,6 +78,11 @@ for (const { route, text } of copy) {
       const items = column.getByRole('listitem');
       await expect(items).toHaveCount(4);
       await expect(items).toHaveText(split(list));
+      // The drawn number has empty alternative text, so screen readers don't stop on it again.
+      const marker = await items
+        .first()
+        .evaluate((item) => getComputedStyle(item, '::before').content);
+      expect(marker).toMatch(/^counter\(item\) \/ ""$/);
     }
     await expect(sections.nth(0).locator('[data-slot=comparison] ol code')).toHaveText(
       split(text.code)
@@ -83,16 +91,23 @@ for (const { route, text } of copy) {
     for (const [index, [id, level, href]] of criteria.entries()) {
       const card = sections.locator('[data-slot=criterion]').nth(index);
       await expect(card.locator('[data-slot=criterion-id]')).toHaveText(
-        new RegExp(`^${escape(id)}\\s*${level}$`),
+        new RegExp(`^${escape(id)}\\s*${level}\\s*${text.level} ${level}$`),
         {
           useInnerText: true,
         }
       );
-      await expect(card.locator('[data-slot=badge]')).toHaveText(level);
+      await expect(card.locator('[data-slot=badge] > [aria-hidden=true]')).toHaveText(level);
+      await expect(card.locator('[data-slot=badge] > .sr-only')).toHaveText(
+        `${text.level} ${level}`
+      );
       await expect(card.locator('h3')).toHaveText(split(text.titles)[index]);
       await expect(card.locator('a')).toHaveAttribute('href', href);
       await expect(card.locator('p')).toHaveText(split(text.descriptions)[index]);
     }
+    // Written out, not through the helper, so a mistake in it can't hide in both sides.
+    await expect(sections.locator('[data-slot=criterion-id]').nth(2)).toContainText(
+      '1.\u20604.\u206011'
+    );
     const legend = page.getByRole('group', { name: text.legend });
     await expect(legend.locator('[data-slot="badge"]')).toHaveCount(3);
     await expect(legend.locator('[data-slot="badge"]')).toContainText(split(text.states));

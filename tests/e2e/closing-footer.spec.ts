@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { protectCriteria } from '@/lib/protect-criteria';
 const referenceHrefs = [
   'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html',
   'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html',
@@ -18,7 +19,7 @@ const mdnHrefs = {
   '/en/': 'https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible',
 } as const;
 
-const locales = [
+const locales = protectCriteria([
   {
     route: '/',
     closing: {
@@ -75,7 +76,7 @@ const locales = [
       closingLine: 'Examples in CSS and Tailwind CSS v4.',
     },
   },
-] as const;
+] as const);
 
 const contrastRatios = (page: Page, selector: string) =>
   page.locator(selector).evaluateAll((elements) => {
