@@ -171,8 +171,8 @@ describe('published focus skills', () => {
             /<img(?:"[^"]*"|[^">])*>/g,
             (image) => /alt="([^"]*)"/.exec(image)?.[1] ?? ''
           );
-          if (!/\shref="[^"]+"/.test(link[1]!)) offenders.push(`${file}: no href`);
-          if (name.replace(/<(?:"[^"]*"|[^">])*>/g, '').trim() === '')
+          if (!/\shref="[^"…]+"/.test(link[1]!)) offenders.push(`${file}: no href`);
+          if (!/\p{L}/u.test(name.replace(/<(?:"[^"]*"|[^">])*>/g, '')))
             offenders.push(`${file}: no name`);
         }
       }

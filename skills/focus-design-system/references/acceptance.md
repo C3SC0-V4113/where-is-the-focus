@@ -15,7 +15,7 @@ A component is done when every line is true. Use it as a pull request checklist 
 ## Shown only when needed
 
 - [ ] Buttons, links and controls use `:focus-visible`; only text fields and the skip link use `:focus`.
-- [ ] A mouse click does not show the ring, except in text fields; Tab does.
+- [ ] Clicking a button or a link with the mouse does not show the ring; Tab does.
 - [ ] After opening and closing a modal, menu or popover with the mouse, no `:focus` rule leaves a ring on the trigger. One that the browser shows through `:focus-visible` is correct.
 
 ## Robust

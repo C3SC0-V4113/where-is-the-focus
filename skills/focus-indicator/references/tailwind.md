@@ -60,10 +60,10 @@ Or with an arbitrary shadow:
 
 ```html
 <a
-  href="…"
+  href="/collections/summer"
   class="focus-visible:outline-focus block rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-5"
 >
-  <img src="…" alt="…" class="block rounded-[inherit]" />
+  <img src="…" alt="Summer collection" class="block rounded-[inherit]" />
 </a>
 ```
 

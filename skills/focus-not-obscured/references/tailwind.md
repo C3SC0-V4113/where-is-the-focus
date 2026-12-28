@@ -19,7 +19,7 @@ Or on the container that scrolls:
 Give each focusable its own margin for the ring:
 
 ```html
-<a href="/orders" class="scroll-my-2 focus-visible:outline-3 …">…</a>
+<a href="/orders" class="scroll-my-2 focus-visible:outline-3 …">Order 1042</a>
 ```
 
 ## If the height changes
@@ -39,7 +39,7 @@ In Tailwind v3 the syntax is `scroll-pt-[var(--header-h)]`, and spacing values o
   <a
     href="/products/1"
     class="shrink-0 rounded-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-    >…</a
+    >Product 1</a
   >
 </div>
 ```
@@ -60,7 +60,7 @@ With a bounded width at small screens only: `max-sm:flex-wrap`, and let long lab
 <a
   href="/orders"
   class="focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-blue-700"
-  >…</a
+  >Order 1042</a
 >
 ```
 

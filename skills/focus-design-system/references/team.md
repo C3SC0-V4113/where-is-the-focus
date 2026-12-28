@@ -36,6 +36,6 @@ It is three core tokens and one global rule. It costs less than fixing screen by
 
 ## Message ready to send
 
-> I propose changing how we show focus: it will stop appearing on buttons and links when someone clicks with the mouse, and will show when navigating by keyboard. We will also turn it into a design state, with the brand color and the same style as hover, instead of the browser's default box. That solves what bothers us visually and keeps us compliant with WCAG 2.2 AA (criteria 2.4.7, 2.4.11 and 1.4.11), which is what regulation requires.
+> I propose changing how we show focus: it will stop appearing on buttons and links when someone clicks with the mouse, and will show when navigating by keyboard. The browser decides in between, for example after a modal closes. We will also turn it into a design state, with the brand color and in the same language as hover, instead of the browser's default box. That solves what bothers us visually and supports what WCAG 2.2 AA asks about focus (criteria 2.4.7, 2.4.11 and 1.4.11), which we will check component by component.
 
 Adapt it to the team's tone and name the specific component that triggered the complaint.
