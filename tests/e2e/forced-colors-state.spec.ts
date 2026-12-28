@@ -65,7 +65,13 @@ test('disabled radios use the system disabled color', async ({ page }) => {
   await groups.first().getByRole('radio').last().click();
   const disabled = groups.nth(1).locator('[role=radio][data-disabled]');
   await expect(disabled).toHaveCount(4);
-  await expect(disabled.first()).toHaveCSS('border-top-color', await systemColor(page, 'GrayText'));
+  const grayText = await systemColor(page, 'GrayText');
+  await expect(disabled.first()).toHaveCSS('border-top-color', grayText);
+  // GrayText is already the dimmed color, so opacity must not dim it again.
+  await expect(disabled.first()).toHaveCSS('opacity', '1');
+  const label = groups.nth(1).locator('[data-slot=label]').first();
+  await expect(label).toHaveCSS('color', grayText);
+  await expect(label).toHaveCSS('opacity', '1');
 });
 
 for (const [name, scope] of [

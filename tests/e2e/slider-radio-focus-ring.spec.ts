@@ -278,3 +278,34 @@ test('Lab 2 slider preserves the system outline in forced colors', async ({ page
   await expect(rangeInput).toBeFocused();
   await expectForcedColorsRing(thumb);
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`dims the disabled color radios and their labels in the ${theme} theme`, async ({
+    page,
+  }) => {
+    const lab = await loadLab(page, { theme });
+    const styles = lab.getByRole('radiogroup').first();
+    const colors = lab.getByRole('radiogroup').nth(1);
+    const parts = [colors.getByRole('radio'), colors.locator('[data-slot=label]')];
+
+    const expectAll = async (opacity: string, cursors: string[]) => {
+      for (const part of parts) {
+        await expect(part).toHaveCount(4);
+        for (const element of await part.all()) {
+          await expect(element).toHaveCSS('opacity', opacity);
+          const cursor = await element.evaluate((node) => getComputedStyle(node).cursor);
+          expect(cursors).toContain(cursor);
+        }
+      }
+    };
+
+    const enabled = ['auto', 'default', 'pointer'];
+    await expectAll('1', enabled);
+    await styles.getByRole('radio').last().click();
+    await expect(colors.locator('[role=radio][data-disabled]')).toHaveCount(4);
+    await expectAll('0.5', ['not-allowed']);
+    await expect(styles.locator('[data-slot=label]').first()).toHaveCSS('opacity', '1');
+    await styles.getByRole('radio').first().click();
+    await expectAll('1', enabled);
+  });
+}

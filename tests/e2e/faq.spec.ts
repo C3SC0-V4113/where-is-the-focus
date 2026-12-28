@@ -10,6 +10,7 @@ const routes = [
       '«Casi nadie navega con teclado»',
       '«¿No basta con cambiar el color del botón?»',
       '«Usamos una librería de componentes»',
+      '«Con Tab, el lector de pantalla se salta mis textos»',
     ],
     firstAnswer:
       'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas de la sección 05 ofrecen alternativas sin anillo.',
@@ -22,6 +23,7 @@ const routes = [
       '“Hardly anyone uses the keyboard”',
       '“Isn’t changing the button color enough?”',
       '“We use a component library”',
+      '“With Tab, the screen reader skips my text”',
     ],
     firstAnswer:
       'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in the way hover does. If you’re still not convinced, the pieces in section 05 offer alternatives without a ring.',
@@ -205,7 +207,7 @@ for (const route of routes) {
       });
 
       expect(computed.borderTopWidth).toBe('2px');
-      expect(computed.items).toHaveLength(5);
+      expect(computed.items).toHaveLength(6);
       for (const item of computed.items) {
         const { answerFontFamily, ...measuredStyles } = item;
         expect({
