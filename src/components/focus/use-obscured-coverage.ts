@@ -47,6 +47,7 @@ export function useObscuredCoverage({ scrollPadding }: Options) {
   const bannerRef = useRef<HTMLDivElement>(null);
   const shopRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
+  const announcedRef = useRef<{ target: HTMLAnchorElement; name: string } | null>(null);
   const [state, dispatch] = useReducer(obscuredLabReducer, initialObscuredLabState);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
@@ -75,6 +76,7 @@ export function useObscuredCoverage({ scrollPadding }: Options) {
       controllerRef.current = controller;
       const { signal } = controller;
       const target = event.currentTarget;
+      announcedRef.current = null;
       dispatch({ type: 'focus' });
 
       await nextFrame(signal);
@@ -100,6 +102,7 @@ export function useObscuredCoverage({ scrollPadding }: Options) {
       }
 
       if (signal.aborted || document.activeElement !== target) return;
+      announcedRef.current = { target, name };
       dispatch({
         type: 'announce',
         announcement: { name, status: readCoverage(target, header, banner).status },
@@ -108,11 +111,23 @@ export function useObscuredCoverage({ scrollPadding }: Options) {
     [scrollPadding]
   );
 
+  // A slow browser can finish scrolling the target into view after it was measured, and people can
+  // scroll while it keeps focus. Measure again so the message always matches what is on screen.
+  const handleScroll = useCallback(() => {
+    const header = headerRef.current;
+    const banner = bannerRef.current;
+    const announced = announcedRef.current;
+    if (!header || !banner || !announced || document.activeElement !== announced.target) return;
+    const { status } = readCoverage(announced.target, header, banner);
+    dispatch({ type: 'announce', announcement: { name: announced.name, status } });
+  }, []);
+
   return {
     announcement: state.announcement,
     bannerRef,
     fallbackUsed: state.fallbackUsed,
     handleFocus,
+    handleScroll,
     headerRef,
     shopRef,
   };
