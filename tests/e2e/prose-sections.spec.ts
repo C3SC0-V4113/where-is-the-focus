@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { protectCriteria } from '@/lib/protect-criteria';
+
 import { en, es } from '../../src/i18n/messages';
 
 const routes = [
@@ -75,7 +77,7 @@ async function codeBlockHeight(codeBlock: Locator) {
   return box!.height;
 }
 
-const phase12 = [
+const phase12 = protectCriteria([
   {
     route: '/',
     obscured: {
@@ -196,7 +198,7 @@ const phase12 = [
       title: 'What teams usually ask',
     },
   },
-] as const;
+] as const);
 
 async function expectPrettyWrap(page: Page, pull: Locator) {
   const supportsPretty = await page.evaluate(() => CSS.supports('text-wrap-style', 'pretty'));

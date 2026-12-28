@@ -278,6 +278,8 @@
   [data-slot='comparison'] li::before {
     padding-top: 4px;
     content: counter(item);
+    /* The list already gives the position; the empty text keeps screen readers from repeating it. */
+    content: counter(item) / '';
     font: 600 13px var(--font-mono);
   }
   [data-slot='comparison'] [data-slot='comparison-good'] code {

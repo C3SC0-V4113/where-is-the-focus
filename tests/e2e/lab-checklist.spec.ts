@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+import { protectCriteria } from '@/lib/protect-criteria';
 const storageKey = 'foco-check';
 
-const locales = [
+const locales = protectCriteria([
   {
     route: '/',
     title: 'Lista de comprobación',
@@ -78,7 +79,7 @@ const locales = [
       },
     ],
   },
-] as const;
+] as const);
 
 type Locale = (typeof locales)[number];
 

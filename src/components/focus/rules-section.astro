@@ -10,6 +10,7 @@ import {
   Section,
 } from './section';
 import { en, es, type Locale } from '../../i18n/messages';
+import { protectCriteria } from '../../lib/protect-criteria';
 import { ComplianceBadge } from '../common/compliance-badge';
 import { TextLink } from '../common/text-link';
 
@@ -49,20 +50,22 @@ const states = ['ok', 'warn', 'bad'] as const;
           data-slot="criterion-id"
           class="flex items-baseline gap-2.5 font-mono text-sm font-semibold"
         >
-          {id}
+          {protectCriteria(id)}
           {level === 'AA' ? (
             <Badge
               variant="outline"
               className="h-auto rounded-sm px-1.5 font-semibold text-brand-text border-current"
             >
-              AA
+              <span aria-hidden="true">AA</span>
+              <span class="sr-only">{`${text.level} AA`}</span>
             </Badge>
           ) : (
             <Badge
               variant="outline"
               className="h-auto rounded-sm px-1.5 font-semibold text-muted-foreground border-current"
             >
-              AAA
+              <span aria-hidden="true">AAA</span>
+              <span class="sr-only">{`${text.level} AAA`}</span>
             </Badge>
           )}
         </div>

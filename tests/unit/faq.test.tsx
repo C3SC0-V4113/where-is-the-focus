@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { FAQ } from '@/components/focus/faq';
+import { protectCriteria } from '@/lib/protect-criteria';
 
-const faqCopy = {
+const faqCopy = protectCriteria({
   es: {
     questions: [
       '«El anillo se ve feo»',
@@ -41,7 +42,7 @@ const faqCopy = {
       'That is expected: Tab moves through controls, not content. Screen readers have a reading mode with its own keys: in Narrator, NVDA and JAWS, ↓ moves through the text and H jumps between headings. Don’t add tabindex="0" to paragraphs or headings: it creates useless stops for keyboard users. Take care of your headings, and make sure each link makes sense on its own.',
     ],
   },
-} as const;
+} as const);
 
 function renderFaq(locale: 'es' | 'en' = 'es') {
   return render(<FAQ locale={locale} />);
@@ -123,7 +124,9 @@ describe('FAQ', () => {
       expect(within(panels[1]!).getByText(':focus-visible', { selector: 'code' })).toBeTruthy();
       expect(within(panels[1]!).getByText('Esc', { selector: 'kbd' })).toBeTruthy();
 
-      const criterionLink = within(panels[2]!).getByRole('link', { name: '2.4.7' });
+      const criterionLink = within(panels[2]!).getByRole('link', {
+        name: protectCriteria('2.4.7'),
+      });
       expect(criterionLink.getAttribute('href')).toBe(
         'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html'
       );

@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { getObscuredCoverage } from '@/lib/focus/obscured-geometry';
+import { protectCriteria } from '@/lib/protect-criteria';
 
-const locales = [
+const locales = protectCriteria([
   {
     route: '/',
     title: 'Laboratorio 3',
@@ -31,7 +32,7 @@ const locales = [
     warn: 'Partial',
     fail: 'Fail',
   },
-] as const;
+] as const);
 
 async function loadLab(page: Page, locale: (typeof locales)[number]) {
   await page.goto(locale.route);
