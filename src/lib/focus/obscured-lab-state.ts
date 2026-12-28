@@ -26,6 +26,13 @@ export function obscuredLabReducer(
     case 'fallback-used':
       return { ...state, fallbackUsed: true };
     case 'announce':
+      // Same message: keep the state, so scrolling doesn't render or announce it again.
+      if (
+        state.announcement?.name === action.announcement.name &&
+        state.announcement.status === action.announcement.status
+      ) {
+        return state;
+      }
       return { ...state, announcement: action.announcement };
   }
 }

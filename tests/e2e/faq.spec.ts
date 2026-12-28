@@ -331,6 +331,15 @@ for (const route of routes) {
       page,
     }) => {
       await loadFaq(page, route.path);
+      // The real fade lasts 150 ms, which a slow machine can miss. Make it long enough to be caught
+      // running, so only closing the panel can stop it before the test ends.
+      await page.evaluate((selector) => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(
+          `${selector}:not([data-ending-style]) { transition-duration: 20s !important; }`
+        );
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      }, accordionPanelSelector);
       const result = await page.evaluate(async (question) => {
         const trigger = Array.from(
           document.querySelectorAll<HTMLButtonElement>('#questions [data-slot="accordion-trigger"]')

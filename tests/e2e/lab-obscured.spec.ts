@@ -236,3 +236,31 @@ for (const locale of locales) {
     expect(obscured.every(({ insideSafeArea }) => !insideSafeArea)).toBe(true);
   });
 }
+
+for (const locale of locales) {
+  test(`${locale.route} the message follows a scroll that ends after the focus`, async ({
+    page,
+  }) => {
+    const { shop, header, banner, links, control, status } = await loadLab(page, locale);
+    const link = links.nth(4);
+    await control.focus();
+    for (let index = 0; index <= 4; index += 1) await tabToLink(page, shop, links.nth(index));
+    await expectAnnouncement(shop, header, banner, status, link, locale);
+
+    // Put the focused link fully under the header, half under it, and then in the open.
+    for (const [hidden, expected] of [
+      [1, locale.covered],
+      [0.5, locale.partial],
+      [-0.5, locale.complete],
+    ] as const) {
+      await link.evaluate((element, share) => {
+        const scroller = element.closest<HTMLElement>('[data-coverage-fallback]')!;
+        const bar = scroller.firstElementChild!.getBoundingClientRect();
+        const box = element.getBoundingClientRect();
+        scroller.scrollTop += box.top - bar.bottom + box.height * share;
+      }, hidden);
+      await expect(status).toContainText(expected);
+      await expectAnnouncement(shop, header, banner, status, link, locale);
+    }
+  });
+}

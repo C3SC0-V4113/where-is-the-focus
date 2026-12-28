@@ -48,7 +48,7 @@ export function LabObscured({ locale }: Props) {
   const [scrollPadding, setScrollPadding] = useState(false);
   const switchId = useId();
   const switchLabelId = useId();
-  const { announcement, bannerRef, fallbackUsed, handleFocus, headerRef, shopRef } =
+  const { announcement, bannerRef, fallbackUsed, handleFocus, handleScroll, headerRef, shopRef } =
     useObscuredCoverage({ scrollPadding });
   const snippet = snippets.scroll;
   const css = getSnippetCode(snippet, 'css', locale);
@@ -76,6 +76,7 @@ export function LabObscured({ locale }: Props) {
           scrollPadding && 'scroll-pt-(--header-h) scroll-pb-(--banner-h)'
         )}
         data-coverage-fallback={fallbackUsed ? 'true' : 'false'}
+        onScroll={handleScroll}
         ref={shopRef}
       >
         <div

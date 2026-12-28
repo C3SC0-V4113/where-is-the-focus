@@ -18,4 +18,13 @@ describe('Lab 3 state', () => {
       fallbackUsed: false,
     });
   });
+
+  it('keeps the same state when the message does not change', () => {
+    const announce = (status: 'partial' | 'covered') =>
+      ({ type: 'announce', announcement: { name: 'Trail shoes', status } }) as const;
+    const announced = obscuredLabReducer(initialObscuredLabState, announce('partial'));
+
+    expect(obscuredLabReducer(announced, announce('partial'))).toBe(announced);
+    expect(obscuredLabReducer(announced, announce('covered')).announcement?.status).toBe('covered');
+  });
 });
