@@ -362,6 +362,12 @@ export const es = {
             'Revisa qué selector usa. Muchas aplican el foco con `:focus` o con una clase propia, como `.Mui-focusVisible`. Ajusta sus tokens de tema en lugar de pisarlos con CSS global. En Tailwind, cambia `focus:` por `focus-visible:`.',
           answerLink: '',
         },
+        {
+          question: '«Con Tab, el lector de pantalla se salta mis textos»',
+          answer:
+            'Es lo esperado: [[Tab]] recorre los controles, no el contenido. Para leer, los lectores de pantalla tienen un modo de lectura con sus propias teclas: en Narrador, NVDA y JAWS, [[↓]] avanza por el texto y [[H]] salta entre encabezados. No pongas `tabindex="0"` a párrafos ni títulos: añade paradas inútiles para quien navega con teclado. Cuida los encabezados y que cada enlace se entienda por sí solo.',
+          answerLink: '',
+        },
       ],
     },
     checklist: {
@@ -801,6 +807,12 @@ export const en = {
           question: '“We use a component library”',
           answer:
             'Check which selector it uses. Many apply focus with `:focus` or with their own class, like `.Mui-focusVisible`. Adjust their theme tokens instead of overriding them with global CSS. In Tailwind, replace `focus:` with `focus-visible:`.',
+          answerLink: '',
+        },
+        {
+          question: '“With Tab, the screen reader skips my text”',
+          answer:
+            'That is expected: [[Tab]] moves through controls, not content. Screen readers have a reading mode with its own keys: in Narrator, NVDA and JAWS, [[↓]] moves through the text and [[H]] jumps between headings. Don’t add `tabindex="0"` to paragraphs or headings: it creates useless stops for keyboard users. Take care of your headings, and make sure each link makes sense on its own.',
           answerLink: '',
         },
       ],

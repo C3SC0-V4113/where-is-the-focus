@@ -12,6 +12,7 @@ const faqCopy = {
       '«Casi nadie navega con teclado»',
       '«¿No basta con cambiar el color del botón?»',
       '«Usamos una librería de componentes»',
+      '«Con Tab, el lector de pantalla se salta mis textos»',
     ],
     answers: [
       'El anillo por defecto del navegador no está pensado para ninguna marca. Uno diseñado con los colores, el radio y la separación del sistema de diseño se integra igual que el hover. Si aun así no convence, las piezas de la sección 05 ofrecen alternativas sin anillo.',
@@ -19,6 +20,7 @@ const faqCopy = {
       'El teclado lo usan personas con movilidad reducida, usuarios de lectores de pantalla, de conmutadores y de control por voz, y también muchas personas que rellenan formularios rápido. Además, 2.4.7 es nivel AA, el que suelen exigir las leyes de accesibilidad.',
       'Solo si el cambio llega a 3:1 frente al estado anterior y no depende únicamente del tono. Un 10 % de tinte o una sombra suave no llegan. Súmale una forma: línea, grosor, marco o icono.',
       'Revisa qué selector usa. Muchas aplican el foco con :focus o con una clase propia, como .Mui-focusVisible. Ajusta sus tokens de tema en lugar de pisarlos con CSS global. En Tailwind, cambia focus: por focus-visible:.',
+      'Es lo esperado: Tab recorre los controles, no el contenido. Para leer, los lectores de pantalla tienen un modo de lectura con sus propias teclas: en Narrador, NVDA y JAWS, ↓ avanza por el texto y H salta entre encabezados. No pongas tabindex="0" a párrafos ni títulos: añade paradas inútiles para quien navega con teclado. Cuida los encabezados y que cada enlace se entienda por sí solo.',
     ],
   },
   en: {
@@ -28,6 +30,7 @@ const faqCopy = {
       '“Hardly anyone uses the keyboard”',
       '“Isn’t changing the button color enough?”',
       '“We use a component library”',
+      '“With Tab, the screen reader skips my text”',
     ],
     answers: [
       'The browser’s default ring isn’t made for any brand. One designed with your design system’s colors, radius and offset fits in the way hover does. If you’re still not convinced, the pieces in section 05 offer alternatives without a ring.',
@@ -35,6 +38,7 @@ const faqCopy = {
       'The keyboard is used by people with reduced mobility, by screen reader, switch and voice control users, and also by many people who fill in forms quickly. And 2.4.7 is level AA, the level accessibility laws usually require.',
       'Only if the change reaches 3:1 against the previous state and doesn’t rely on hue alone. A 10% tint or a soft shadow won’t get there. Add a shape: a line, thickness, a frame or an icon.',
       'Check which selector it uses. Many apply focus with :focus or with their own class, like .Mui-focusVisible. Adjust their theme tokens instead of overriding them with global CSS. In Tailwind, replace focus: with focus-visible:.',
+      'That is expected: Tab moves through controls, not content. Screen readers have a reading mode with its own keys: in Narrator, NVDA and JAWS, ↓ moves through the text and H jumps between headings. Don’t add tabindex="0" to paragraphs or headings: it creates useless stops for keyboard users. Take care of your headings, and make sure each link makes sense on its own.',
     ],
   },
 } as const;
@@ -53,7 +57,7 @@ describe('FAQ', () => {
     const headings = within(view.container).getAllByRole('heading');
 
     expect(headings.map((heading) => heading.textContent)).toEqual(faqCopy[locale].questions);
-    expect(headings).toHaveLength(5);
+    expect(headings).toHaveLength(6);
   });
 
   it('unmounts the previous FAQ before the next test', () => {
@@ -69,7 +73,7 @@ describe('FAQ', () => {
       const view = renderFaq(locale);
       const triggers = within(view.container).getAllByRole('button');
 
-      expect(triggers).toHaveLength(5);
+      expect(triggers).toHaveLength(6);
       for (const trigger of triggers) {
         expect(trigger.getAttribute('aria-expanded')).toBe('false');
         expect(trigger.getAttribute('data-open')).toBeNull();
