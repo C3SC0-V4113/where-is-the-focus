@@ -145,18 +145,16 @@ async function readForcedColorsState(element: Locator) {
   });
 }
 
-async function expectThumbTransitionToFinish(element: Locator) {
-  const thumb = element.locator('[data-slot="switch-thumb"]');
+// The thumb moves and the track changes color in separate transitions, and turning on forced
+// colors starts one too. Reading a color before they end gives one that belongs to no state.
+async function expectSwitchTransitionsToFinish(element: Locator) {
   await expect
     .poll(() =>
-      thumb.evaluate((node) =>
+      element.evaluate((node) =>
         node
-          .getAnimations()
+          .getAnimations({ subtree: true })
           .some(
-            (animation) =>
-              animation instanceof CSSTransition &&
-              animation.transitionProperty === 'translate' &&
-              animation.playState === 'running'
+            (animation) => animation instanceof CSSTransition && animation.playState === 'running'
           )
       )
     )
@@ -194,6 +192,7 @@ for (const theme of ['light', 'dark'] as const) {
     await focusWithTab(page, control);
     await expect(control).toBeFocused();
 
+    await expectSwitchTransitionsToFinish(control);
     const unchecked = await readForcedColorsState(control);
     expect(unchecked.outlineStyle).toBe('solid');
     expect(unchecked.outlineWidth).toBe('3px');
@@ -213,7 +212,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect
       .poll(() => readForcedColorsState(control).then(({ thumbCenterRatio }) => thumbCenterRatio))
       .toBeGreaterThan(0.6);
-    await expectThumbTransitionToFinish(control);
+    await expectSwitchTransitionsToFinish(control);
     const checked = await readForcedColorsState(control);
     expect(checked.outlineStyle).toBe('solid');
     expect(checked.outlineWidth).toBe('3px');
@@ -233,7 +232,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect
       .poll(() => readForcedColorsState(control).then(({ thumbCenterRatio }) => thumbCenterRatio))
       .toBeLessThan(0.4);
-    await expectThumbTransitionToFinish(control);
+    await expectSwitchTransitionsToFinish(control);
     const returned = await readForcedColorsState(control);
     expect(returned.thumbCenterRatio).toBeLessThan(0.4);
     expect(returned.thumbWidth).toBeGreaterThan(0);
