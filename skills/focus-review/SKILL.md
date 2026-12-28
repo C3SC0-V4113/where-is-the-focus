@@ -25,7 +25,7 @@ Infer the screen, flow or component from the request and say so up front. If the
 
 1. **Keyboard:** Tab and Shift+Tab through the whole scope; open and close with Enter and Esc; arrows in composite components.
 2. **Mouse:** click buttons and links, open and close modals. The ring must not appear except in text fields. Click inside the content, then press Tab: focus should continue from the click.
-3. **High contrast:** repeat the keyboard walkthrough with `forced-colors: active` emulated.
+3. **High contrast:** repeat the keyboard walkthrough with `forced-colors: active` emulated. Compare each selected control with an unselected one: they must look different.
 4. **Backgrounds:** measure the indicator against each background where it appears, in light and dark.
 5. **Stress:** 320 px wide and 200% text, to catch fixed `scroll-padding` and clipped rings.
 

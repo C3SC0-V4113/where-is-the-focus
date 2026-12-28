@@ -53,6 +53,18 @@ The container carries `group` and the real focus; the active option is marked wi
 </ul>
 ```
 
+## Selected states, tracks and spare borders
+
+| Part                        | Add                                                                                                                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checked radio               | `forced-colors:data-checked:border-[Highlight]`, and `forced-colors:bg-[Highlight]` on the dot                                                                                               |
+| Active tab                  | `forced-colors:data-active:forced-color-adjust-none forced-colors:data-active:border-[Highlight]! forced-colors:data-active:bg-[Highlight]! forced-colors:data-active:text-[HighlightText]!` |
+| Slider or progress track    | `forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]`                                                                                                     |
+| Slider range, progress fill | `forced-colors:bg-[Highlight]`                                                                                                                                                               |
+| Transparent border at rest  | `forced-colors:border-[Canvas]`                                                                                                                                                              |
+
+These use the Base UI attributes `data-checked` and `data-active`. With Radix, write `data-[state=checked]` and `data-[state=active]`. The `!` on the tab stops colors set where the component is used, such as `dark:data-active:text-…`, from winning. `forced-color-adjust-none` stops Chromium from painting a `Canvas` plate behind the label, which hides it. With that opt-out a transparent outline stays transparent and a resting shadow comes back, so also add `forced-colors:data-active:shadow-none!` and `forced-colors:focus-visible:outline-3 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-[Highlight]` to the tab. `border-[Canvas]` suits an element on the page background; on another surface use that surface's system color.
+
 ## Transparent text that must come back
 
 ```html

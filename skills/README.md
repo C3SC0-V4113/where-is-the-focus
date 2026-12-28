@@ -8,7 +8,7 @@ Agent skills for visible, accessible focus states under WCAG 2.2, with examples 
 
 - [**focus**](focus/SKILL.md): the core. Detects the stack, routes to the right skill and enforces the rules that never bend.
 - [**focus-indicator**](focus-indicator/SKILL.md): **`:focus-visible`**, **single or double rings**, **3:1 contrast**, **linked images** and indicators drawn outside the control.
-- [**focus-forced-colors**](focus-forced-colors/SKILL.md): visible focus in Windows **high contrast mode**, including text that must come back.
+- [**focus-forced-colors**](focus-forced-colors/SKILL.md): visible focus in Windows **high contrast mode**, including text that must come back and selected states that must not vanish.
 - [**focus-not-obscured**](focus-not-obscured/SKILL.md): **sticky headers**, **banners** and **overflow** that cover or clip focus, with measured `scroll-padding`.
 - [**focus-management**](focus-management/SKILL.md): **modals**, **view changes**, **deletions**, **skip links** and **scrolling regions**.
 - [**focus-composite**](focus-composite/SKILL.md): **roving tabindex** and **aria-activedescendant**.
