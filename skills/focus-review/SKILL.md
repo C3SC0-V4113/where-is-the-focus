@@ -11,7 +11,7 @@ A complete focus review. Use `focus` to detect the stack and the sibling skills 
 
 ## 1. Scope
 
-Infer the screen, flow or component from the request and say so up front. If the scope is too large to review well, cut it down to one complete flow and say what was left out. Never imply you reviewed what you did not see.
+Infer the screen, flow or component from the request and say so up front. Review everything the user asked for. In a large scope, start with shared tokens, global styles and base components, because one cause there explains many symptoms, then go flow by flow. If something is left unreviewed, name it and say why. Never imply you reviewed what you did not see.
 
 ## 2. Reconnaissance
 
@@ -37,6 +37,6 @@ Apply the list in [references/checklist.md](references/checklist.md). Each item 
 
 ## 5. Report
 
-Use the format in [references/report-format.md](references/report-format.md). At most 15 findings; one root cause is one finding with all its locations. A short report or one with no findings is a valid result.
+Use the format in [references/report-format.md](references/report-format.md). One root cause is one finding with all its locations; that keeps the report short without hiding anything. Report every `HIGH` and `MEDIUM`; similar `LOW` findings can share one row. A short report or one with no findings is a valid result.
 
 Do not edit code unless the user asks to apply the fixes.

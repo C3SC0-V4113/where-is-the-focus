@@ -49,7 +49,9 @@ Write the variable on the element that owns the scroll: the root for a page (the
 }
 ```
 
-## Tab list: wrap, do not scroll
+## Tab list: prefer wrapping
+
+If it has to scroll, use the carousel recipe above.
 
 ```css
 .tabs {

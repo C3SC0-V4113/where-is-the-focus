@@ -63,7 +63,15 @@ And in every pattern: **a transparent outline underneath** (see `focus-forced-co
 
 ## One language per site
 
-Choose a few gestures by what the element is, not one per component, and keep the ring for controls. On Where is the focus? (the site these skills come from): a marker fill for text links, swapped colors for badges, a number square plus a line for index rows, four corners for the logo and the questions, the double ring for buttons and fields. Two things to settle once:
+Choose a few gestures by what the element is, not one per component, and keep the ring for controls. Take them from what the project already has: its shapes, line weights, brand color and hover states. These examples show the range; they are not a set to copy:
+
+- **Editorial site:** a highlighter for links in the text, a full underline in the navigation, the ring for buttons and fields.
+- **Dashboard:** the ring almost everywhere, a marked row in menus and tables, an inner ring in dense grids.
+- **Shop:** an offset frame or an action chip on product photos, buttons that invert, a growing line in the checkout fields.
+
+If nothing in the project suggests a gesture, a well-designed ring is a good answer.
+
+Two things to settle once:
 
 - **A fill must win against hover text colors.** An element can be focused and hovered at once; if a link hover sets `color`, it must not beat the focused fill's text color (raise the focused selector's specificity).
 - **A fill needs a flipped version on a brand-colored surface**: on a blue section a blue marker disappears, so swap fill and text.

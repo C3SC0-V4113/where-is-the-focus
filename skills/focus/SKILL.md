@@ -34,11 +34,11 @@ If the project mixes stacks, write each fix in the language of the file you are 
 | Tokens, a Focus variant in Figma, convincing the team                                                                | `focus-design-system`                                                                |
 | Audit a whole screen or component                                                                                    | `focus-review` (user-invoked: `/focus-review`, or `/focus:focus-review` as a plugin) |
 
-Load only the skills the task needs. If one is not installed, say so and do not rebuild its rules from memory.
+Load only the skills the task needs. If one is not installed, say so and carry on with WCAG and the ARIA Authoring Practices: each skill can be installed on its own. Name what you decided without it, so the user can check it or install the skill.
 
 ## 3. Rules that never bend
 
-1. **`:focus-visible`, not `:focus`**, on buttons, links and controls. Exception: text fields, where focus after a click shows where you are typing.
+1. **`:focus-visible`, not `:focus`**, on buttons, links and controls. Two exceptions use `:focus`: text fields, where focus after a click shows where you are typing, and the skip link, which only the keyboard reaches and must always show.
 2. **Never remove the outline without a replacement.** `outline: none` without a verified indicator fails 2.4.7.
 3. **3:1 against what surrounds it** on every background where it appears (1.4.11), in light and dark themes.
 4. **A transparent outline under any focus that is not an `outline`** (shadows, rings, fills, pseudo-elements). High contrast mode erases everything else.
@@ -61,7 +61,7 @@ A finding cites an A or AA criterion by number. AAA is a recommendation, never a
 
 ## Severity
 
-`HIGH` always: a keyboard-reachable control with no visible indicator, an indicator that disappears under `forced-colors: active`, focus that is entirely covered, and focus that falls back to `<body>` after closing or deleting. Everything else is graded by how many places it reaches: a shared token outranks the same symptom in one component.
+`HIGH` always: a keyboard-reachable control with no visible indicator, an indicator that disappears under `forced-colors: active`, focus that is entirely covered, focus that falls back to `<body>` after closing or deleting, and, under `forced-colors: active`, text that disappears or a selected state that looks the same as an unselected one. Everything else is graded by how many places it reaches: a shared token outranks the same symptom in one component.
 
 ## Prefer the cheapest fix
 
@@ -73,4 +73,11 @@ A finding cites an A or AA criterion by number. AAA is a recommendation, never a
 
 ## Verification
 
-Walk through with Tab and Shift+Tab, open and close with Enter and Esc, and repeat with the mouse. Emulate `forced-colors: active` in DevTools (Rendering). Whatever you cannot check is reported as "Not verified", never as resolved.
+Check what the change can affect, in a browser where you have one:
+
+- **Selector or style of the indicator:** reach the control with Tab and click it, in light and dark, and emulate `forced-colors: active` in DevTools (Rendering).
+- **Color or token only:** measure the contrast against each surface where it appears.
+- **Position, `overflow` or fixed elements:** Tab and Shift+Tab past the edge that covers or clips.
+- **Where focus goes:** open and close with Enter and Esc, then with the mouse.
+
+A shared token or a global rule reaches every component, so sample several kinds of control. The complete walkthrough belongs to `focus-review`. Whatever you cannot check is reported as "Not verified", never as resolved.

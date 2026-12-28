@@ -33,7 +33,7 @@ Criteria: 2.1.1 Keyboard (A), 2.4.3 Focus Order (A), 2.4.7 Focus Visible (AA).
 - Another Tab leaves the component (in tabs, into the panel).
 - On re-entry, focus lands on the last active element.
 - Wrap around at the ends unless the pattern says otherwise.
-- The tab list should not scroll sideways: a clipped ring hides which tab has focus (see `focus-not-obscured`). Let it wrap.
+- Prefer a tab list that wraps. If it has to scroll sideways, leave room for the ring or draw it inside, and keep the focused tab in view: a clipped ring hides which tab has focus (see `focus-not-obscured`).
 - Tab panels that contain no focusable content take `tabindex="0"` so the keyboard can reach the text; panels with a focusable first element do not need it.
 
 ## aria-activedescendant

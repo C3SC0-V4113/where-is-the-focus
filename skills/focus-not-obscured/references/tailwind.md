@@ -43,7 +43,9 @@ In Tailwind v3 the syntax is `scroll-pt-[var(--header-h)]`, and spacing values o
 </div>
 ```
 
-## Tab list: wrap, do not scroll
+## Tab list: prefer wrapping
+
+If it has to scroll, use the carousel recipe above.
 
 ```html
 <div role="tablist" class="flex h-auto min-h-8 flex-wrap gap-1 p-0.5">…</div>

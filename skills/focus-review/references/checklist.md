@@ -4,7 +4,7 @@
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------- |
 | 1   | I walked through everything with Tab and always knew where focus was                                                                        | 2.4.7          | `focus-indicator`     |
 | 2   | There is no `outline: none` / `outline-none` without a replacement                                                                          | 2.4.7          | `focus-indicator`     |
-| 3   | Buttons and links use `:focus-visible` (except text fields)                                                                                 | n/a            | `focus-indicator`     |
+| 3   | Buttons and links use `:focus-visible` (except text fields and the skip link)                                                               | n/a            | `focus-indicator`     |
 | 4   | The indicator has 3:1 on every background, in light and dark                                                                                | 1.4.11         | `focus-indicator`     |
 | 5   | Linked images are `display: block` and the ring follows the radius                                                                          | 2.4.7          | `focus-indicator`     |
 | 6   | There is a transparent outline under any focus made with shadows, rings or fills                                                            | 2.4.7          | `focus-forced-colors` |
@@ -31,5 +31,6 @@
 | 27  | A neighbor's background does not paint over the ring (focused one raised)                                                                   | 2.4.7          | `focus-indicator`     |
 | 28  | Focus does not shift the text: no bold, no inserted content without reserved space                                                          | n/a            | `focus-creative`      |
 | 29  | No static text (paragraphs, headings) has `tabindex="0"`; scrolling regions may                                                             | n/a            | `focus-management`    |
+| 30  | With `forced-colors: active`, a selected, checked or active control looks different from an unselected one                                  | 1.4.11         | `focus-forced-colors` |
 
 Items with no criterion, or with an AAA one, are recommendations and never `HIGH`.
