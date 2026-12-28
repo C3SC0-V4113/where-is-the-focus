@@ -31,6 +31,6 @@
 | 27  | A neighbor's background does not paint over the ring (focused one raised)                                                                   | 2.4.7          | `focus-indicator`     |
 | 28  | Focus does not shift the text: no bold, no inserted content without reserved space                                                          | n/a            | `focus-creative`      |
 | 29  | No static text (paragraphs, headings) has `tabindex="0"`; scrolling regions may                                                             | n/a            | `focus-management`    |
-| 30  | With `forced-colors: active`, a selected, checked or active control looks different from an unselected one                                  | 1.4.11         | `focus-forced-colors` |
+| 30  | With `forced-colors: active`, a selected, checked or active control can be told apart from an unselected one, and the cue has 3:1           | 1.4.11         | `focus-forced-colors` |
 
 Items with no criterion, or with an AAA one, are recommendations and never `HIGH`.

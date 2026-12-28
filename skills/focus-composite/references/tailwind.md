@@ -9,13 +9,13 @@ The JS is the same as in this skill's CSS reference.
   role="tab"
   aria-selected="true"
   tabindex="0"
-  class="border-b-3 border-transparent px-4 py-2 focus-visible:bg-blue-50 focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden aria-selected:border-stone-900 forced-colors:aria-selected:underline forced-colors:aria-selected:decoration-2"
+  class="border-b-3 border-transparent px-4 py-2 focus-visible:bg-blue-50 focus-visible:inset-ring-2 focus-visible:inset-ring-blue-700 focus-visible:outline-hidden aria-selected:border-stone-900 forced-colors:focus-visible:-outline-offset-2 forced-colors:aria-selected:underline forced-colors:aria-selected:decoration-2"
 >
   Description
 </button>
 ```
 
-`focus-visible:outline-hidden` (not `outline-none`) leaves the transparent outline that high contrast mode repaints. In Tailwind v3, use `outline-none` and `ring-2 ring-inset` in place of `inset-ring-2`, and `border-b-[3px]`.
+`focus-visible:outline-hidden` (not `outline-none`) leaves the transparent outline that high contrast mode repaints, and `forced-colors:focus-visible:-outline-offset-2` keeps it inside, so a scrolling list does not clip it. In Tailwind v3, use `outline-none` and `ring-2 ring-inset` in place of `inset-ring-2`, and `border-b-[3px]`.
 
 ## Virtual focus
 

@@ -61,7 +61,7 @@ A finding cites an A or AA criterion by number. AAA is a recommendation, never a
 
 ## Severity
 
-`HIGH` always: a keyboard-reachable control with no visible indicator, an indicator that disappears under `forced-colors: active`, focus that is entirely covered, focus that falls back to `<body>` after closing or deleting, and, under `forced-colors: active`, text that disappears or a selected state that looks the same as an unselected one. Everything else is graded by how many places it reaches: a shared token outranks the same symptom in one component.
+`HIGH` always: a keyboard-reachable control with no visible indicator, an indicator that disappears under `forced-colors: active`, focus that is entirely covered, focus that falls back to `<body>` after closing or deleting, and, under `forced-colors: active`, text that disappears or a selected state that looks the same as an unselected one. `MEDIUM`: focus is harder to follow (low contrast on one background, a clipped ring), or a track disappears in high contrast while its value is still written as text. `LOW`: isolated polish. Within a level, order by how many places it reaches: a shared token outranks the same symptom in one component.
 
 ## Prefer the cheapest fix
 
@@ -73,11 +73,12 @@ A finding cites an A or AA criterion by number. AAA is a recommendation, never a
 
 ## Verification
 
-Check what the change can affect, in a browser where you have one:
+Check what the change can affect, in a browser where you have one. If several lines apply, do them all:
 
 - **Selector or style of the indicator:** reach the control with Tab and click it, in light and dark, and emulate `forced-colors: active` in DevTools (Rendering).
-- **Color or token only:** measure the contrast against each surface where it appears.
+- **Color or token only:** measure the contrast against each surface where it appears, in light and dark. If the color is a fill or a shadow, also emulate `forced-colors: active`.
 - **Position, `overflow` or fixed elements:** Tab and Shift+Tab past the edge that covers or clips.
-- **Where focus goes:** open and close with Enter and Esc, then with the mouse.
+- **Where focus goes:** perform the action itself (open and close, change view, delete, follow the skip link) with the keyboard, then with the mouse.
+- **Composite components:** arrows, Home and End inside; Tab and Shift+Tab to enter and leave.
 
 A shared token or a global rule reaches every component, so sample several kinds of control. The complete walkthrough belongs to `focus-review`. Whatever you cannot check is reported as "Not verified", never as resolved.

@@ -8,7 +8,7 @@ license: MIT
 
 What focus looks like: the selector, the shape of the ring and its contrast. High contrast mode lives in `focus-forced-colors`, whatever covers focus in `focus-not-obscured` and the alternatives to the ring in `focus-creative`.
 
-Load the reference for the stack `focus` detected:
+Load the reference for the project's stack. If a sibling skill named here is not installed, say so and carry on with WCAG:
 
 | Stack            | Reference                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ Brackets, corners, frames and large offsets are drawn outside the element. Whate
 - Give the control `scroll-margin` equal to the extension, or the viewport edge will clip it after Tab (see `focus-not-obscured`).
 - If it still collides, draw it inside (`outline-offset` negative, `inset-ring`).
 
-If the marks are separate elements, make them `aria-hidden`. Under `forced-colors`, hide them and let the transparent outline take over.
+For example, four corner marks 8 px outside an accordion trigger need `scroll-margin: 8px` on the trigger and a check with the panel open. If the marks are separate elements, make them `aria-hidden`. Under `forced-colors`, hide them and let the transparent outline take over.
 
 ## Elements that wrap images
 
