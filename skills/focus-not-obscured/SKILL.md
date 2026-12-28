@@ -1,6 +1,6 @@
 ---
 name: focus-not-obscured
-description: Stops sticky headers, banners, chats or an overflow from covering or clipping the focused element (WCAG 2.4.11 and 2.4.12). Use it with sticky or fixed elements and scrolling containers.
+description: Stops sticky headers, banners, chats or an overflow from covering or clipping the focused element (WCAG 2.4.11, 2.4.12 and 2.4.7). Use it with sticky or fixed elements and scrolling containers.
 license: MIT
 ---
 
@@ -19,6 +19,7 @@ Load the reference for the stack:
 
 - **2.4.11 (AA):** passes if at least part of the focused element stays in view. It is the minimum, not the goal.
 - **2.4.12 (AAA):** nothing may cover even a part. A well-measured `scroll-padding` meets both.
+- **2.4.7 (AA):** the one that applies to a clipped ring. The element is in view, but if an `overflow` cuts the indicator until it cannot be seen, focus is not visible.
 
 ## Covered: fixed elements
 

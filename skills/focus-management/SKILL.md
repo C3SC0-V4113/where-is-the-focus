@@ -8,7 +8,7 @@ license: MIT
 
 When a modal opens, a view changes or an item is deleted, whatever had focus can disappear or end up out of context. If nobody decides where focus goes, the browser leaves it on `<body>` and keyboard and screen reader users lose their place.
 
-**Moving focus is mandatory (2.4.3). Whether it shows is up to `:focus-visible`.** With the mouse the return is not visible; with Esc or the keyboard it is. That split settles the complaint "after I close the modal the button stays highlighted".
+**Moving focus is mandatory (2.4.3). Whether it shows is up to `:focus-visible`.** Open and close with the mouse and the return usually shows no ring; use the keyboard at any point and it does. That split settles the complaint "after I close the modal the button stays highlighted".
 
 Load the reference for the stack. The JS is the same in all of them; only the styles change.
 
@@ -31,7 +31,7 @@ Load the reference for the stack. The JS is the same in all of them; only the st
 
 Prefer `<dialog>` with `showModal()`: it traps focus, makes the background inert, closes with Esc, focuses the `autofocus` element and returns focus on close. A custom overlay needs `role="dialog"`, `aria-modal="true"`, `inert` on the background, initial focus and a manual return.
 
-If a browser shows the ring when focus returns after a click, use the **silent return**: mark only that return and drop the mark as soon as the user presses a key. Never hide focus from keyboard users.
+Let the browser decide whether the returned focus shows. It can show a ring after a mouse close: every engine does if the dialog was opened with the keyboard, and WebKit always does with a native `<dialog>`. Do not hide it with a script that remembers the last pointer event: someone can click with one device and continue with another, and assistive technology can close the dialog with no pointer or key event at all, so the script can remove focus from a person who needs it. If the ring shows after every mouse close in every browser, look for a `:focus` rule or a class that should be `:focus-visible`.
 
 ## View changes
 

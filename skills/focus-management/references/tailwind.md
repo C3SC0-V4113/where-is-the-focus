@@ -30,14 +30,6 @@ The JS is the same as in this skill's CSS reference. Only the styles change here
 </dialog>
 ```
 
-## Silent return
-
-```html
-<button
-  class="focus-visible:outline-3 focus-visible:outline-blue-700 data-silent-focus:focus-visible:outline-none"
-></button>
-```
-
 ## View heading
 
 ```html

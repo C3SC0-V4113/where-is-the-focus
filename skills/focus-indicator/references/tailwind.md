@@ -71,8 +71,10 @@ Inside, if the parent has `overflow-hidden`:
 
 ```html
 <a
+  href="/collections/summer"
   class="focus-visible:outline-focus block rounded-2xl focus-visible:outline-3 focus-visible:-outline-offset-3"
-></a>
+  ><img src="…" alt="Summer collection" class="block rounded-2xl"
+/></a>
 ```
 
 ## Indicators drawn outside the control
@@ -102,7 +104,11 @@ The ring shows on the first frame, so the focused state never animates. List pro
 </div>
 
 <!-- A fill or padding on a link that wraps: both on the resting element -->
-<a class="box-decoration-clone px-0.5 focus-visible:bg-blue-700 focus-visible:text-white"></a>
+<a
+  href="/shipping"
+  class="box-decoration-clone px-0.5 focus-visible:bg-blue-700 focus-visible:text-white"
+  >shipping terms</a
+>
 ```
 
 ## Tailwind v3

@@ -23,31 +23,6 @@ open.addEventListener('click', () => dlg.showModal());
 // closeOverlay(() => open.focus());
 ```
 
-## Silent return (only if needed)
-
-```js
-let lastInput = 'keyboard';
-addEventListener('pointerdown', () => (lastInput = 'pointer'), true);
-addEventListener('keydown', () => (lastInput = 'keyboard'), true);
-
-function returnFocus(el) {
-  if (lastInput === 'pointer') {
-    el.dataset.silentFocus = '';
-    const clear = () => delete el.dataset.silentFocus;
-    el.addEventListener('blur', clear, { once: true });
-    addEventListener('keydown', clear, { once: true, capture: true });
-  }
-  el.focus();
-}
-```
-
-```css
-[data-silent-focus]:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-```
-
 ## View change in an SPA
 
 ```js
