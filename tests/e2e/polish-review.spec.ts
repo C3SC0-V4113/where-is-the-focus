@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForHydration } from './hydration';
+
 for (const path of ['/', '/en/']) {
   test(`${path} keeps key controls inside the viewport with 200% text at 320px`, async ({
     page,
@@ -28,16 +30,21 @@ for (const path of ['/', '/en/']) {
     await within('#lab-modal [aria-haspopup="dialog"]');
     const faq = page.locator('#questions [data-slot="accordion-trigger"]').first();
     await faq.scrollIntoViewIfNeeded();
+    await waitForHydration(faq);
     await faq.click();
     await expect(faq).toHaveAttribute('aria-expanded', 'true');
     await within('#questions [data-slot="accordion-content"]');
     await within('#lab-fv [data-testid="code-example-block"] button');
     for (const trigger of await page.locator('[data-pattern-code-trigger]').all()) {
       await trigger.scrollIntoViewIfNeeded();
+      await waitForHydration(trigger);
       await trigger.click();
       await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     }
-    await page.locator('#lab-modal [aria-haspopup="dialog"]').first().click();
+    const dialogTrigger = page.locator('#lab-modal [aria-haspopup="dialog"]').first();
+    await dialogTrigger.scrollIntoViewIfNeeded();
+    await waitForHydration(dialogTrigger);
+    await dialogTrigger.click();
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();

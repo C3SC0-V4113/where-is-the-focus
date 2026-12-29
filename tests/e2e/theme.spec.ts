@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { waitForHydration } from './hydration';
+
 type StoredTheme = 'light' | 'dark' | null;
 type ThemeFrame = {
   isDark: boolean;
@@ -181,6 +183,7 @@ for (const locale of locales) {
     await expect(light).toHaveAttribute('aria-pressed', 'true');
     await expect(dark).toHaveAttribute('aria-pressed', 'false');
 
+    await waitForHydration(dark);
     await dark.click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect(dark).toHaveAttribute('aria-pressed', 'true');
@@ -201,7 +204,8 @@ for (const locale of locales) {
     );
     await expectBodyBackgroundToMatchToken(page);
 
-    await page.getByRole('button', { name: locale.light, exact: true }).click();
+    await waitForHydration(light);
+    await light.click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
       'content',
