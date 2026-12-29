@@ -5,7 +5,7 @@ It works best to solve the aesthetic complaint first and keep the standard as a 
 ## Common objections
 
 **"It looks ugly when I close the modal."**
-They are right, and it gets fixed. With `:focus-visible`, mouse users never see that ring again. It only shows if the modal is closed with Esc or the user navigates by keyboard, which is exactly when it is needed.
+They are right, and it gets fixed. With `:focus-visible`, someone who opens and closes the modal with the mouse stops seeing that ring in almost every case (Safari can still show it with a native `<dialog>`). It shows when the keyboard is used, which is exactly when it is needed.
 
 **"The box breaks the images."**
 Focus can be the same hover effect they already approved, with an underline or a brand border. It does not have to be a blue rectangle.
@@ -36,6 +36,6 @@ It is three core tokens and one global rule. It costs less than fixing screen by
 
 ## Message ready to send
 
-> I propose changing how we show focus: it will stop appearing when someone clicks with the mouse (including when closing modals) and will only show when navigating by keyboard. We will also turn it into a design state, with the brand color and the same style as hover, instead of the browser's default box. That solves what bothers us visually and keeps us compliant with WCAG 2.2 AA (criteria 2.4.7, 2.4.11 and 1.4.11), which is what regulation requires.
+> I propose changing how we show focus: it will stop appearing on buttons and links when someone clicks with the mouse, and will show when navigating by keyboard. The browser decides in between, for example after a modal closes. We will also turn it into a design state, with the brand color and in the same language as hover, instead of the browser's default box. That solves what bothers us visually and supports what WCAG 2.2 AA asks about focus (criteria 2.4.7, 2.4.11 and 1.4.11), which we will check component by component.
 
 Adapt it to the team's tone and name the specific component that triggered the complaint.

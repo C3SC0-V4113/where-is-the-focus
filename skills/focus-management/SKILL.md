@@ -8,7 +8,7 @@ license: MIT
 
 When a modal opens, a view changes or an item is deleted, whatever had focus can disappear or end up out of context. If nobody decides where focus goes, the browser leaves it on `<body>` and keyboard and screen reader users lose their place.
 
-**Moving focus is mandatory (2.4.3). Whether it shows is up to `:focus-visible`.** With the mouse the return is not visible; with Esc or the keyboard it is. That split settles the complaint "after I close the modal the button stays highlighted".
+**Move focus whenever the place it was in disappears or changes, so the order still makes sense (2.4.3). Whether it shows is up to `:focus-visible`.** Open and close with the mouse and the return usually shows no ring; close with the keyboard and it does. That split settles the complaint "after I close the modal the button stays highlighted".
 
 Load the reference for the stack. The JS is the same in all of them; only the styles change.
 
@@ -22,7 +22,7 @@ Load the reference for the stack. The JS is the same in all of them; only the st
 | Situation                        | Destination                                                                                                            |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Opening a modal                  | The first useful element. If the action is destructive, the safe button (Cancel), so a repeated Enter deletes nothing. |
-| Closing a modal, menu or popover | The element that opened it.                                                                                            |
+| Closing a modal, menu or popover | The element that opened it; if it is gone, the place the next task starts.                                             |
 | Changing views in an SPA         | The new view's heading, with `tabindex="-1"`, and update `document.title`.                                             |
 | Deleting from a list             | The next item; if none, the previous one; if the list is now empty, its heading. Announce it with `aria-live`.         |
 | Jumping to the content           | The start of the content (see "Skip link": do not make the whole `<main>` focusable).                                  |
@@ -31,7 +31,7 @@ Load the reference for the stack. The JS is the same in all of them; only the st
 
 Prefer `<dialog>` with `showModal()`: it traps focus, makes the background inert, closes with Esc, focuses the `autofocus` element and returns focus on close. A custom overlay needs `role="dialog"`, `aria-modal="true"`, `inert` on the background, initial focus and a manual return.
 
-If a browser shows the ring when focus returns after a click, use the **silent return**: mark only that return and drop the mark as soon as the user presses a key. Never hide focus from keyboard users.
+Let the browser decide whether the returned focus shows. It can show a ring after a mouse close: Chromium, Firefox and WebKit did in our tests when the dialog had been opened with the keyboard, and WebKit also did with a native `<dialog>` opened with the mouse. Do not hide it with a script that remembers the last pointer event: someone can click with one device and continue with another, and assistive technology can close the dialog with no pointer or key event at all, so the script can remove focus from a person who needs it. If the ring shows after every mouse close in every browser, look for a `:focus` rule or a class that should be `:focus-visible`.
 
 ## View changes
 
@@ -82,11 +82,11 @@ Tab moves through controls, not content. Hearing only links and buttons while ta
 
 ## Check
 
-- [ ] When a modal, menu or popover closes, focus returns to the trigger.
+- [ ] When a modal, menu or popover closes, focus returns to the trigger, or to a logical place if the trigger is gone.
 - [ ] A destructive dialog opens on the safe button.
 - [ ] When the view changes, focus goes to the new heading and `document.title` changes.
 - [ ] When something is deleted, focus goes to the next item, the previous one or the heading, and it is announced.
-- [ ] There is a skip link that shows when it receives focus.
+- [ ] Blocks repeated across pages can be skipped. If it is with a skip link, it shows when it receives focus.
 - [ ] Clicking inside the content and pressing Tab continues from the click (no permanent `tabindex` on a large container).
 - [ ] Every scrollable region can be focused and has a name.
 - [ ] No paragraph, heading or other static text has `tabindex="0"`.

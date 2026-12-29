@@ -24,7 +24,7 @@ Infer the screen, flow or component from the request and say so up front. Review
 ## 3. Walkthroughs
 
 1. **Keyboard:** Tab and Shift+Tab through the whole scope; open and close with Enter and Esc; arrows in composite components.
-2. **Mouse:** click buttons and links, open and close modals. The ring must not appear except in text fields and on the skip link. Click inside the content, then press Tab: focus should continue from the click.
+2. **Mouse:** click buttons and links, open and close modals. Clicking a button or a link must not show the ring. After a modal closes, a ring that comes from `:focus-visible` is correct; one that comes from `:focus` is a finding. Click inside the content, then press Tab: focus should continue from the click.
 3. **High contrast:** repeat the keyboard walkthrough with `forced-colors: active` emulated. Compare each selected control with an unselected one: they must look different.
 4. **Backgrounds:** measure the indicator against each background where it appears, in light and dark.
 5. **Stress:** 320 px wide and 200% text, to catch fixed `scroll-padding` and clipped rings.

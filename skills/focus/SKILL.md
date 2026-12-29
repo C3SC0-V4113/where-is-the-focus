@@ -42,8 +42,8 @@ Load only the skills the task needs. If one is not installed, say so and carry o
 2. **Never remove the outline without a replacement.** `outline: none` without a verified indicator fails 2.4.7.
 3. **3:1 against what surrounds it** on every background where it appears (1.4.11), in light and dark themes.
 4. **A transparent outline under any focus that is not an `outline`** (shadows, rings, fills, pseudo-elements). High contrast mode erases everything else.
-5. **Nothing covers it, nothing clips it** (2.4.11).
-6. **Moving focus is mandatory; whether it shows is up to `:focus-visible`** (2.4.3). Closing a modal returns focus to its trigger.
+5. **Nothing covers it, nothing clips it.** An element entirely hidden behind author content fails 2.4.11. A ring clipped until it can no longer be seen fails 2.4.7. A partly covered element is 2.4.12 (AAA); still aim for the whole ring.
+6. **Do not let focus get lost; whether it shows is up to `:focus-visible`** (2.4.3). Closing a modal returns focus to its trigger, or to a logical place if the trigger is gone.
 7. **Do not leave a large container focusable** (a permanent `tabindex="-1"` on `<main>` or a wrapper `<div>`). A click inside it focuses the container, and in Chromium the next Tab then goes to the container's first focusable element instead of continuing from the click. See `focus-management`.
 
 ## Criteria

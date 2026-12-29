@@ -2,6 +2,12 @@
 
 Changes to the focus skills. The version is the one in `.claude-plugin/plugin.json`.
 
+## 0.2.4
+
+- **No more "silent return"** (`focus-management`): the recipe that hid the ring after closing a dialog with the mouse is gone, because it could hide focus from people who use assistive technology or change devices. The browser decides. The acceptance criteria and team arguments no longer promise that the ring never shows after a mouse close.
+- **WCAG criteria:** a clipped ring is 2.4.7, an element hidden behind something is 2.4.11 (partly covered, 2.4.12). The checklist also cites 1.4.3 for text lost in high contrast and 1.4.1 for color-only cues, and accepts any way of skipping repeated blocks, not only a skip link.
+- **Tailwind examples:** every link has an `href`, so Tab reaches it, and linked images have a name.
+
 ## 0.2.3
 
 Less restrictive where the agent can judge for itself, and no contradictions between skills. Prompted by Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/).

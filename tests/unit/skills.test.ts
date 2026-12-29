@@ -158,6 +158,29 @@ describe('published focus skills', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('gives every example link a destination and a name', () => {
+    const offenders: string[] = [];
+    let links = 0;
+    for (const file of markdownFiles(skillsRoot)) {
+      for (const block of readFileSync(file, 'utf8').matchAll(/```html\n([\s\S]*?)```/g)) {
+        for (const link of block[1]!.matchAll(
+          /<a(?=[\s>])((?:"[^"]*"|[^">])*)>([\s\S]*?)<\/a\s*>/g
+        )) {
+          links += 1;
+          const name = link[2]!.replace(
+            /<img(?:"[^"]*"|[^">])*>/g,
+            (image) => /alt="([^"]*)"/.exec(image)?.[1] ?? ''
+          );
+          if (!/\shref="[^"…]+"/.test(link[1]!)) offenders.push(`${file}: no href`);
+          if (!/\p{L}/u.test(name.replace(/<(?:"[^"]*"|[^">])*>/g, '')))
+            offenders.push(`${file}: no name`);
+        }
+      }
+    }
+    expect(links).toBeGreaterThan(10);
+    expect(offenders).toEqual([]);
+  });
+
   it('ships no internal notes or unprefixed outline-hidden examples', () => {
     const offenders: string[] = [];
     for (const file of markdownFiles(skillsRoot)) {

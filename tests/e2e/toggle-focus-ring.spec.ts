@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { waitForHydration } from './hydration';
+
 const locales = [
   {
     route: '/',
@@ -35,6 +37,7 @@ async function focusFirstThemeItemWithKeyboard(
 
   await expect(group).toHaveRole('group');
   await expect(group).toBeVisible();
+  await waitForHydration(group);
   await expect(light).toHaveAttribute('aria-pressed', String(selectedTheme === 'light'));
   await expect(dark).toHaveAttribute('aria-pressed', String(selectedTheme === 'dark'));
 

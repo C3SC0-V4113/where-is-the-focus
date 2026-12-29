@@ -1,5 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 
+import { waitForHydration } from './hydration';
+
 const locales = [
   {
     route: '/',
@@ -281,6 +283,7 @@ for (const locale of locales) {
       expect(darkBox.width).toBeGreaterThan(0);
       expect(darkBox.height).toBeGreaterThan(0);
 
+      await waitForHydration(darkButton);
       await darkButton.click();
       expectBoxesEqual(lightBox, await readBox(lightButton));
       expectBoxesEqual(darkBox, await readBox(darkButton));
@@ -378,6 +381,7 @@ for (const locale of locales) {
     await expect(page.getByRole('link', { name: 'EN (English)' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: locale.light, exact: true })).toBeFocused();
+    await waitForHydration(page.getByRole('button', { name: locale.dark }));
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('button', { name: locale.dark })).toBeFocused();
   });

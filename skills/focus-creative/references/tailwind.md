@@ -36,6 +36,7 @@ Examples in Tailwind v4 with `blue-700` as the focus color; swap it for the proj
 
 ```html
 <a
+  href="/products"
   class="relative py-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-blue-700 after:transition-transform hover:after:scale-x-35 focus-visible:text-blue-700 focus-visible:outline-hidden focus-visible:after:scale-x-100 focus-visible:after:transition-none"
 >
   Products
@@ -48,6 +49,7 @@ A plain fill and a text color, instant in both directions. `box-decoration-clone
 
 ```html
 <a
+  href="/shipping"
   class="box-decoration-clone px-0.5 text-neutral-900 underline decoration-blue-700 focus-visible:bg-blue-700 focus-visible:text-white focus-visible:outline-hidden"
 >
   shipping terms
@@ -83,7 +85,7 @@ With this many backgrounds, a custom utility in the entry CSS is better:
 ```
 
 ```html
-<a class="focus-viewfinder rounded-lg border p-4">Team plan</a>
+<a href="/plans/team" class="focus-viewfinder rounded-lg border p-4">Team plan</a>
 ```
 
 If you draw each corner as its own element, keep them `aria-hidden`, `pointer-events-none`, `forced-colors:hidden` and `opacity-0` until `group-focus-visible`:
@@ -98,7 +100,10 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 ## 7. Brand veil
 
 ```html
-<a class="group relative block overflow-hidden rounded-lg focus-visible:outline-hidden">
+<a
+  href="/routes/coast"
+  class="group relative block overflow-hidden rounded-lg focus-visible:outline-hidden"
+>
   <img src="route.jpg" alt="" />
   <span
     class="absolute inset-0 grid place-items-center bg-blue-950/90 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:inset-ring-3 group-focus-visible:inset-ring-white group-focus-visible:transition-none"
@@ -111,7 +116,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 ## 8. Focus inherits hover
 
 ```html
-<a class="group block focus-visible:outline-hidden">
+<a href="/destinations/summer" class="group block focus-visible:outline-hidden">
   <img
     src="…"
     alt=""
@@ -127,7 +132,7 @@ If you draw each corner as its own element, keep them `aria-hidden`, `pointer-ev
 ## 9. Black and white to color, plus text
 
 ```html
-<a class="group block focus-visible:outline-hidden">
+<a href="/destinations" class="group block focus-visible:outline-hidden">
   <img
     src="…"
     alt=""
@@ -157,23 +162,27 @@ The cursor's place is reserved at rest (`before:invisible`), so focus changes on
 
 ```html
 <a
+  href="/collections/summer"
   class="block rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-5 focus-visible:outline-blue-700"
-></a>
+  ><img src="…" alt="Summer collection" class="block rounded-2xl"
+/></a>
 ```
 
 ## 12. Inner ring
 
 ```html
 <a
+  href="/collections/summer"
   class="block rounded-2xl focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-blue-700"
-></a>
+  ><img src="…" alt="Summer collection" class="block rounded-2xl"
+/></a>
 ```
 
 ## 13. Offset frame
 
 ```html
-<a class="group relative block focus-visible:outline-hidden">
-  <img src="…" alt="" class="rounded-2xl" />
+<a href="/collections/summer" class="group relative block focus-visible:outline-hidden">
+  <img src="…" alt="Summer collection" class="rounded-2xl" />
   <span
     class="pointer-events-none absolute -inset-1.5 scale-95 rounded-[18px] border-3 border-blue-700 opacity-0 transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-focus-visible:scale-100 group-focus-visible:opacity-100 group-focus-visible:transition-none motion-reduce:transition-none"
   ></span>
@@ -183,7 +192,7 @@ The cursor's place is reserved at rest (`before:invisible`), so focus changes on
 ## 14. Action chip
 
 ```html
-<a class="group relative block focus-visible:outline-hidden">
+<a href="/collections/summer" class="group relative block focus-visible:outline-hidden">
   <img src="…" alt="" class="rounded-2xl" />
   <span
     class="absolute bottom-3 left-3 translate-y-1.5 rounded-full bg-blue-700 px-3 py-1.5 font-semibold text-white opacity-0 transition group-focus-visible:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:transition-none motion-reduce:transition-none"

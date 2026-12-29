@@ -37,7 +37,7 @@ And in every pattern: **a transparent outline underneath** (see `focus-forced-co
 | 6   | Viewfinder corners                  | Cards, plans                        | 2.4.7 · 1.4.11                        |
 | 7   | Brand veil                          | Linked images                       | 2.4.7 · 2.4.13                        |
 | 8   | Focus inherits hover                | Image cards                         | 2.4.7 · 2.4.13                        |
-| 9   | Black and white to color, plus text | Galleries                           | 2.4.7 (color alone: doubtful)         |
+| 9   | Black and white to color, plus text | Galleries                           | 2.4.7 (hue alone fails 1.4.1)         |
 | 10  | Marked row                          | Menus and lists                     | 2.4.7 · 1.4.11                        |
 | 11  | Ring with a gap                     | Images                              | 2.4.7 · 2.4.13                        |
 | 12  | Inner ring                          | Images in a grid or with `overflow` | 2.4.7 · 2.4.13                        |

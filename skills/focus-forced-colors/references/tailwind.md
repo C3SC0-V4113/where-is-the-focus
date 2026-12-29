@@ -69,6 +69,7 @@ These use the Base UI attributes `data-checked` and `data-active`. With Radix, w
 
 ```html
 <a
+  href="/shipping"
   class="supports-[background:linear-gradient(#000_0_0)_text]:text-transparent forced-colors:bg-none forced-colors:text-[LinkText] …"
 >
   shipping terms
