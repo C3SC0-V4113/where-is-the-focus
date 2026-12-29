@@ -17,7 +17,7 @@ jobs:
   test:
     name: ${{ matrix.name }} (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       # Let the other jobs finish so every failing test shows up in one run.
       fail-fast: false
@@ -93,7 +93,7 @@ jobs:
 
       # Browser binaries are cached per engine, keyed by the installed
       # @playwright/test version so a bump invalidates the cache. OS-level deps
-      # are not cacheable, so on a hit we still run install-deps.
+      # are not cacheable, so they are installed on every run.
       - name: Resolve Playwright version
         id: playwright-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -107,16 +107,16 @@ jobs:
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        run: pnpm exec playwright install ${{ matrix.browser }}
 
       - name: Install Playwright OS dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps ${{ matrix.browser }}
+        run: .github/scripts/install-playwright-deps.sh ${{ matrix.browser }}
 
-      # --global-timeout (15 min) sits below the 20 minute job limit, leaving room
-      # for setup and upload: Playwright stops by itself, marks unfinished tests as
-      # interrupted, writes the HTML report and exits with an error. The job limit
-      # stays as the backstop. `list` names every failing test in the job log.
+      # --global-timeout (15 min) sits below the 25 minute job limit, leaving room
+      # for setup, retried package downloads and upload: Playwright stops by itself,
+      # marks unfinished tests as interrupted, writes the HTML report and exits with
+      # an error. The job limit stays as the backstop. `list` names every failing
+      # test in the job log.
       - name: Run Playwright tests (${{ matrix.name }}, shard ${{ matrix.shard }})
         run: >-
           pnpm exec playwright test
