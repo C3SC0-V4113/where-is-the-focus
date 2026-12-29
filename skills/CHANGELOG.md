@@ -2,6 +2,18 @@
 
 Changes to the focus skills. The version is the one in `.claude-plugin/plugin.json`.
 
+## 0.2.3
+
+Less restrictive where the agent can judge for itself, and no contradictions between skills. Prompted by Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/).
+
+- `focus`: a missing sibling skill no longer stops the work, and the checks after a change match what the change affects.
+- `focus-review`: no limit of 15 findings and no cutting the scope to one flow. Findings are still grouped by root cause.
+- `focus-creative`: several examples instead of this site as the only one. `focus-indicator` gives general guidance instead of describing this site.
+- `:focus` is allowed on the skip link everywhere, as `focus-management` already asked.
+- Tab lists should wrap; when they have to scroll, there is a way to do it without clipping the ring, in high contrast too.
+- `focus-design-system` suggests `/focus-review` to the user instead of starting it, which an agent cannot do.
+- Severity is the same in every skill: in high contrast, text that disappears and a selected state that looks unselected are `HIGH`. New checklist item for selected states.
+
 ## 0.2.2
 
 - **Text is not a Tab stop** (`focus-management`): why Tab skips paragraphs and headings in a screen reader, why `tabindex="0"` on text makes it worse, and what to do instead. Found by testing the site with Narrator.

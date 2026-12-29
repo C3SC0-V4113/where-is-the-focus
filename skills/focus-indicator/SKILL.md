@@ -8,7 +8,7 @@ license: MIT
 
 What focus looks like: the selector, the shape of the ring and its contrast. High contrast mode lives in `focus-forced-colors`, whatever covers focus in `focus-not-obscured` and the alternatives to the ring in `focus-creative`.
 
-Load the reference for the stack `focus` detected:
+Load the reference for the project's stack. If a sibling skill named here is not installed, say so and carry on with WCAG:
 
 | Stack            | Reference                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Load the reference for the stack `focus` detected:
 
 `:focus` matches any focus, including after a click. `:focus-visible` matches only when the browser thinks the user needs to see it: when using the keyboard, or when a script moves focus after the keyboard was used. It works in every current browser since 2022. This one selector swap settles almost every complaint: mouse users stop seeing rings and keyboard users keep them.
 
-In text fields, `:focus` is correct.
+`:focus` is correct in text fields and on the skip link (see `focus-management`).
 
 If a component library applies focus with `:focus` or with its own class (`.Mui-focusVisible`), adjust its theme tokens instead of overriding it with global CSS.
 
@@ -41,7 +41,7 @@ Brackets, corners, frames and large offsets are drawn outside the element. Whate
 - Give the control `scroll-margin` equal to the extension, or the viewport edge will clip it after Tab (see `focus-not-obscured`).
 - If it still collides, draw it inside (`outline-offset` negative, `inset-ring`).
 
-The where-is-the-focus site draws four 18 px viewfinder corners 8 px outside every accordion trigger. They are `aria-hidden`, `pointer-events-none`, hidden under `forced-colors` (where the transparent outline takes over) and sit on a trigger with `scroll-margin` of 8 px.
+For example, four corner marks 8 px outside an accordion trigger need `scroll-margin: 8px` on the trigger and a check with the panel open. If the marks are separate elements, make them `aria-hidden`. Under `forced-colors`, hide them and let the transparent outline take over.
 
 ## Elements that wrap images
 
@@ -69,14 +69,14 @@ The ring appears complete on the first frame. Someone pressing Tab quickly must 
 
 ## What to look for in a review
 
-| Pattern                                    | Fix                                           |
-| ------------------------------------------ | --------------------------------------------- |
-| `:focus` / `focus:` on buttons and links   | `:focus-visible` / `focus-visible:`           |
-| `outline: none` with no replacement        | Restore the ring with the token               |
-| One-color ring on brand, dark or photo     | Double ring                                   |
-| Ring with opacity                          | Opaque color with 3:1                         |
-| Inline `<a>` wrapping `<img>`              | `display: block` and inherited radius         |
-| Brackets or a large offset over a neighbor | Shrink it, `scroll-margin`, or draw it inside |
-| Next sibling's background covers the ring  | `z-index: 1` when focused, group `isolate`    |
-| Fill or padding cut on a wrapped link      | `box-decoration-break: clone` with `-webkit-` |
-| `transition: all` / `transition-all`       | List the properties; no transition on focus   |
+| Pattern                                                      | Fix                                           |
+| ------------------------------------------------------------ | --------------------------------------------- |
+| `:focus` / `focus:` on buttons and links (not the skip link) | `:focus-visible` / `focus-visible:`           |
+| `outline: none` with no replacement                          | Restore the ring with the token               |
+| One-color ring on brand, dark or photo                       | Double ring                                   |
+| Ring with opacity                                            | Opaque color with 3:1                         |
+| Inline `<a>` wrapping `<img>`                                | `display: block` and inherited radius         |
+| Brackets or a large offset over a neighbor                   | Shrink it, `scroll-margin`, or draw it inside |
+| Next sibling's background covers the ring                    | `z-index: 1` when focused, group `isolate`    |
+| Fill or padding cut on a wrapped link                        | `box-decoration-break: clone` with `-webkit-` |
+| `transition: all` / `transition-all`                         | List the properties; no transition on focus   |

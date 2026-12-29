@@ -46,6 +46,7 @@ tablist.addEventListener('keydown', (e) => {
 @media (forced-colors: active) {
   [role='tab']:focus-visible {
     outline: 3px solid Highlight;
+    outline-offset: -3px; /* inside too, so a scrolling list does not clip it */
     box-shadow: none;
   }
   [role='tab'][aria-selected='true'] {

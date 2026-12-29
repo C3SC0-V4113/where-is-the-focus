@@ -29,7 +29,9 @@ This skill has no component code. To implement it, use `focus-indicator` or `foc
 
 ## Order of work
 
-1. Audit what exists (`focus-review`): which components lack focus, which use `:focus`, which lose it in forced colors.
+For a full rollout, each step feeds the next. For a single request, such as only the tokens or only the arguments, go straight to that step.
+
+1. Audit what exists: which components lack focus, which use `:focus`, which lose it in forced colors. For a full report, suggest that the user runs `/focus-review` (`/focus:focus-review` as a plugin); only the user can start it.
 2. Define tokens and the global rule (`tokens.md`).
 3. Draw the Focus variant in Figma on every interactive component (`figma.md`).
 4. Implement with `focus-indicator` (ring) or `focus-creative` (integrated patterns).
