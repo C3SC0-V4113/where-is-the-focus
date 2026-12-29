@@ -17,7 +17,7 @@ jobs:
   test:
     name: ${{ matrix.name }} (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       # Let the other jobs finish so every failing test shows up in one run.
       fail-fast: false
@@ -112,7 +112,7 @@ jobs:
       - name: Install Playwright OS dependencies
         run: .github/scripts/install-playwright-deps.sh ${{ matrix.browser }}
 
-      # --global-timeout (15 min) sits below the 25 minute job limit, leaving room
+      # --global-timeout (15 min) sits below the 30 minute job limit, leaving room
       # for setup, retried package downloads and upload: Playwright stops by itself,
       # marks unfinished tests as interrupted, writes the HTML report and exits with
       # an error. The job limit stays as the backstop. `list` names every failing
